@@ -1,0 +1,1 @@
+## De la neurona al model de predicció: ELA, dades i biaixos 
