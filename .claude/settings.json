@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./data/**)",
+      "Read(**/data_proc/**)",
+      "Read(**/*.xlsx)",
+      "Read(**/*.xls)",
+      "Read(**/*.parquet)",
+      "Read(**/*.joblib)",
+      "Edit(./data/**)",
+      "Edit(**/data_proc/**)",
+      "Bash(cat *data*)",
+      "Bash(head *data*)",
+      "Bash(tail *data*)",
+      "Bash(less *data*)",
+      "Bash(more *data*)",
+      "Bash(grep *data*)",
+      "Bash(rg *data*)",
+      "Bash(awk *data*)",
+      "Bash(sed *data*)",
+      "Bash(cut *data*)",
+      "Bash(sort *data*)",
+      "Bash(iconv *data*)",
+      "Bash(xxd *data*)",
+      "Bash(strings *data*)",
+      "Bash(type *data*)",
+      "Bash(Get-Content *data*)"
+    ]
+  }
+}
