@@ -1,0 +1,63 @@
+=== ALSFRS
+  [ALSFRS] R_3_Respiratory_Insufficiency: 1 valors no numerics -> buits. Exemples: {'?': 1}
+files originals: 85096 | pacients: 9751 | files sense data (t): 188
+visites (dies unics): 84890 | pacients: 9751
+visites per pacient: mediana 8.0 [RIQ 6.0-12.0] (n=9751)
+visites amb ALSFRS-R complet (R1-R3): 53700 (63%) | pacients amb alguna visita ALSFRS-R: 6144
+dies entre visites consecutives: mediana 31.0 [RIQ 28.0-56.0] (n=75139)
+visites amb Q5a i Q5b informats alhora (ambigu): 1522
+
+=== FVC
+unitats: {nan: 26243, 'Liters': 20694, '%': 763}
+mesures amb FVC% valida: 26890 | pacients: 5887
+FVC% a la primera mesura: mediana 85.0 [RIQ 71.0-99.3] (n=5887)
+
+=== PES
+unitats: {'Kilograms': 46503, nan: 15750, 'kg': 563, 'Pounds': 385}
+mesures de pes valides: 62292 | pacients: 9545
+
+=== MORT
+pacients a DEATHDATA: 5504 | morts: 4128 | morts sense dia: 265
+
+=== ESDEVENIMENTS (temps des de la primera visita ALSFRS)
+
+-- gastro_proc: {'cap': 7516, 'esdeveniment': 1714, nan: 330, 'prevalent': 191}
+   en risc: 9230 | esdeveniment: 1714 | mort abans: 1574 | censurats: 5942
+   temps fins a l'esdeveniment (mesos): mediana 6.7 [RIQ 3.6-10.4] (n=1714)
+   amplada de l'interval de censura (mesos): mediana 1.8 [RIQ 1.0-2.2] (n=1714)
+   seguiment total (mesos): mediana 9.5 [RIQ 5.5-13.8] (n=9230)
+
+-- vni_proc: {'cap': 7223, 'esdeveniment': 1855, 'prevalent': 343, nan: 330}
+   en risc: 9078 | esdeveniment: 1855 | mort abans: 1734 | censurats: 5489
+   temps fins a l'esdeveniment (mesos): mediana 6.2 [RIQ 3.4-9.6] (n=1855)
+   amplada de l'interval de censura (mesos): mediana 1.4 [RIQ 1.0-2.1] (n=1855)
+   seguiment total (mesos): mediana 9.4 [RIQ 5.2-13.8] (n=9078)
+
+-- deglucio2: {'cap': 5714, 'esdeveniment': 2677, 'prevalent': 1030, nan: 330}
+   en risc: 8391 | esdeveniment: 2677 | mort abans: 1018 | censurats: 4696
+   temps fins a l'esdeveniment (mesos): mediana 5.0 [RIQ 2.3-9.0] (n=2677)
+   amplada de l'interval de censura (mesos): mediana 1.2 [RIQ 0.9-2.1] (n=2677)
+   seguiment total (mesos): mediana 8.7 [RIQ 4.2-13.0] (n=8391)
+
+-- fvc50: {nan: 5622, 'cap': 2981, 'esdeveniment': 982, 'prevalent': 166}
+   en risc: 3963 | esdeveniment: 982 | mort abans: 492 | censurats: 2489
+   temps fins a l'esdeveniment (mesos): mediana 5.1 [RIQ 2.3-8.5] (n=982)
+   amplada de l'interval de censura (mesos): mediana 1.9 [RIQ 1.1-2.9] (n=982)
+   seguiment total (mesos): mediana 7.1 [RIQ 1.4-11.0] (n=3963)
+
+-- pes5: {'cap': 4452, 'esdeveniment': 3986, nan: 1313}
+   en risc: 8438 | esdeveniment: 3986 | mort abans: 721 | censurats: 3731
+   temps fins a l'esdeveniment (mesos): mediana 4.4 [RIQ 2.0-7.4] (n=3986)
+   amplada de l'interval de censura (mesos): mediana 1.9 [RIQ 1.1-2.8] (n=3986)
+   seguiment total (mesos): mediana 6.2 [RIQ 2.8-11.3] (n=8438)
+
+Procediment: quin primer (n amb almenys un observat = 2703): gastro_proc primer 1107 | vni_proc primer 1379 | mateixa visita 217
+
+Necessitat: quin primer (n amb almenys un observat = 2959): deglucio2 primer 2342 | fvc50 primer 509 | mateixa visita 108
+
+=== CARACTERISTIQUES BASALS (pacients amb ALSFRS)
+edat: mediana 57.0 [RIQ 49.0-65.0] (n=8779)
+sexe: {'Male': 6138, 'Female': 3613}
+inici bulbar: {0.0: 7367, 1.0: 1911, nan: 473}
+mesos des de l'inici de simptomes fins a l'entrada: mediana 17.9 [RIQ 12.1-26.8] (n=9390)
+morts amb data: 2346 de 9751
