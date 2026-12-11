@@ -1,0 +1,9 @@
+# Dependencies
+pandas
+numpy
+scipy
+matplotlib
+openpyxl
+lifelines
+scikit-learn
+joblib

@@ -1,0 +1,62 @@
+Visites: 84890 | pacients: 9751
+Pacients amb gastrostomia als esdeveniments adversos: 560
+Gastrostomies refinades amb data exacta: 218 | noves detectades nomes als AE: 12
+
+Landmarks: 35438 de 9249 pacients (mediana 4 per pacient)
+Primer esdeveniment despres del landmark: {'censurat': 23317, 'mort': 4303, 'VNI': 3979, 'gastrostomia': 3839}
+
+Buits dels predictors als landmarks (%):
+{'fvc_pct': 65.0, 'pend_fvc_L': 55.0, 'R_2_Orthopnea': 44.0, 'retard_diag': 39.0, 'fvc_L': 36.0, 'fvc_rel': 36.0, 'pend_pes_pct': 36.0, 'dies_fvc': 34.0, 'pend_disp': 29.0, 'pend_motor': 29.0, 'pend_Q3': 29.0, 'pend_bulbar': 29.0, 'riluzole': 22.0, 'pes_kg': 12.0, 'pes_canvi_pct': 12.0, 'branca_activa': 9.0, 'edat': 7.0, 'dfs_inici': 7.0, 'mesos_inici': 4.0, 'inici_bulbar': 4.0, 'Q3_Swallowing': 3.0, 'Q1_Speech': 3.0, 'Q2_Salivation': 3.0, 'Q4_Handwriting': 3.0, 'Q9_Climbing_Stairs': 3.0, 'disp': 3.0, 'bulbar3': 3.0, 'Q8_Walking': 3.0, 'motor': 3.0, 'Q7_Turning_in_Bed': 3.0, 'Q6_Dressing_and_Hygiene': 3.0, 'home': 0.0, 'escala_R': 0.0, 'mesos_estudi': 0.0, 'n_visites': 0.0}
+  particio 1/5 feta (187787 files persona-mes d'entrenament)
+  particio 2/5 feta (187573 files persona-mes d'entrenament)
+  particio 3/5 feta (187798 files persona-mes d'entrenament)
+  particio 4/5 feta (187382 files persona-mes d'entrenament)
+  particio 5/5 feta (187988 files persona-mes d'entrenament)
+
+=== AUC dependent del temps (validacio creuada per pacient)
+  logistic | tots els landmarks   | gastrostomia  6m: AUC 0.886 [0.878-0.895] (casos 2412)
+  logistic | tots els landmarks   | gastrostomia 12m: AUC 0.879 [0.871-0.890] (casos 3492)
+  logistic | tots els landmarks   | VNI           6m: AUC 0.820 [0.810-0.830] (casos 2570)
+  logistic | tots els landmarks   | VNI          12m: AUC 0.834 [0.822-0.844] (casos 3627)
+  logistic | tots els landmarks   | mort          6m: AUC 0.892 [0.882-0.901] (casos 1668)
+  logistic | tots els landmarks   | mort         12m: AUC 0.867 [0.855-0.878] (casos 3123)
+  logistic | nomes primera visita | gastrostomia  6m: AUC 0.878 (casos 668)
+  logistic | nomes primera visita | gastrostomia 12m: AUC 0.863 (casos 1132)
+  logistic | nomes primera visita | VNI           6m: AUC 0.802 (casos 732)
+  logistic | nomes primera visita | VNI          12m: AUC 0.812 (casos 1215)
+  logistic | nomes primera visita | mort          6m: AUC 0.856 (casos 310)
+  logistic | nomes primera visita | mort         12m: AUC 0.814 (casos 782)
+  gbm      | tots els landmarks   | gastrostomia  6m: AUC 0.895 [0.888-0.902] (casos 2412)
+  gbm      | tots els landmarks   | gastrostomia 12m: AUC 0.886 [0.878-0.896] (casos 3492)
+  gbm      | tots els landmarks   | VNI           6m: AUC 0.834 [0.824-0.845] (casos 2570)
+  gbm      | tots els landmarks   | VNI          12m: AUC 0.841 [0.830-0.852] (casos 3627)
+  gbm      | tots els landmarks   | mort          6m: AUC 0.915 [0.906-0.923] (casos 1668)
+  gbm      | tots els landmarks   | mort         12m: AUC 0.887 [0.877-0.896] (casos 3123)
+  gbm      | nomes primera visita | gastrostomia  6m: AUC 0.887 (casos 668)
+  gbm      | nomes primera visita | gastrostomia 12m: AUC 0.874 (casos 1132)
+  gbm      | nomes primera visita | VNI           6m: AUC 0.812 (casos 732)
+  gbm      | nomes primera visita | VNI          12m: AUC 0.821 (casos 1215)
+  gbm      | nomes primera visita | mort          6m: AUC 0.891 (casos 310)
+  gbm      | nomes primera visita | mort         12m: AUC 0.846 (casos 782)
+
+=== Comparacio amb Lizio 2026 (AF-PM), gastrostomia a 6 mesos, landmarks amb FVC% recent (n=9353, casos 694)
+  Lizio AF-PM: AUC 0.868
+  logistic: AUC 0.862
+  gbm: AUC 0.868
+  risc mitja predit per Lizio: 0.19 | proporcio observada de gastrostomia <=6m: 0.07
+
+Model amb millor AUC mitjana: gbm
+
+=== Calibracio (decils de risc predit vs Aalen-Johansen observat)
+  logistic gastrostomia 6m: predit mitja 0.082 | observat AJ 0.085
+  gbm gastrostomia 6m: predit mitja 0.084 | observat AJ 0.085
+  logistic VNI 6m: predit mitja 0.091 | observat AJ 0.091
+  gbm VNI 6m: predit mitja 0.091 | observat AJ 0.091
+  logistic mort 6m: predit mitja 0.061 | observat AJ 0.060
+  gbm mort 6m: predit mitja 0.062 | observat AJ 0.060
+  logistic gastrostomia 12m: predit mitja 0.138 | observat AJ 0.147
+  gbm gastrostomia 12m: predit mitja 0.145 | observat AJ 0.147
+  logistic VNI 12m: predit mitja 0.153 | observat AJ 0.151
+  gbm VNI 12m: predit mitja 0.163 | observat AJ 0.151
+  logistic mort 12m: predit mitja 0.145 | observat AJ 0.146
+  gbm mort 12m: predit mitja 0.149 | observat AJ 0.146

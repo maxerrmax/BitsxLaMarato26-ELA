@@ -1,0 +1,79 @@
+=== 1. TAULES: files, pacients, duplicats pacient+dia
+  ALSFRS: 85096 files | 9751 pacients | files duplicades pacient+dia: 68
+  FVC: 50259 files | 9428 pacients | files duplicades pacient+dia: 1612
+  SVC: 34411 files | 5054 pacients | files duplicades pacient+dia: 2814
+  VITALSIGNS: 91056 files | 11950 pacients | files duplicades pacient+dia: 5877
+  DEMOGRAPHICS: 13717 files | 13717 pacients 
+  ALSHISTORY: 14898 files | 12233 pacients 
+  DEATHDATA: 5509 files | 5504 pacients 
+  RILUZOLE: 11216 files | 11051 pacients 
+  TREATMENT: 12036 files | 12036 pacients 
+  ELESCORIAL: 5430 files | 5430 pacients 
+  NEUROFILAMENT: 4150 files | 916 pacients | files duplicades pacient+dia: 55
+  LABS: 3217496 files | 10922 pacients | files duplicades pacient+dia: 3123561
+  ADVERSEEVENTS: 85191 files | 10287 pacients 
+  (detall de buits per columna a eda_buits.csv)
+
+=== 2. ALSFRS
+dia de la visita respecte a l'entrada: mediana 131.0 [RIQ 50.0-266.0], min -492.0, max 2114.0 (n=84908)
+  visites amb dia negatiu (abans de l'entrada): 385
+  visites ALSFRS-R: 63% | ALSFRS antiga: 35% | sense part respiratoria: 2%
+  pacients nomes ALSFRS-R: 6141 | nomes antiga: 3277 | barreja: 3
+  valors fora de 0-4: cap
+  Q5a i Q5b omplerts alhora: 1537
+  ALSFRS_R_Total vs suma d'items: coincideix en 99.9% de 53692 visites comparables
+  visites per pacient: mediana 8.0 [RIQ 6.0-12.0], min 1.0, max 38.0 (n=9751)
+  seguiment amb ALSFRS (mesos): mediana 10.1 [RIQ 5.9-14.1], min 0.0, max 69.3 (n=9751)
+  dies entre visites: mediana 31.0 [RIQ 28.0-56.0], min 0.0, max 798.0 (n=75157)
+  pacients amb 1 sola visita: 401
+
+=== 3. FVC
+  unitats: {nan: 28774, 'Liters': 20721, '%': 764}
+  % informat directament: 39% | litres informats: 92% | predit (subject_normal) informat: 34%
+  litres (max dels intents): mediana 3.0 [RIQ 2.2-3.9], min 0.0, max 137.0 (n=46208)
+  litres > 20 (probablement mL): 385
+  FVC% (informat o calculat): mediana 81.0 [RIQ 63.0-96.0], min 0.0, max 514.0 (n=29657)
+  FVC% < 5 o > 200 (sospitos): 231
+
+=== 4. PES I ALCADA
+  unitats pes: {'Kilograms': 52359, nan: 37749, 'kg': 563, 'Pounds': 385}
+  pes (kg): mediana 73.0 [RIQ 62.7-84.0], min 4.4, max 189.0 (n=63825)
+  pes < 25 o > 250 kg: 141
+  salts de pes >20% entre mesures consecutives: 179 de 53516
+  alcada informada: 15% de les files (per IMC)
+
+=== 5. DEMOGRAFIA I HISTORIA
+  edat: mediana 58.0 [RIQ 49.0-65.0], min 0.0, max 90.0 (n=10594)
+  sexe (cru): {'Male': 8275, 'Female': 5273, 'male': 108, 'female': 55, nan: 6}
+  files ALSHISTORY per pacient > 1: 2222
+  Site_of_Onset: {nan: 8604, 'Onset: Limb': 4146, 'Onset: Bulbar': 1209, 'Onset: Other': 450, 'Spinal': 265, 'Onset: Spine': 95, 'Bulbar': 80, 'Onset: Limb and Bulbar': 33, 'Limb': 15, 'Other:Neck fatigue and weakness': 1}
+  mesos des de l'inici de simptomes fins a l'entrada: mediana 18.0 [RIQ 12.2-27.0], min -6.0, max 373.9 (n=9600)
+  inici posterior a l'entrada (Onset_Delta > 0): 1
+  retard diagnostic (mesos): mediana 9.0 [RIQ 5.8-14.0], min -9.6, max 101.0 (n=6831)
+  diagnostic abans de l'inici (impossible): 5
+
+=== 6. MORT
+  Subject_Died: {'Yes': 4133, 'No': 1376}
+  mesos fins a la mort (morts): mediana 9.8 [RIQ 5.6-14.2], min 0.0, max 114.5 (n=3868)
+  morts amb visita ALSFRS posterior a la mort (incoherent): 2 de 2346
+  mesos entre l'ultima visita i la mort: mediana 1.6 [RIQ 0.7-3.9], min -0.1, max 101.1 (n=2346)
+
+=== 7. ASSAIG I TRACTAMENT
+  Study_Arm (pacients): {'Active': 8090, 'Placebo': 3946}
+  Riluzole (pacients): {'Yes': 9190, 'No': 1861}
+
+=== 8. DISPONIBILITAT PER PACIENT (sobre 9751 pacients amb ALSFRS)
+  ALSFRS (>=1 visita): 100%
+  ALSFRS (>=2 visites): 96%
+  ALSFRS-R (alguna visita): 63%
+  FVC% (>=1): 42%
+  FVC% (>=2): 37%
+  Pes (>=1): 87%
+  Pes (>=2): 83%
+  Edat: 90%
+  Data d'inici: 96%
+  Data de diagnostic: 71%
+  Lloc d'inici: 64%
+  Estat vital (DEATHDATA): 40%
+  Neurofilament: 9%
+  SVC: 35%
