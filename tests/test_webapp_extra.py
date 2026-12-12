@@ -42,6 +42,20 @@ class ExtraEndpoints(unittest.TestCase):
         self.client.post('/api/checkin/review', json={'patient': 'zz_test', 'id': e['id']})
         self.assertTrue(self.client.get('/api/checkin/zz_test').json()[0]['reviewed'])
 
+    def test_voice_rejects_identical_recordings(self):
+        # Vuit còpies del mateix fitxer: es rebutgen abans d'analitzar-les i no es guarda res.
+        old = self.server.STORE
+        self.server.STORE = Path(self.tmp.name) / 'voice'
+        try:
+            tasks = ['phonationA', 'phonationE', 'phonationI', 'phonationO', 'phonationU', 'rhythmPA', 'rhythmTA', 'rhythmKA']
+            files = {t: (f'{t}.wav', io.BytesIO(wav()), 'audio/wav') for t in tasks}
+            r = self.client.post('/api/voice', data={'patient': 'zz_test'}, files=files)
+            self.assertEqual(r.status_code, 422, r.text)
+            self.assertIn('idèntiques', r.json()['detail'])
+            self.assertFalse(self.server.STORE.exists())
+        finally:
+            self.server.STORE = old
+
     def test_checkin_rejects_bad_input(self):
         bad = [{'patient': '../x', 'answers': self.answers},
                {'patient': 'zz_test', 'answers': {**self.answers, 'q1': 5}},

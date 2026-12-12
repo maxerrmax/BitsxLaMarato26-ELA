@@ -8,6 +8,7 @@ EINA DE RECERCA: dades sintètiques a la demo; no és un producte sanitari.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -200,7 +201,7 @@ async def voice(patient: str = Form(...), phonationA: UploadFile = File(...), ph
     files = dict(phonationA=phonationA, phonationE=phonationE, phonationI=phonationI, phonationO=phonationO,
                  phonationU=phonationU, rhythmPA=rhythmPA, rhythmTA=rhythmTA, rhythmKA=rhythmKA)
     with tempfile.TemporaryDirectory() as tmp:
-        paths = {}
+        paths, seen = {}, {}
         for task, f in files.items():
             p = Path(tmp) / f'{task}.wav'
             data = await f.read(MAX_UPLOAD + 1)
@@ -208,6 +209,10 @@ async def voice(patient: str = Form(...), phonationA: UploadFile = File(...), ph
                 raise HTTPException(413, f'La gravació {task} és massa gran')
             p.write_bytes(data)
             paths[task] = p
+            digest = hashlib.sha256(data).hexdigest()
+            if digest in seen:
+                raise HTTPException(422, f'Les gravacions {seen[digest]} i {task} són idèntiques: cal gravar cada tasca per separat')
+            seen[digest] = task
         try:
             res = inf.predict_voice(paths, robust=True)
         except (ValueError, RuntimeError, OSError) as e:

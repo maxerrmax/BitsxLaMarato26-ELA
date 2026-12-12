@@ -101,9 +101,15 @@ async function homeDelta(p){ // risc a 12 mesos (procediment): sense canvis → 
   const li = p.visits.length-1;
   const [a, b] = await Promise.all([predictVisits(p, unchangedVisits(p), 'joint_proc'), predict(p, 'joint_proc', li)]);
   const val = (pr, j) => pr.cif ? pr.cif[12][j] : pr.next?.status === 'ok' && pr.next.event === (j ? 'respiration' : 'nutrition') ? pr.next.risk['12'] : null;
-  return [['Gastrostomia', 0], ['VNI', 1]].map(([n, j]) => ({n, a:val(a, j), b:val(b, j)})).filter(x => x.b != null);
+  // Abans: «X primer» (cinc estats). Després d'una fita nova: «X quan l'altra ja consta» (model d'un sol esdeveniment).
+  // Són preguntes diferents: no es resten, es diu que hi ha una fita nova i es dona el risc restant.
+  const kind = pr => pr.cif ? 'cif' : pr.next?.status === 'ok' ? 'next:' + pr.next.observed : null;
+  const fita = kind(a) !== kind(b) && b.next?.status === 'ok' ? b.next.observed : null;
+  return [['Gastrostomia', 0], ['VNI', 1]].map(([n, j]) => ({n, a:fita ? null : val(a, j), b:val(b, j), fita})).filter(x => x.b != null);
 }
 function deltaHtml(risk){
+  const f = risk.find(x => x.fita)?.fita;
+  if (f) return `<div class="small muted" style="margin-bottom:4px"><b>Fita nova:</b> ja consta ${f === 'nutrition' ? 'la gastrostomia' : 'la VNI'}. Risc restant a 12 mesos (no es compara amb el d'abans: és una altra pregunta)</div><div class="delta">${risk.map(x => `<span>${x.n}</span><span>${pct(x.b)}</span>`).join('')}</div>`;
   return risk.length ? `<div class="small muted" style="margin-bottom:4px">Risc a 12 mesos · si no hagués canviat res → amb les respostes d'aquesta setmana</div><div class="delta">${risk.map(x => {
       const d = x.a == null ? 0 : Math.round(100*x.b) - Math.round(100*x.a), cls = d > 0 ? 'up' : d < 0 ? 'dn' : '';
       return `<span>${x.n}</span><span>${x.a == null ? '' : pct(x.a)+' → '}<span class="${cls}">${pct(x.b)}${d ? ` (${d > 0 ? '↑' : '↓'}${Math.abs(d)} punt${Math.abs(d) === 1 ? '' : 's'})` : ''}</span></span>`; }).join('')}</div>` : '';

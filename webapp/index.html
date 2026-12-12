@@ -39,7 +39,7 @@ h1{font-size:28px} h2{font-size:20px} h3{font-size:15px}
 .disclaimer{margin-top:22px;font-size:13px;color:var(--muted)}
 /* ---------- shell ---------- */
 .shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
-.side{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .side .brand{padding:4px 8px 18px}
 .nav{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--ink);background:none;border:0;text-align:left;width:100%}
 .nav:hover{background:#f1eee7} .nav.on{background:var(--ink);color:#fff}
@@ -194,6 +194,7 @@ body.help-on .howto{display:block} body.help-on .howto-btn{background:var(--ink)
 .ours-t{width:100%;border-collapse:collapse;font-size:13.5px}.ours-t th{font-size:11.5px}.ours-t td{padding:8px 10px;border-bottom:1px solid #f0ede6}.ours-t .bad{color:#b3342b}
 .ours-big td{font-size:13.5px;vertical-align:top}
 @media (max-width:900px){.ours-hero{grid-template-columns:1fr 1fr}.pp{flex-direction:column}.pp-ar{transform:rotate(90deg)}}
+.bulbar-note{display:flex;gap:10px;align-items:flex-start;background:#f3f0fa;border:1px solid #e0d8f0;color:#3f3566;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;margin-bottom:14px}.bulbar-note .i{flex:none;margin-top:2px}
 .dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
 .dtab{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
 .dtab.on{color:var(--ink);border-bottom-color:var(--ink)} .dtab:hover{color:var(--ink)}
@@ -242,7 +243,7 @@ body.help-on .howto{display:block} body.help-on .howto-btn{background:var(--ink)
 .rep h3{margin:16px 0 6px;font-size:15px} .rep ul{margin:4px 0;padding-left:20px} .rep li{margin:3px 0}
 input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;width:100%}
 @media (max-width:900px){.land-card{grid-template-columns:1fr}.hero-art{display:none}.ibx{grid-template-columns:1fr}.hero-stats,.qgrid,.caution{grid-template-columns:1fr}}
-@media (max-width:900px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto}.g2,.g3,.g4,.roles{grid-template-columns:1fr}.main{padding:18px}}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto;position:static;height:auto}.g2,.g3,.g4,.roles{grid-template-columns:1fr}.main{padding:18px}}
 </style>
 </head>
 <body>
@@ -351,6 +352,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
         <div class="howto"><b>Com es llegeix el resum</b><ul><li><b>Titular</b>: quina de les dues fites és més probable que arribi primer (menjar o respirar), i en quin % dels casos en què n'arriba alguna.</li><li><b>Xifres grans</b>: probabilitat que aquella fita sigui la <b>primera</b> en els propers 12 mesos. <span style='color:var(--nut)'>Verd = nutrició</span> (gastrostomia), <span style='color:var(--resp)'>blau = respiració</span> (VNI). A sota: el mateix a 6 mesos, i «en qualsevol ordre» (tant si arriba primera com segona).</li><li><b>Les dues fites</b>: probabilitat de necessitar totes dues coses el proper any.</li><li><b>Corba</b>: com creix el risc mes a mes (eix horitzontal: mesos des d'avui; vertical: probabilitat acumulada). Al mes 12 coincideix amb les xifres grans. La línia que puja més de pressa és la que arriba abans.</li><li>Els percentatges estan calibrats: quan diu un 10%, a pacients semblants els va passar a un 10%. La icona <i><b>i</b></i> de la corba diu el rang observat.</li></ul></div>
         <div id="d-voice-alert"></div>
         <div id="d-strip"></div>
+        <div id="d-bulbar"></div>
         <div class="card" style="margin-bottom:16px"><div class="headline" id="d-headline"></div><div class="muted small" id="d-headline-sub" style="margin-top:6px"></div></div>
         <div id="risk-kpis" class="grid g4" style="margin-bottom:16px">
           <div class="card kpi nut"><div class="l"><span id="k-nut-l"></span><span class="tip" tabindex="0" data-tip="Probabilitat que sigui la primera de les dues fites en els propers 12 mesos. «En qualsevol ordre» compta també si arriba en segon lloc.">i</span></div><div class="v" id="k-nut"></div><div class="small muted" id="k-nut6"></div></div>
@@ -399,7 +401,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
         <div class="stat"><div class="big-n" style="color:var(--ink)">9.751</div><div class="cap">persones amb ELA</div><div class="why">aprèn de les seves visites (PRO-ACT)</div></div>
         <div class="stat"><div class="big-n" style="color:var(--nut)">0,917</div><div class="cap">AUC al test reservat</div><div class="why">anticipar la gastrostomia a 6 mesos</div></div>
         <div class="stat"><div class="big-n" style="color:var(--resp)">7,5 → 7,9%</div><div class="cap">predit → observat</div><div class="why">ben calibrat: es pot llegir tal com és</div></div>
-        <div class="stat"><div class="big-n" style="color:#b8641c">0,815</div><div class="cap">AUC de la veu</div><div class="why">deglució alterada, amb so de mòbil</div></div>
+        <div class="stat"><div class="big-n" style="color:#b8641c">0,815</div><div class="cap">AUC de la veu</div><div class="why">deglució alterada · 0,814 amb so de mòbil</div></div>
       </div>
 
       <section class="ours" id="ours-q"><div class="ours-h"><span>01</span><h2>La pregunta</h2></div>
@@ -465,12 +467,13 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
             <p class="small muted">Risc a 6 mesos, en %: clar = predit, fosc = observat. Error de calibratge (ECE) 0,010–0,018.</p></div>
           <div class="card"><h3>I es manté</h3><ul class="small ours-ul">
             <li><b>Coincideix amb la validació creuada</b> (diferències ≤0,015): no hi ha sobreajust.</li>
-            <li><b>Amb una població clínica europea</b> (repesada com PRECISION-ALS, més gran i més bulbar): 0,901 i 0,858, i 9,7% predit contra 9,9% observat.</li>
+            <li><b>Amb una població clínica europea</b> (repesada com PRECISION-ALS, més gran i més bulbar; validació creuada): 0,901 i 0,858, i 9,7% predit contra 9,9% observat.</li>
             <li><b>Abans que la deglució empitjori</b> (ítem 3 = 4): 0,837. El model s’anticipa.</li>
             <li><b>L’ordre</b> (què arriba abans, 12 m): 0,862 amb el criteri més estricte.</li></ul></div>
         </div></section>
 
       <section class="ours" id="ours-cmp"><div class="ours-h"><span>06</span><h2>Comparació</h2></div>
+        <p class="ours-lead">Amb validació creuada per pacient, sobre exactament les mateixes visites per a tots els models.</p>
         <div class="grid g3">
           <div class="card"><h3>Contra el mètode clàssic</h3><p class="small muted">Cox per causa amb riscos competitius · VNI primer a 6 m</p>
             <div class="ob-row"><span><b>Alè</b></span><div class="ob-track"><i style="width:95%;background:var(--resp)"></i></div><b class="ob-v">0,853</b></div><div class="ob-row"><span>Cox</span><div class="ob-track"><i style="width:89%;background:#b5ae9f"></i></div><b class="ob-v">0,798</b></div>
@@ -530,7 +533,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
 
       <section class="ours" id="ours-lim"><div class="ours-h"><span>10</span><h2>On falla, i ho diem</h2></div>
         <div class="caution" style="grid-template-columns:1fr 1fr">
-          <div class="c"><b>Inici bulbar:</b> per a la deglució, 0,667 al test (60 casos), contra 0,863 en general. Per això hi afegim la veu.</div>
+          <div class="c"><b>Inici bulbar:</b> per a la deglució, 0,667 al test (60 casos), contra 0,863 en general. <b>No és un biaix:</b> amb la mateixa deglució de partida (3), el model funciona igual (0,72 contra 0,69); passa que el 71% de les seves visites ja són en aquest pas, el més difícil de predir. Hem provat 9 estratègies de correcció (especialista, pesos, recalibratge, mescles i l’historial de la deglució): cap no millora de manera clara, i no en posem cap que no puguem demostrar. Per això hi afegim la veu.</div>
           <div class="c"><b>Pacients d’assaig:</b> més joves i menys bulbars que a la consulta. Cal recalibrar el model a cada hospital.</div>
           <div class="c"><b>Dates deduïdes:</b> la gastrostomia i la VNI surten del qüestionari i reflecteixen també decisions. Per això predim també la necessitat.</div>
           <div class="c"><b>Sense estudi prospectiu:</b> no hem demostrat que millori la salut dels pacients, i la veu no s’ha validat al llarg del temps. És el pas següent.</div>
@@ -582,7 +585,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
           <p class="small" style="margin:10px 0 0">Límit = referència + el canvi més petit que no és soroll de la gravació (0,32). El metge escolta els àudios abans de decidir.</p></div>
         <div class="card"><h3>On anar amb compte</h3>
           <div class="caution" style="grid-template-columns:1fr">
-            <div class="c"><b>Inici bulbar:</b> menys precís per a la deglució (encerta 67 de cada 100 parelles, contra 86 en general).</div>
+            <div class="c"><b>Inici bulbar:</b> menys precís per a la deglució (encerta 67 de cada 100 parelles, contra 86 en general), sobretot perquè gairebé tots ja són a deglució 3, el pas més difícil de predir. La fitxa ho avisa.</div>
             <div class="c"><b>Pacients d'assaigs:</b> més joves i menys bulbars que a la consulta. Cal recalibrar-lo a cada hospital.</div>
             <div class="c"><b>Associacions, no causes:</b> el "per què" explica el model, no la malaltia. La decisió és sempre clínica.</div>
           </div></div>
@@ -1048,7 +1051,8 @@ function orderText(c12){
   const pr = r/tot;
   if (pr > .6) return {short:'<span style="color:var(--resp)">Respiració</span>', long:'El més probable és que arribi abans <span class="resp">la respiració</span>', cls:'resp', p:pr};
   if (pr < .4) return {short:'<span style="color:var(--nut)">Nutrició</span>', long:'El més probable és que arribi abans <span class="nut">la nutrició</span>', cls:'nut', p:1-pr};
-  return {short:'Incert', long:'Nutrició i respiració tenen un risc semblant', cls:'', p:.5};
+  // Ordre incert: no hi ha guanyador, però es donen els dos percentatges reals (mai un 50% fix).
+  return {short:'Ordre incert', long:`Nutrició i respiració tenen un risc semblant (${pct(1-pr)} i ${pct(pr)} dels casos en què n'arriba alguna)`, cls:'', uncertain:true};
 }
 
 /* ===================================================================
@@ -1072,6 +1076,11 @@ async function renderDetail(){
   // titular
   STATE.lastPred = {id:p.id, target:t, pr};
   document.getElementById('btn-fam').classList.toggle('hidden', !pr.cif);
+  // Inici bulbar: on el model és més feble, dit a la mateixa fitxa (validació creuada, camps de la demo;
+  // exploracio_bulbar/resultats/calibratge_demo/resum.tsv i q3.tsv). No canvia cap predicció.
+  document.getElementById('d-bulbar').innerHTML = p.bulbar && pr.cif ? `<div class="bulbar-note">${I('info')}<div>${nec
+    ? '<b>Inici bulbar.</b> Per a la deglució ≤2, el model encerta menys que en general (AUC 0,75 contra 0,86) i el risc tendeix a quedar una mica curt (29% predit contra 33% observat). No és un biaix: el 71% de les visites de bulbars ja són a deglució 3, i el mes exacte del pas a 2 és difícil de predir per a tothom (amb deglució 3, 0,72 en bulbars contra 0,69 en la resta).'
+    : '<b>Inici bulbar.</b> Per a la gastrostomia, el model encerta una mica menys que en general (AUC 0,81 contra 0,89), però el risc està ben calibrat (22% predit contra 24% observat).'}</div></div>` : '';
   for (const id of ['risk-kpis','risk-charts','risk-factors','risk-traj']) document.getElementById(id).classList.toggle('hidden', !pr.cif);
   if (!pr.cif){
     const nx = pr.next, name = e => e==='nutrition' ? nn.toLowerCase() : (nec ? 'capacitat vital <50%' : 'VNI');
@@ -1093,7 +1102,7 @@ async function renderDetail(){
     const anyTxt = k => pr.any ? ` · <b>${pct(pr.any['12'][k])}</b> en qualsevol ordre (12 m)` : '';
     document.getElementById('k-nut6').innerHTML = pct(c6[0]) + ' a 6 mesos' + anyTxt(0); document.getElementById('k-resp6').innerHTML = pct(c6[1]) + ' a 6 mesos' + anyTxt(1);
     document.getElementById('k-both').textContent = pct(pr.both);
-    document.getElementById('k-order').innerHTML = o.short; document.getElementById('k-order-sub').textContent = o.p ? 'condicionat a que n\'arribi alguna' : 'risc absolut baix';
+    document.getElementById('k-order').innerHTML = o.short; document.getElementById('k-order-sub').textContent = o.p ? 'condicionat a que n\'arribi alguna' : o.uncertain ? `${pct(1-c12[1]/(c12[0]+c12[1]))} nutrició · ${pct(c12[1]/(c12[0]+c12[1]))} respiració` : 'risc absolut baix';
     document.getElementById('calib-note').textContent = pr.demo ? 'Mode demostració: corbes il·lustratives.' :
       pr.calib?.nut && pr.calib?.resp ? `En grups de visites de PRO-ACT amb un risc predit semblant, la incidència observada als 12 mesos va ser del ${pct(pr.calib.nut[0])}–${pct(pr.calib.nut[1])} per a ${nec?'deglució ≤2':'gastrostomia'} primer i del ${pct(pr.calib.resp[0])}–${pct(pr.calib.resp[1])} per a ${nec?'capacitat vital <50%':'VNI'} primer (validació interna).` : '';
     // corbes
@@ -1167,7 +1176,7 @@ function familyView(){
                    : ['necessitar la sonda d\'alimentació (gastrostomia)', 'necessitar la mascareta per respirar de nit (VNI)'];
   const dots = [...Array(100)].map((_,i)=>`<span style="display:inline-block;width:18px;height:18px;margin:2px;border-radius:50%;background:${i<n?'var(--nut)':i<n+r?'var(--resp)':'#dcd7cc'}"></span>`).join('');
   const o = orderText(c12);
-  const order = o.p ? (o.cls==='nut' ? 'És més probable que primer calgui ajuda per <b>menjar</b>.' : o.cls==='resp' ? 'És més probable que primer calgui ajuda per <b>respirar</b>.' : 'Les dues coses són igual de probables.') : 'En el proper any no és probable cap de les dues coses.';
+  const order = (o.p || o.uncertain) ? (o.cls==='nut' ? 'És més probable que primer calgui ajuda per <b>menjar</b>.' : o.cls==='resp' ? 'És més probable que primer calgui ajuda per <b>respirar</b>.' : 'Les dues coses són semblants de probables.') : 'En el proper any no és probable cap de les dues coses.';
   document.getElementById('fam-b').innerHTML = `<h2>Què podem esperar el proper any</h2>
     <p class="small muted">${p.name} · estimació a partir de les visites fins avui</p>
     <p style="font-size:17px">${order}</p>

@@ -57,5 +57,9 @@ La comparació dels dos paquets es reprodueix amb `python -m experiments.anticip
 - **Guia de benvinguda:** el primer cop que s'entra a cada rol, s'enfosqueix la pantalla i s'il·lumina cada botó amb una explicació (Següent, Enrere, Saltar; fletxes i Esc). Al pacient, també la llegeix en veu alta. Es torna a veure amb «Guia ràpida» (metge) o l'interrogant (pacient).
 - **Codi d'accés opcional:** amb la variable d'entorn `ALE_PIN`, totes les rutes `/api/` (menys `/api/health`) demanen el codi (capçalera `X-Ale-Pin`, o `?pin=` per als àudios). L'app el demana en entrar. Recomanat si obriu el túnel públic. En una versió real, cada pacient i cada professional tindria el seu usuari.
 - **Reiniciar la demo** (menú del metge): el dispositiu torna als pacients sintètics i ignora el que hi havia guardat al servidor abans d'aquell moment. No s'esborra res; «Mostrar-ho tot» ho desfà. Guió de 3 minuts: `docs/guio_demo.md`.
+- **Fita nova al check-in:** si el pacient diu des de casa que ja té la sonda (o la VNI), no es resten probabilitats de preguntes diferents («VNI primer» abans, «VNI quan ja hi ha sonda» després): surt «Fita nova» i el risc restant.
+- **Ordre incert:** entre el 40% i el 60% surt «Ordre incert» amb els dos percentatges reals, mai un 50% fix.
+- **Veu:** el servidor rebutja gravacions idèntiques (mateix fitxer en dues tasques).
+- **Nota d’inici bulbar:** a la fitxa dels pacients bulbars, una línia diu on el model és més feble i per què (validació creuada; `exploracio_bulbar/resultats/`). No canvia cap predicció.
 - **Pacients sintètics.** No hi poseu dades reals de pacients en una demostració. Els check-ins de la demo (Montse, Jordi i Núria) són sintètics i no es guarden al servidor; en Pere té el check-in pendent, per provar-lo en directe.
 - **Objectiu per defecte de la fitxa: procediment.** Amb només FVC%, l'objectiu de necessitat infraestima el risc (bloc K).

@@ -17,6 +17,8 @@ data/
 !results/experiments/exp1_ablation/*.csv
 !results/voice/*.csv
 !results/interpretabilitat/*.csv
+# Decils i mètriques agregades que fa servir l’app (nota de calibratge de la fitxa)
+!results/anticipacio_app/*.csv
 
 # --- Python ---
 __pycache__/
