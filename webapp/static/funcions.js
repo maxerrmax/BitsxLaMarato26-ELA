@@ -495,18 +495,21 @@ if (localStorage.getItem('ale-big')) document.addEventListener('DOMContentLoaded
 // Mode polsador (escombrat): l'app ressalta i llegeix les opcions una a una; el pacient prem qualsevol tecla, un polsador
 // adaptat, la pantalla o un clic amb un ratolí de cap o de mirada quan sent la seva. És el mètode habitual de la
 // comunicació augmentativa quan les mans ja no responen. Esc l'atura.
-const SCAN = {on:false, g:0, i:0, t:null, announced:-1};
+// gen: cada pas de l'escombrat porta un número; si mentrestant s'ha premut o s'ha aturat, els avisos antics (p. ex. el final
+// d'una lectura tallada) s'ignoren. Sense això, cada pulsació deixava un comptador més i les opcions anaven cada cop més de pressa.
+const SCAN = {on:false, i:0, t:null, announced:-1, gen:0};
 function toggleScan(){ SCAN.on ? scanStop() : scanStart(); }
 function scanStart(){
   ptab('checkin'); SCAN.on = true; SCAN.i = 0; SCAN.announced = -1; if (CK?.done) CK = null;
   document.getElementById('a11y-scan').setAttribute('aria-pressed', 'true');
   document.addEventListener('keydown', scanKey, true); document.addEventListener('pointerdown', scanPress, true); document.addEventListener('click', scanBlock, true);
+  document.activeElement?.blur?.();  // perquè l'espai no torni a clicar el botó que ha activat el mode
   renderCheckinForm(byId(document.getElementById('pt-select').value));
-  scanBar('Mode polsador: prem qualsevol tecla o la pantalla quan sentis la resposta que vols. Esc per sortir.');
+  scanBar('Mode polsador: prem l\'espai (o toca la pantalla) quan sentis la resposta que vols. Esc per sortir.');
   scanStep();
 }
 function scanStop(){
-  SCAN.on = false; clearTimeout(SCAN.t); if (TTS) speechSynthesis.cancel();
+  SCAN.on = false; SCAN.gen++; clearTimeout(SCAN.t); if (TTS) speechSynthesis.cancel();
   document.querySelectorAll('.scan-on').forEach(e => e.classList.remove('scan-on'));
   document.getElementById('a11y-scan').setAttribute('aria-pressed', 'false');
   document.removeEventListener('keydown', scanKey, true); document.removeEventListener('pointerdown', scanPress, true); document.removeEventListener('click', scanBlock, true);
@@ -517,17 +520,21 @@ function scanBar(t){ let b = document.getElementById('scan-bar'); if (!b){ b = d
 // Amb el qüestionari pregunta a pregunta, a la pantalla només hi ha un grup d'opcions: el de la pregunta actual.
 function scanStep(){
   if (!SCAN.on) return;
+  clearTimeout(SCAN.t); const gen = ++SCAN.gen, next = ms => { if (SCAN.on && SCAN.gen === gen) SCAN.t = setTimeout(() => { if (SCAN.gen === gen){ SCAN.i++; scanStep(); } }, ms); };
   const g = document.querySelector('#ck-form [data-scan]'); if (!g){ scanStop(); return; }
   const opts = [...g.querySelectorAll('[data-scan-opt]')]; if (!opts.length){ scanStop(); return; }
   document.querySelectorAll('.scan-on').forEach(e => e.classList.remove('scan-on'));
   const el = opts[SCAN.i % opts.length]; el.classList.add('scan-on'); el.scrollIntoView({block:'center', behavior:'smooth'});
   const head = SCAN.announced !== CK.step ? g.dataset.scan + '. ' : ''; SCAN.announced = CK.step;
-  if (NOTE?.rec){ SCAN.t = setTimeout(() => { SCAN.i++; scanStep(); }, 3500); return; }  // mentre grava, no parla: quedaria a la nota
-  speak(head + (el.dataset.say || el.textContent), () => { if (!SCAN.on) return; SCAN.t = setTimeout(() => { SCAN.i++; scanStep(); }, 700); });
+  if (NOTE?.rec){ next(3500); return; }  // mentre grava, no parla: quedaria a la nota
+  speak(head + (el.dataset.say || el.textContent), () => next(1000));  // 1 s de pausa després de llegir cada opció
 }
 function scanPress(e){
-  if (!SCAN.on || e.target?.closest?.('#a11y')) return;
-  e.preventDefault(); e.stopPropagation(); clearTimeout(SCAN.t);
+  if (!SCAN.on || e.target?.closest?.('#a11y, #a11y-scan')) return;  // tocar la barra d'accessibilitat (p. ex. per apagar el mode) no tria cap opció
+  e.preventDefault(); e.stopPropagation(); scanSelect();
+}
+function scanSelect(){
+  clearTimeout(SCAN.t); SCAN.gen++;
   const el = document.querySelector('.scan-on'); if (!el) return;
   const stay = el.dataset.scanStay === '1';
   el.click();
@@ -536,11 +543,19 @@ function scanPress(e){
   setTimeout(scanStep, 300);
 }
 // Un toc real no ha de fer també el clic de l'element tocat: només compta l'opció ressaltada.
-function scanBlock(e){ if (SCAN.on && e.isTrusted && !e.target?.closest?.('#a11y')){ e.preventDefault(); e.stopPropagation(); } }
-function scanKey(e){ if (e.key === 'Escape'){ scanStop(); return; } if (e.key === 'Tab') return; scanPress(e); }
+function scanBlock(e){ if (SCAN.on && e.isTrusted && !e.target?.closest?.('#a11y, #a11y-scan')){ e.preventDefault(); e.stopPropagation(); } }
+// Teclat: l'espai (o qualsevol tecla) tria l'opció ressaltada, encara que el focus sigui al botó del mode polsador
+// (si no, el navegador el tornaria a clicar i apagaria el mode). Esc surt.
+function scanKey(e){
+  if (!SCAN.on) return;
+  if (e.key === 'Escape'){ scanStop(); return; }
+  if (e.key === 'Tab' || e.repeat) return;
+  e.preventDefault(); e.stopPropagation(); document.activeElement?.blur?.(); scanSelect();
+}
 
 /* ---------- pacient: pestanyes, tasques de la setmana i check-in ---------- */
 function ptab(t){
+  if (SCAN.on && t !== 'checkin') scanStop();  // el mode polsador només és per al qüestionari
   document.querySelectorAll('.ptab').forEach(b => b.classList.toggle('on', b.dataset.p === t));
   document.querySelectorAll('.ptpane').forEach(x => x.classList.toggle('hidden', x.id !== 'pt-' + t));
   window.scrollTo(0, 0);
@@ -662,8 +677,8 @@ const TOURS = {
     {sel:'.ptab[data-p="bank"]', t:'La meva veu: guarda frases amb la teva veu, per si més endavant et costa parlar.'},
     {sel:'.ptab[data-p="faq"]', t:'Dubtes: pregunta el que vulguis sobre la sonda, la mascareta o les ajudes.'},
     {sel:'#a11y-big', t:'Lletra gran: fa més grans els textos i els botons.'},
-    {sel:'#a11y-scan', t:'Si no pots tocar bé la pantalla, l\'app et llegeix les opcions i només has de prémer una tecla o un polsador quan sentis la teva.'},
-    {sel:'#tour-btn-patient', t:'Aquesta guia la pots tornar a veure quan vulguis des d\'aquí.'},
+    {sel:'#a11y-scan', before:() => ptab('checkin'), t:'Si no pots tocar bé la pantalla, l\'app et llegeix les opcions i només has de prémer una tecla o un polsador quan sentis la teva.'},
+    {sel:'#tour-btn-patient', before:() => ptab('home'), t:'Aquesta guia la pots tornar a veure quan vulguis des d\'aquí.'},
   ],
   doctor: [
     {sel:'.nav[data-v="inbox"]', t:'Entre visites: el que han enviat els pacients des de casa, ordenat per prioritat.', before:() => dview('inbox')},

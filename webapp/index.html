@@ -164,7 +164,7 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .todo{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:8px 0;width:100%;text-align:left}
 .todo .t{flex:1}
 .ok-i{color:var(--nut)} .todo-i{color:#c9c3b6}
-.a11y{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 14px}.a11y .btn{font-size:13px;padding:6px 10px}.a11y .btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.a11y{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 14px}.a11y .btn{font-size:13px;padding:6px 10px}#a11y-scan[aria-pressed="true"],.a11y .btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .say{border:0;background:none;color:var(--resp);padding:2px 4px;border-radius:8px;vertical-align:middle}.say:hover{background:var(--resp-soft)}
 #patient.big{font-size:18px}#patient.big .opt{font-size:17px;padding:12px 16px;border-radius:12px}#patient.big .item .lab{font-size:19px}#patient.big .small{font-size:15px}#patient.big .ptab{font-size:16px;padding:10px 16px}#patient.big .bub{font-size:17px}#patient.big .btn{font-size:16px;padding:10px 16px}
 @media (max-width:480px){#pt-select{max-width:118px}.pt-main .brand h2{font-size:18px}}
@@ -417,7 +417,6 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
     </div>
     <div class="a11y" id="a11y">
       <button class="btn" id="a11y-big" aria-pressed="false" onclick="toggleBig()"><svg class="i "><use href="#i-text"/></svg> Lletra gran</button>
-      <button class="btn" id="a11y-scan" aria-pressed="false" onclick="toggleScan()" title="L'app llegeix les opcions una a una; prem qualsevol tecla, un polsador o la pantalla quan sentis la teva"><svg class="i "><use href="#i-switch"/></svg> Respondre amb un polsador</button>
     </div>
     <!-- inici -->
     <div id="pt-home" class="ptpane">
@@ -433,6 +432,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
     <div id="pt-checkin" class="ptpane hidden">
       <div class="card"><h2>Com t'has trobat aquesta setmana?</h2>
         <p class="muted small" style="margin:6px 0 4px">Són les mateixes preguntes que et fan a la consulta. Una pregunta cada vegada; ja surt marcada la resposta de l'última vegada. Uns 2 minuts.</p>
+        <div class="row" style="margin:4px 0 6px"><button class="btn" id="a11y-scan" aria-pressed="false" onclick="toggleScan()" title="L'app llegeix les opcions una a una; prem qualsevol tecla, un polsador o la pantalla quan sentis la teva"><svg class="i "><use href="#i-switch"/></svg> No puc tocar la pantalla: respondre amb un polsador</button></div>
         <div id="ck-form"></div>
         <div id="ck-msg"></div></div>
     </div>
@@ -670,7 +670,8 @@ function renderVoiceAudio(p){
    5. Canvi: l'última gravació vàlida supera el límit. Alerta: les dues últimes el superen (canvi confirmat).
    6. A part, la puntuació absoluta ≥0,14 és el punt de tall amb sensibilitat del 80% per a deglució ≤2 a VOC-ALS
       (especificitat 65%): s'informa, però no dispara l'alerta (és triatge, no diagnòstic; Motta 2026).
-   7. L'alerta es manté fins que el metge la revisa, encara que després arribi una gravació més baixa. */
+   7. L'alerta es manté fins que el metge la revisa, encara que després arribi una gravació més baixa.
+   8. Si la referència és ≥0,68, el límit arriba a 1 i no es pot superar (la puntuació no passa d'1): «Canvi no avaluable». */
 const PRACTICE = 2, NBASE = 3, MDC = .32, DROP = MDC, ZONE = .14, f2 = x => x.toFixed(2).replace('.', ',');
 function voiceFlags(p){
   const s = p.voice, out = [], valid = [];
@@ -694,6 +695,11 @@ function voiceStatus(p){
   const flagTxt = lastFlag ? ` L'última gravació no és comparable (${lastFlag}): escolta-la abans de treure conclusions.` : '';
   const lastV = s[valid[valid.length-1]];
   const zoneTxt = lastV >= ZONE ? ` La puntuació actual (${f2(lastV)}) és a la zona de risc (≥${f2(ZONE)}: hi cauen 8 de cada 10 persones amb deglució ≤2 a VOC-ALS i 1 de cada 3 sense).` : '';
+  // Sostre de l'escala: la puntuació no passa d'1, així que amb una referència ≥0,68 el límit (referència + MDC ≥1)
+  // no es pot superar mai i la regla diria «Estable» sense poder detectar res. Ho diem: el canvi no és avaluable.
+  // L'avís de zona de risc i els de qualitat es mantenen. (Retallar el límit a 1 no serveix: la regla demana superar-lo.)
+  if (lim >= 1 - 1e-9) return {level:'ceiling', mu, lim:null, flags, valid,
+    text:`Canvi no avaluable: la referència personal (${f2(mu)}) ja és tan alta que la puntuació, que no passa d'1, no pot pujar el canvi mínim detectable (${f2(MDC)}).${zoneTxt} Cal valorar la deglució a la consulta.${flagTxt}`};
   if (alertAt >= 0){
     const i = valid[alertAt], still = lastRule==='alert';
     return {level:'alert', mu, lim, flags, valid, since:i, text: still
@@ -709,7 +715,7 @@ async function markReviewed(id, rerender=true){
   if (SERVER) try{ await fetch('/api/voice/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({patient:id, n:p.reviewedN})}); }catch(e){}
   if (rerender){ renderAgenda(); if(!document.getElementById('v-detail').classList.contains('hidden')) renderDetail(); }
 }
-const VBADGE = {alert:'<span class="badge b-alert">● Revisió recomanada</span>', warn:'<span class="badge b-warn">● Canvi</span>', check:'<span class="badge b-warn">Gravació a revisar</span>', ok:'<span class="badge b-ok">Estable</span>', none:'<span class="badge b-info">Referència</span>'};
+const VBADGE = {alert:'<span class="badge b-alert">● Revisió recomanada</span>', warn:'<span class="badge b-warn">● Canvi</span>', check:'<span class="badge b-warn">Gravació a revisar</span>', ok:'<span class="badge b-ok">Estable</span>', ceiling:'<span class="badge b-warn">Canvi no avaluable</span>', none:'<span class="badge b-info">Referència</span>'};
 
 /* ===================================================================
    NAVEGACIÓ
@@ -791,7 +797,7 @@ async function renderList(){
     const pr = await predict(p, STATE.target, p.visits.length-1), c6 = pr.cif?.[6], s = voiceStatus(p);
     const nx = pr.next?.status==='ok' ? pr.next : null, nx6 = nx ? nx.risk['6'] : 0;
     rows.push({p, n:c6?.[0], r:c6?.[1], c12:pr.cif?.[12], status:pr.status, s, nx,
-      prio:(s.level==='alert'?3:s.level==='warn'?2:s.level==='check'?1:0)*10 + (c6 ? c6[0]+c6[1] : nx6)});
+      prio:(s.level==='alert'?3:s.level==='warn'?2:s.level==='check'||s.level==='ceiling'?1:0)*10 + (c6 ? c6[0]+c6[1] : nx6)});
   }
   rows.sort((a,b)=>b.prio-a.prio);
   const bar = (x,c)=>`<div class="row" style="gap:8px"><div class="bar"><span style="width:${Math.min(100,100*x/0.6)}%;background:${c}"></span></div>${pct(x)}</div>`;
@@ -907,7 +913,7 @@ async function renderDetail(){
   chart('c-voice', {type:'line', data:{labels:vlab, datasets:[
      {label:'Puntuació de deglució alterada (veu)', data:p.voice, borderColor:'#b8641c', tension:.25, pointRadius:5, pointBackgroundColor:pcol, pointBorderColor:pbor, pointBorderWidth:2,
       segment:{borderDash:ctx=>st.flags[ctx.p1DataIndex] ? [3,3] : undefined}},
-     {label:'Límit de la referència personal', data:band, borderColor:'#c9c3b6', borderDash:[6,4], pointRadius:0, fill:false, spanGaps:false}]},
+     {label: st.lim!=null ? 'Límit de la referència personal' : 'Límit: no avaluable (referència massa alta)', data:band, borderColor:'#c9c3b6', borderDash:[6,4], pointRadius:0, fill:false, spanGaps:false}]},
      options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}, tooltip:{callbacks:{afterLabel:ctx=>ctx.datasetIndex ? '' :
         st.flags[ctx.dataIndex] ? 'No comparable: '+st.flags[ctx.dataIndex] : practice.has(ctx.dataIndex) ? 'Pràctica (no compta)' : basel.has(ctx.dataIndex) ? 'Referència personal' : ''}}},
       scales:{y:{min:0, max:1}}}});
