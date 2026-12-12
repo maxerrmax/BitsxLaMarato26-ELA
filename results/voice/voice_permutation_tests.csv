@@ -1,0 +1,7 @@
+task,task_type,best_feature_block,best_model_family,best_params_json,n_samples,metric,score_real,perm_mean,perm_std,n_permutations,p_perm
+swallowing_early,clf,wav_dsp,logistic_en,"{""C"": 0.1, ""l1_ratio"": 0.0}",102,roc_auc,0.8254208754208754,0.4929791245791245,0.07468210526085368,100,0.009900990099009901
+swallowing_need,clf,wav_dsp,logistic_en,"{""C"": 0.01, ""l1_ratio"": 0.0}",102,roc_auc,0.816360294117647,0.4985102941176471,0.09814895751129911,100,0.009900990099009901
+speech_impairment,clf,combined,rf_small,"{""max_depth"": 4, ""min_samples_leaf"": 3}",102,roc_auc,0.7898343434343434,0.4913029090909091,0.06871464249980352,100,0.009900990099009901
+fvc_low70,clf,wav_dsp,logistic_en,"{""C"": 0.1, ""l1_ratio"": 1.0}",102,roc_auc,0.7923600209314494,0.5064262428048142,0.059119828079902154,100,0.009900990099009901
+bulbar3_reg,reg,combined_demo,rf_reg,"{""max_depth"": 2, ""min_samples_leaf"": 5}",102,spearman_rho,0.6463015820197425,-0.008205859137192848,0.10766210007098098,100,0.009900990099009901
+fvc_reg,reg,combined,elasticnet,"{""alpha"": 10.0, ""l1_ratio"": 0.75}",102,spearman_rho,0.5411073620148941,-0.010189097391599464,0.06981057243799811,100,0.009900990099009901
