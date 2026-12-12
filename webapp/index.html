@@ -25,13 +25,17 @@ h1{font-size:28px} h2{font-size:20px} h3{font-size:15px}
 /* ---------- landing ---------- */
 #landing{min-height:100vh;display:grid;place-items:center;padding:32px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--nut),var(--resp));display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px}
-.land-card{max-width:880px;width:100%}
+.logo{width:40px;height:40px;flex:none;display:block}
+.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3.5px;flex:none}
+.ibox{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}.ibox .i{width:22px;height:22px}
+.t-nut{background:var(--nut-soft);color:var(--nut)}.t-resp{background:var(--resp-soft);color:var(--resp)}.t-warn{background:var(--warn-soft);color:var(--warn)}.t-ink{background:#eceff5;color:#3c4a66}.t-plum{background:#efe9f7;color:#5b4691}
+.land-card{max-width:1120px;width:100%;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero-art{width:100%;height:auto}
 .land-card p.lead{font-size:18px;color:var(--muted);max-width:640px;margin:14px 0 28px}
 .roles{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .role{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;text-align:left;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
 .role:hover{transform:translateY(-2px);border-color:#c9c3b6}
-.role .ico{font-size:26px;margin-bottom:10px}
+.role .ibox{margin-bottom:12px}
 .role h2{margin-bottom:6px}
 .disclaimer{margin-top:22px;font-size:13px;color:var(--muted)}
 /* ---------- shell ---------- */
@@ -73,6 +77,7 @@ tr.click:hover td{background:#faf9f6;cursor:pointer}
 .day{min-height:92px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px}
 .day.other{opacity:.45} .day.today{outline:2px solid var(--ink)}
 .day .n{font-weight:650;font-size:12px;margin-bottom:4px}
+.ev .i{width:12px;height:12px;vertical-align:-2px}
 .ev{display:block;border-radius:6px;padding:2px 6px;margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;width:100%;text-align:left}
 .ev.visit{background:#eceff5;color:#2c3a58}
 .ev.urgent{background:var(--alert-soft);color:var(--alert);font-weight:600}
@@ -156,7 +161,11 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .ptab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;white-space:nowrap;font-size:14px}
 .ptab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .todo{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:8px 0;width:100%;text-align:left}
-.todo .ic{font-size:24px} .todo .t{flex:1}
+.todo .t{flex:1}
+.ok-i{color:var(--nut)} .todo-i{color:#c9c3b6}
+.hello{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
+.hello svg{width:130px;height:74px;flex:none}
+.nav .i,.ptab .i{margin-right:2px}
 .item{padding:12px 0;border-top:1px solid #f0ede6}
 .item .lab{font-weight:600;margin-bottom:6px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
@@ -175,39 +184,62 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .phr .t{flex:1} .phr .rec{width:40px;height:40px;font-size:15px}
 .rep h3{margin:16px 0 6px;font-size:15px} .rep ul{margin:4px 0;padding-left:20px} .rep li{margin:3px 0}
 input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;width:100%}
-@media (max-width:900px){.ibx{grid-template-columns:1fr}.hero-stats,.qgrid,.caution{grid-template-columns:1fr}}
+@media (max-width:900px){.land-card{grid-template-columns:1fr}.hero-art{display:none}.ibx{grid-template-columns:1fr}.hero-stats,.qgrid,.caution{grid-template-columns:1fr}}
 @media (max-width:900px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto}.g2,.g3,.g4,.roles{grid-template-columns:1fr}.main{padding:18px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></symbol><symbol id="i-steth" viewBox="0 0 24 24"><path d="M5 3H4v5a5 5 0 0 0 10 0V3h-1"/><path d="M9 13v1.5a5.5 5.5 0 0 0 11 0V12"/><circle cx="20" cy="10" r="2"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></symbol><symbol id="i-checkin" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="M9 12.5l2 2 4-4.5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.1-2.4 3.8M12 17.3v.01"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v17M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol><symbol id="i-both" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20V6M16 20v-9M21 20"/></symbol><symbol id="i-cycle" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-4.2M4 13a8 8 0 0 0 14.7 4.2"/><path d="M5 3v4h4M19 21v-4h-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2a2 2 0 0 1 3.4 0l7.6 13.2A2 2 0 0 1 19.6 20H4.4a2 2 0 0 1-1.7-2.6z"/><path d="M12 9.5v4.5M12 17v.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l3 3 5-6"/></symbol><symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h1.5M7 8.5v7M11 5v14M15 8v8M19 10.5v3M21 12h.5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-scale2" viewBox="0 0 24 24"><path d="M6 3h12l2 18H4z"/><path d="M12 8a3 3 0 0 0-3 3h6a3 3 0 0 0-3-3z"/></symbol><linearGradient id="lg-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8f6b"/><stop offset="1" stop-color="#3566b8"/></linearGradient></svg>
 
 <!-- ======================= LANDING ======================= -->
 <section id="landing">
   <div class="land-card">
-    <div class="brand"><div class="logo">A</div><h1>Alè</h1></div>
+    <div><div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-label="Alè"><rect width="40" height="40" rx="12" fill="url(#lg-logo)"/><path d="M7 21c2.6 0 2.6-6 5.2-6s2.6 12 5.2 12 2.6-16 5.2-16 2.6 11 5.2 11c1.6 0 2.2-1 3.2-1" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Alè</h1></div>
     <p class="lead">Anticipar a cada visita si el pacient amb ELA perdrà abans la capacitat d'empassar o la de respirar, i seguir la veu des de casa entre visites.</p>
     <div class="roles">
       <button class="role" onclick="enter('doctor')">
-        <div class="ico">🩺</div><h2>Soc professional</h2>
+        <div class="ibox t-nut"><svg class="i "><use href="#i-steth"/></svg></div><h2>Soc professional</h2>
         <div class="muted">Què passa entre visites, ja prioritzat. Risc de nutrició i respiració, per què, i l'informe de la visita en un clic.</div>
       </button>
       <button class="role" onclick="enter('patient')">
-        <div class="ico">🎙️</div><h2>Soc pacient o família</h2>
+        <div class="ibox t-resp"><svg class="i "><use href="#i-mic"/></svg></div><h2>Soc pacient o família</h2>
         <div class="muted">Com estàs aquesta setmana, la gravació de veu, el teu banc de veu i resposta als teus dubtes.</div>
       </button>
     </div>
     <p class="disclaimer">Prototip de recerca (bitsxLaMarató 2026). Dades sintètiques. No és un producte sanitari ni s'ha validat per a decisions clíniques. En una versió real cada rol tindria accés amb contrasenya.</p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 440 380" role="img" aria-label="Il·lustració: el mòbil del pacient envia la veu i el metge veu les corbes de risc">
+      <defs><linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3f2ec"/><stop offset="1" stop-color="#e4ecf8"/></linearGradient></defs>
+      <path d="M60 70c60-60 200-70 290-20s90 170 30 240-230 90-300 30S0 130 60 70z" fill="url(#hg1)"/>
+      <g transform="translate(150 70)">
+        <rect width="250" height="170" rx="16" fill="#fff" stroke="#e5e1d8"/>
+        <rect x="18" y="18" width="70" height="8" rx="4" fill="#1d2433" opacity=".85"/><rect x="18" y="32" width="120" height="6" rx="3" fill="#c9c3b6"/>
+        <path d="M24 140h206" stroke="#e5e1d8"/><path d="M24 140V58" stroke="#e5e1d8"/>
+        <path d="M24 138c40-2 70-10 100-26s60-38 100-44" fill="none" stroke="#3566b8" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 139c50-1 90-4 130-12s50-12 70-16" fill="none" stroke="#2f8f6b" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="224" cy="68" r="5" fill="#3566b8"/><circle cx="224" cy="111" r="5" fill="#2f8f6b"/>
+        <rect x="150" y="16" width="82" height="22" rx="11" fill="#f9e3e1"/><circle cx="162" cy="27" r="3.5" fill="#b3342b"/><rect x="170" y="24" width="52" height="6" rx="3" fill="#b3342b" opacity=".7"/>
+      </g>
+      <g transform="translate(52 150)">
+        <rect width="118" height="200" rx="22" fill="#1d2433"/><rect x="7" y="9" width="104" height="182" rx="16" fill="#fff"/>
+        <rect x="44" y="16" width="30" height="5" rx="2.5" fill="#e5e1d8"/>
+        <circle cx="59" cy="72" r="26" fill="#f9e3e1"/><circle cx="59" cy="72" r="17" fill="#b3342b"/>
+        <rect x="54" y="62" width="10" height="16" rx="5" fill="#fff"/><path d="M50 72a9 9 0 0 0 18 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g stroke="#2f8f6b" stroke-width="4" stroke-linecap="round"><path d="M24 125v10M34 118v24M44 112v36M54 120v20M64 108v44M74 116v28M84 122v16M94 127v6"/></g>
+        <rect x="22" y="160" width="74" height="18" rx="9" fill="#e3f2ec"/><path d="M33 169l4 4 7-8" stroke="#2f8f6b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="166" width="38" height="6" rx="3" fill="#2f8f6b" opacity=".6"/>
+      </g>
+    </svg>
   </div>
 </section>
 
 <!-- ======================= DOCTOR ======================= -->
 <section id="doctor" class="shell hidden">
   <aside class="side">
-    <div class="brand"><div class="logo">A</div><h2>Alè</h2></div>
-    <button class="nav on" data-v="inbox" onclick="dview('inbox')">📥 Entre visites <span class="badge b-alert" id="nav-inbox"></span></button>
-    <button class="nav" data-v="agenda" onclick="dview('agenda')">📅 Agenda</button>
-    <button class="nav" data-v="patients" onclick="dview('patients')">👥 Pacients <span class="badge b-alert" id="nav-alerts"></span></button>
-    <button class="nav" data-v="model" onclick="dview('model')">💡 Com funciona</button>
+    <div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-label="Alè"><rect width="40" height="40" rx="12" fill="url(#lg-logo)"/><path d="M7 21c2.6 0 2.6-6 5.2-6s2.6 12 5.2 12 2.6-16 5.2-16 2.6 11 5.2 11c1.6 0 2.2-1 3.2-1" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Alè</h2></div>
+    <button class="nav on" data-v="inbox" onclick="dview('inbox')"><svg class="i "><use href="#i-inbox"/></svg> Entre visites <span class="badge b-alert" id="nav-inbox"></span></button>
+    <button class="nav" data-v="agenda" onclick="dview('agenda')"><svg class="i "><use href="#i-calendar"/></svg> Agenda</button>
+    <button class="nav" data-v="patients" onclick="dview('patients')"><svg class="i "><use href="#i-users"/></svg> Pacients <span class="badge b-alert" id="nav-alerts"></span></button>
+    <button class="nav" data-v="model" onclick="dview('model')"><svg class="i "><use href="#i-info"/></svg> Com funciona</button>
     <div class="foot">
       <div id="mode-doctor" class="modecard"></div>
       <p><button class="btn" onclick="leave()">Canviar de rol</button></p>
@@ -243,7 +275,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       <div class="top">
         <div><button class="btn" onclick="dview('patients')">‹ Pacients</button>
           <h1 style="margin-top:10px" id="d-name"></h1><div class="muted" id="d-sub"></div></div>
-        <div class="row"><button class="btn primary" onclick="visitReport()" title="Resum de la visita per enganxar a la història clínica">📄 Informe de visita</button><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família">👪 Conversa amb la família</button><span class="small muted">Objectiu</span>
+        <div class="row"><button class="btn primary" onclick="visitReport()" title="Resum de la visita per enganxar a la història clínica"><svg class="i "><use href="#i-file"/></svg> Informe de visita</button><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família"><svg class="i "><use href="#i-heart"/></svg> Conversa amb la família</button><span class="small muted">Objectiu</span>
           <div class="tabs" style="margin:0"><button class="tab on" data-t="joint_proc" onclick="setTarget('joint_proc')">Procediment (gastrostomia · VNI)</button><button class="tab" data-t="joint_nec" onclick="setTarget('joint_nec')">Necessitat (deglució ≤2 · CV&lt;50%)</button></div></div>
       </div>
       <div id="d-voice-alert"></div>
@@ -260,7 +292,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
           <canvas id="c-cif" height="210"></canvas>
           <div class="small muted" id="calib-note" style="margin-top:6px"></div></div>
         <div class="card"><h3>Trajectòria a cada visita</h3><canvas id="c-traj" height="210"></canvas>
-          <div class="small muted" style="margin-top:6px">Punts: risc predit a 12 mesos recalculat amb les dades disponibles fins a cada visita. 🏠 = check-in de casa (sense espirometria nova).</div></div>
+          <div class="small muted" style="margin-top:6px">Punts: risc predit a 12 mesos recalculat amb les dades disponibles fins a cada visita. «casa» = check-in des de casa (sense espirometria nova).</div></div>
       </div>
       <div class="grid g2" style="margin-bottom:16px">
         <div id="risk-factors" class="card"><div class="row"><h3>Per què aquest risc?</h3><span class="spacer"></span><span class="tag">associacions del model, no causes</span></div>
@@ -279,29 +311,29 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
     <div id="v-model" class="hidden">
       <div class="top"><div><h1>Com funciona</h1><div class="muted">El que cal saber per fer-la servir a la consulta, en un minut.</div></div></div>
       <div class="hero-stats">
-        <div class="stat"><div class="big-n" style="color:var(--ink)">9.751</div><div class="cap">persones amb ELA</div>
+        <div class="stat"><svg viewBox="0 0 132 30" style="width:132px;height:30px;display:block;margin-bottom:12px"><circle cx="6" cy="6" r="3.6" fill="#1d2433"/><circle cx="17" cy="6" r="3.6" fill="#1d2433"/><circle cx="28" cy="6" r="3.6" fill="#1d2433"/><circle cx="39" cy="6" r="3.6" fill="#1d2433"/><circle cx="50" cy="6" r="3.6" fill="#1d2433"/><circle cx="61" cy="6" r="3.6" fill="#1d2433"/><circle cx="72" cy="6" r="3.6" fill="#1d2433"/><circle cx="83" cy="6" r="3.6" fill="#1d2433"/><circle cx="94" cy="6" r="3.6" fill="#1d2433"/><circle cx="105" cy="6" r="3.6" fill="#1d2433"/><circle cx="116" cy="6" r="3.6" fill="#1d2433"/><circle cx="127" cy="6" r="3.6" fill="#1d2433"/><circle cx="6" cy="17" r="3.6" fill="#1d2433"/><circle cx="17" cy="17" r="3.6" fill="#1d2433"/><circle cx="28" cy="17" r="3.6" fill="#1d2433"/><circle cx="39" cy="17" r="3.6" fill="#1d2433"/><circle cx="50" cy="17" r="3.6" fill="#1d2433"/><circle cx="61" cy="17" r="3.6" fill="#1d2433"/><circle cx="72" cy="17" r="3.6" fill="#1d2433"/><circle cx="83" cy="17" r="3.6" fill="#1d2433"/><circle cx="94" cy="17" r="3.6" fill="#1d2433"/><circle cx="105" cy="17" r="3.6" fill="#1d2433"/><circle cx="116" cy="17" r="3.6" fill="#1d2433"/><circle cx="127" cy="17" r="3.6" fill="#1d2433"/><circle cx="6" cy="28" r="3.6" fill="#1d2433"/><circle cx="17" cy="28" r="3.6" fill="#1d2433"/><circle cx="28" cy="28" r="3.6" fill="#1d2433"/><circle cx="39" cy="28" r="3.6" fill="#1d2433"/><circle cx="50" cy="28" r="3.6" fill="#1d2433"/><circle cx="61" cy="28" r="3.6" fill="#1d2433"/><circle cx="72" cy="28" r="3.6" fill="#1d2433"/><circle cx="83" cy="28" r="3.6" fill="#1d2433"/><circle cx="94" cy="28" r="3.6" fill="#1d2433"/><circle cx="105" cy="28" r="3.6" fill="#1d2433"/><circle cx="116" cy="28" r="3.6" fill="#d9d4c9"/><circle cx="127" cy="28" r="3.6" fill="#d9d4c9"/></svg><div class="big-n" style="color:var(--ink)">9.751</div><div class="cap">persones amb ELA</div>
           <div class="why">D'aquí aprèn: visites reals d'assaigs clínics (PRO-ACT). A cada visita només fa servir el que se sabia fins aquell dia.</div></div>
-        <div class="stat"><div class="big-n" style="color:var(--nut)">92 <span style="font-size:22px">de 100</span></div><div class="cap">vegades encerta qui va primer</div>
+        <div class="stat"><svg viewBox="0 0 36 36" style="width:46px;height:46px;display:block;margin-bottom:8px"><circle cx="18" cy="18" r="15" fill="none" stroke="#e3f2ec" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#2f8f6b" stroke-width="5" stroke-linecap="round" stroke-dasharray="86.7 94.2" transform="rotate(-90 18 18)"/></svg><div class="big-n" style="color:var(--nut)">92 <span style="font-size:22px">de 100</span></div><div class="cap">vegades encerta qui va primer</div>
           <div class="why">Agafa una persona que necessitarà la gastrostomia els propers 6 mesos i una que no: el model dona més risc a la primera 92 vegades de cada 100 (1.951 pacients que no havia vist mai).</div></div>
-        <div class="stat"><div class="big-n" style="color:var(--resp)">7,5% <span style="font-size:22px">→ 7,9%</span></div><div class="cap">quan diu un risc, passa</div>
+        <div class="stat"><svg viewBox="0 0 120 46" style="width:120px;height:46px;display:block;margin-bottom:8px"><rect x="8" y="9" width="40" height="33" rx="5" fill="#c7d6ef"/><rect x="62" y="7" width="40" height="35" rx="5" fill="#3566b8"/><path d="M2 42h112" stroke="#c9c3b6"/></svg><div class="big-n" style="color:var(--resp)">7,5% <span style="font-size:22px">→ 7,9%</span></div><div class="cap">quan diu un risc, passa</div><div class="small muted" style="margin-bottom:4px">clar: predit · fosc: observat</div>
           <div class="why">Risc predit contra el que va passar de veritat en aquests 1.951 pacients. Els percentatges es poden llegir tal com són.</div></div>
       </div>
       <div class="card" style="margin-bottom:16px"><h3>Quines preguntes respon a cada visita</h3>
         <div class="qgrid">
-          <div class="q"><div class="ic">⚖️</div><b>Què arribarà abans?</b><span class="small muted">La dificultat per menjar (gastrostomia) o la de respirar (VNI). Ajuda a decidir l'ordre.</span></div>
-          <div class="q"><div class="ic">⏳</div><b>Quan?</b><span class="small muted">Risc a 3, 6 i 12 mesos, en una corba.</span></div>
-          <div class="q"><div class="ic">🔗</div><b>Totes dues?</b><span class="small muted">La probabilitat de necessitar les dues coses el proper any.</span></div>
-          <div class="q"><div class="ic">❓</div><b>Per què?</b><span class="small muted">Quines dades pugen o baixen el risc i què ha canviat des de l'última visita.</span></div>
+          <div class="q"><div class="ibox t-nut"><svg class="i "><use href="#i-scale"/></svg></div><b>Què arribarà abans?</b><span class="small muted">La dificultat per menjar (gastrostomia) o la de respirar (VNI). Ajuda a decidir l'ordre.</span></div>
+          <div class="q"><div class="ibox t-resp"><svg class="i "><use href="#i-clock"/></svg></div><b>Quan?</b><span class="small muted">Risc a 3, 6 i 12 mesos, en una corba.</span></div>
+          <div class="q"><div class="ibox t-plum"><svg class="i "><use href="#i-both"/></svg></div><b>Totes dues?</b><span class="small muted">La probabilitat de necessitar les dues coses el proper any.</span></div>
+          <div class="q"><div class="ibox t-warn"><svg class="i "><use href="#i-bars"/></svg></div><b>Per què?</b><span class="small muted">Quines dades pugen o baixen el risc i què ha canviat des de l'última visita.</span></div>
         </div></div>
       <div class="card" style="margin-bottom:16px"><h3>Què fa entre visites</h3>
         <div class="flow">
-          <div class="st"><div class="ic">🏠</div><b>Des de casa</b><span class="small muted">Cada setmana: com està (mateixes preguntes de la consulta), pes i 3 minuts de veu</span></div>
-          <div class="ar">→</div>
-          <div class="st"><div class="ic">🧮</div><b>Es recalcula el risc</b><span class="small muted">Sense esperar la visita i sense espirometria nova</span></div>
-          <div class="ar">→</div>
-          <div class="st"><div class="ic">📥</div><b>Llista prioritzada</b><span class="small muted">Primer qui ha canviat, amb el motiu</span></div>
-          <div class="ar">→</div>
-          <div class="st" style="background:var(--nut-soft)"><div class="ic">🩺</div><b>Decideix el metge</b><span class="small muted">Avançar la visita, trucar o res</span></div>
+          <div class="st"><div class="ibox t-plum" style="margin:0 auto"><svg class="i "><use href="#i-home"/></svg></div><b>Des de casa</b><span class="small muted">Cada setmana: com està (mateixes preguntes de la consulta), pes i 3 minuts de veu</span></div>
+          <div class="ar"><svg class="i "><use href="#i-arrow"/></svg></div>
+          <div class="st"><div class="ibox t-resp" style="margin:0 auto"><svg class="i "><use href="#i-cycle"/></svg></div><b>Es recalcula el risc</b><span class="small muted">Sense esperar la visita i sense espirometria nova</span></div>
+          <div class="ar"><svg class="i "><use href="#i-arrow"/></svg></div>
+          <div class="st"><div class="ibox t-warn" style="margin:0 auto"><svg class="i "><use href="#i-list"/></svg></div><b>Llista prioritzada</b><span class="small muted">Primer qui ha canviat, amb el motiu</span></div>
+          <div class="ar"><svg class="i "><use href="#i-arrow"/></svg></div>
+          <div class="st" style="background:var(--nut-soft)"><div class="ibox" style="margin:0 auto;background:#fff;color:var(--nut)"><svg class="i "><use href="#i-steth"/></svg></div><b>Decideix el metge</b><span class="small muted">Avançar la visita, trucar o res</span></div>
         </div></div>
       <div class="grid g2" style="margin-bottom:16px">
         <div class="card"><h3>Com salta l'alerta de la veu</h3><div class="small muted">Compara cada persona amb ella mateixa, no amb la població.</div>
@@ -351,18 +383,19 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
 <!-- ======================= PATIENT ======================= -->
 <section id="patient" class="hidden">
   <div class="pt-main">
-    <div class="row" style="margin-bottom:6px"><div class="brand"><div class="logo">A</div><h2>Alè</h2></div><span class="spacer"></span>
+    <div class="row" style="margin-bottom:6px"><div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-label="Alè"><rect width="40" height="40" rx="12" fill="url(#lg-logo)"/><path d="M7 21c2.6 0 2.6-6 5.2-6s2.6 12 5.2 12 2.6-16 5.2-16 2.6 11 5.2 11c1.6 0 2.2-1 3.2-1" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Alè</h2></div><span class="spacer"></span>
       <select id="pt-select" class="btn" onchange="renderPatient()"></select><button class="btn" onclick="leave()">Sortir</button></div>
     <div class="ptabs" id="ptabs">
-      <button class="ptab on" data-p="home" onclick="ptab('home')">🏠 Inici</button>
-      <button class="ptab" data-p="checkin" onclick="ptab('checkin')">📝 Com estàs</button>
-      <button class="ptab" data-p="voice" onclick="ptab('voice')">🎙️ Veu</button>
-      <button class="ptab" data-p="bank" onclick="ptab('bank')">💬 La meva veu</button>
-      <button class="ptab" data-p="faq" onclick="ptab('faq')">❓ Dubtes</button>
+      <button class="ptab on" data-p="home" onclick="ptab('home')"><svg class="i "><use href="#i-home"/></svg> Inici</button>
+      <button class="ptab" data-p="checkin" onclick="ptab('checkin')"><svg class="i "><use href="#i-checkin"/></svg> Com estàs</button>
+      <button class="ptab" data-p="voice" onclick="ptab('voice')"><svg class="i "><use href="#i-mic"/></svg> Veu</button>
+      <button class="ptab" data-p="bank" onclick="ptab('bank')"><svg class="i "><use href="#i-chat"/></svg> La meva veu</button>
+      <button class="ptab" data-p="faq" onclick="ptab('faq')"><svg class="i "><use href="#i-help"/></svg> Dubtes</button>
     </div>
     <!-- inici -->
     <div id="pt-home" class="ptpane">
-      <h1 id="pt-hello"></h1>
+      <div class="hello"><div><h1 id="pt-hello"></h1><div class="muted" style="margin-top:4px">Això és el que toca aquesta setmana.</div></div>
+        <svg viewBox="0 0 160 90" aria-hidden="true"><path d="M0 60c20 0 26-24 46-24s26 34 46 34 26-40 46-40 18 14 22 14" fill="none" stroke="#2f8f6b" stroke-width="4" stroke-linecap="round" opacity=".9"/><path d="M0 72c22 0 28-14 50-14s26 22 48 22 26-26 46-26 12 8 16 8" fill="none" stroke="#3566b8" stroke-width="4" stroke-linecap="round" opacity=".45"/><circle cx="138" cy="30" r="6" fill="#2f8f6b"/></svg></div>
       <div id="pt-msgs"></div>
       <h3 style="margin:18px 0 4px">Aquesta setmana</h3>
       <div id="pt-todo"></div>
@@ -411,7 +444,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
 </section>
 
 <dialog id="dlg-fam" style="max-width:640px"><div id="fam-b"></div><div class="row" style="margin-top:14px"><span class="small muted">Per mostrar a la consulta, amb el professional al costat.</span><span class="spacer"></span><button class="btn primary" onclick="document.getElementById('dlg-fam').close()">Tancar</button></div></dialog>
-<dialog id="dlg-rep" style="max-width:760px;width:92vw"><div id="rep-b" class="rep"></div><div class="row" style="margin-top:14px"><span class="small muted" id="rep-ok"></span><span class="spacer"></span><button class="btn" onclick="copyReport()">📋 Copiar el text</button><button class="btn" onclick="printReport()">🖨️ Imprimir</button><button class="btn primary" onclick="document.getElementById('dlg-rep').close()">Tancar</button></div></dialog>
+<dialog id="dlg-rep" style="max-width:760px;width:92vw"><div id="rep-b" class="rep"></div><div class="row" style="margin-top:14px"><span class="small muted" id="rep-ok"></span><span class="spacer"></span><button class="btn" onclick="copyReport()"><svg class="i "><use href="#i-copy"/></svg> Copiar el text</button><button class="btn" onclick="printReport()"><svg class="i "><use href="#i-print"/></svg> Imprimir</button><button class="btn primary" onclick="document.getElementById('dlg-rep').close()">Tancar</button></div></dialog>
 <dialog id="dlg"><h2 id="dlg-t"></h2><div id="dlg-b" style="margin:12px 0"></div><div class="row"><span class="spacer"></span><button class="btn" onclick="dlg.close()">Cancel·la</button><button class="btn primary" id="dlg-ok">D'acord</button></div></dialog>
 
 <script>
@@ -422,6 +455,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
    =================================================================== */
 const TODAY = new Date(2026, 11, 12);
 const DAY = 864e5;
+const I = (n, c='') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;  // icones del sprite de dalt
 const fmt = d => d.toLocaleDateString('ca-ES', {day:'numeric', month:'short'});
 const pct = x => (x == null || isNaN(x)) ? '—' : Math.round(100*x) + '%';
 let API = false, VAPI = false, SERVER = false; // models clínics · model de veu · servidor present
@@ -658,8 +692,8 @@ function events(){
     const start = new Date(p.start);
     p.visits.filter(v=>!v.home).forEach(v=>ev.push({date:new Date(+start + v.day*DAY), kind:'visit', p, label:p.name}));
     ev.push({date:new Date(STATE.extraVisits[p.id] || p.next), kind: STATE.extraVisits[p.id] ? 'urgent':'visit', p, label:p.name + (STATE.extraVisits[p.id]?' · avançada':'')});
-    (p.voice||[]).forEach((s,i)=>ev.push({date:p.vdates[i], kind:'voice', p, label:'🎙️ '+p.name.split(' ')[0]}));
-    (p.home||[]).forEach(h=>ev.push({date:new Date(h.date), kind:'home', p, label:'📝 '+p.name.split(' ')[0]}));
+    (p.voice||[]).forEach((s,i)=>ev.push({date:p.vdates[i], kind:'voice', p, label:I('wave')+' '+p.name.split(' ')[0]}));
+    (p.home||[]).forEach(h=>ev.push({date:new Date(h.date), kind:'home', p, label:I('checkin')+' '+p.name.split(' ')[0]}));
   });
   return ev;
 }
@@ -773,7 +807,7 @@ async function renderDetail(){
     // trajectòria: risc a cada visita
     const traj = []; for (let i=0;i<=last;i++){ const q = await predict(p,t,i); traj.push(q.cif?.[12] || [null,null]); }
     if (STATE.patient!==p.id || STATE.target!==t) return;
-    const dates = p.visits.map(v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home ? ' 🏠' : ''));
+    const dates = p.visits.map(v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home ? ' (casa)' : ''));
     chart('c-traj', {type:'line', data:{labels:dates, datasets:[
        {label:nn+' 12 m', data:traj.map(c=>c[0]), borderColor:'#2f8f6b', yAxisID:'y', tension:.25},
        {label:rn+' 12 m', data:traj.map(c=>c[1]), borderColor:'#3566b8', yAxisID:'y', tension:.25},
@@ -820,7 +854,7 @@ async function renderDetail(){
   document.getElementById('voice-note').innerHTML = `${VBADGE[st.level]} ${st.text} <br>Punts clars: pràctica (no compten). Punts daurats: referència personal. Punts buits: gravació no comparable, fora de la regla. El pacient no veu aquesta puntuació. Cribratge experimental (VOC-ALS), no validat longitudinalment.`;
   renderVoiceAudio(p); renderHomeCard(p); renderBankCard(p);
   // taula de visites
-  const cols = [['Data',v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home?' <span class="chip">🏠 casa</span>':'')],['Parla',v=>v.q1],['Saliv.',v=>v.q2],['Deglució',v=>v.q3],['Dispnea',v=>v.r1],['Ortopnea',v=>v.r2],['CV %',v=>Number.isFinite(v.fvc_pct)?v.fvc_pct:'—'],['Pes',v=>Number.isFinite(v.weight_kg)?v.weight_kg+' kg':'—']];
+  const cols = [['Data',v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home?' <span class="chip">casa</span>':'')],['Parla',v=>v.q1],['Saliv.',v=>v.q2],['Deglució',v=>v.q3],['Dispnea',v=>v.r1],['Ortopnea',v=>v.r2],['CV %',v=>Number.isFinite(v.fvc_pct)?v.fvc_pct:'—'],['Pes',v=>Number.isFinite(v.weight_kg)?v.weight_kg+' kg':'—']];
   document.getElementById('visit-table').innerHTML = '<tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>' + p.visits.map(v=>'<tr>'+cols.map(c=>`<td>${c[1](v)}</td>`).join('')+'</tr>').join('');
 }
 

@@ -136,12 +136,12 @@ async function renderInbox(){
     const ch = r.changes.map(c => `<span class="chip ${c.worse ? 'red' : ''}">${ITEM_SHORT[c.k]} ${c.from}→${c.to}</span>`).join('');
     return `<div class="ibx ${r.cls}">
       <div><b>${p.name}</b><div class="small muted">${p.age} anys · ${p.bulbar ? 'inici bulbar' : 'inici espinal'}</div>
-        <div class="small" style="margin-top:6px">📝 ${fmt(new Date(h.date))}${h.synthetic ? ' <span class="tag">sintètic</span>' : ''}</div>
+        <div class="small" style="margin-top:6px">${I('checkin')} ${fmt(new Date(h.date))}${h.synthetic ? ' <span class="tag">sintètic</span>' : ''}</div>
         <div style="margin-top:4px">${VBADGE[s.level]}</div></div>
-      <div>${r.alarms.map(a => `<span class="chip red">⚠ ${a}</span>`).join('')}${ch}${Number.isFinite(r.dw) && Math.abs(r.dw) >= .05 ? `<span class="chip ${r.dw < 0 ? 'red' : ''}">Pes ${sgn(r.dw)}%</span>` : ''}
+      <div>${r.alarms.map(a => `<span class="chip red">${I('alert')} ${a}</span>`).join('')}${ch}${Number.isFinite(r.dw) && Math.abs(r.dw) >= .05 ? `<span class="chip ${r.dw < 0 ? 'red' : ''}">Pes ${sgn(r.dw)}%</span>` : ''}
         ${!r.alarms.length && !r.changes.length ? '<span class="small muted">Sense canvis respecte a la visita.</span>' : ''}
         ${h.message ? `<div class="quote">«${h.message.replace(/</g, '&lt;')}»</div>` : ''}
-        ${s.level === 'alert' || s.level === 'warn' ? `<div class="small muted" style="margin-top:6px">🎙️ ${s.text}</div>` : ''}
+        ${s.level === 'alert' || s.level === 'warn' ? `<div class="small muted" style="margin-top:6px">${I('wave')} ${s.text}</div>` : ''}
         <div style="margin-top:10px">${riskHtml(r)}</div></div>
       <div class="acts"><button class="btn primary" onclick="openPatient('${p.id}')">Obrir fitxa</button>
         ${r.cls === 'hot' ? `<button class="btn danger" onclick="schedule('${p.id}')">Avançar visita</button>` : ''}
@@ -161,8 +161,8 @@ function renderHomeCard(p){
   const h = recentHome(p), box = document.getElementById('d-home');
   if (!h){ box.innerHTML = ''; return; }
   const ci = lastClinicIdx(p), ch = itemChanges(p.visits[ci], p.visits[p.visits.length-1]);
-  const al = CK_ALARMS.filter(([k]) => h.alarms?.[k]).map(a => `<span class="chip red">⚠ ${a[2]}</span>`).join('');
-  box.innerHTML = `<div class="notice ${al ? 'warn' : 'info'}"><div class="row"><b>📝 Des de casa · ${fmt(new Date(h.date))}</b>${h.synthetic ? '<span class="tag">sintètic</span>' : ''}<span class="spacer"></span>
+  const al = CK_ALARMS.filter(([k]) => h.alarms?.[k]).map(a => `<span class="chip red">${I('alert')} ${a[2]}</span>`).join('');
+  box.innerHTML = `<div class="notice ${al ? 'warn' : 'info'}"><div class="row"><b>${I('checkin')} Des de casa · ${fmt(new Date(h.date))}</b>${h.synthetic ? '<span class="tag">sintètic</span>' : ''}<span class="spacer"></span>
       ${h.reviewed ? '<span class="small muted">Revisat ✓</span>' : `<button class="btn" onclick="reviewCheckin('${p.id}')">Marcar revisat</button>`}</div>
     <div style="margin-top:6px">${al}${ch.map(c => `<span class="chip ${c.worse ? 'red' : ''}">${ITEM_SHORT[c.k]} ${c.from}→${c.to}</span>`).join('') || (al ? '' : '<span class="small">Sense canvis respecte a la visita.</span>')}</div>
     ${h.message ? `<div class="quote">«${h.message.replace(/</g, '&lt;')}»</div>` : ''}
@@ -270,7 +270,7 @@ function renderBank(p){
   document.getElementById('bank-progress').textContent = `${done.size} de ${all.length} frases gravades`;
   document.getElementById('bank-list').innerHTML = all.map((t, i) => {
     const b = done.get(t), on = bankRec?.phrase === t;
-    return `<div class="phr"><span class="t">${b ? '✅' : '⬜'} ${t.replace(/</g, '&lt;')}</span>
+    return `<div class="phr"><span class="t">${b ? I('checkc', 'ok-i') : I('circle', 'todo-i')} ${t.replace(/</g, '&lt;')}</span>
       ${b ? `<button class="play" onclick="playBank(this,'${p.id}','${b.id}')">▶ Escolta</button>` : ''}
       <button class="rec ${on ? 'on' : ''}" onclick="toggleBankRec(${i})" aria-label="${on ? 'Atura' : 'Grava'}">${on ? '■' : '●'}</button></div>`;
   }).join('');
@@ -316,7 +316,7 @@ function renderBankCard(p){
   const s = voiceStatus(p), cur = p.visits[p.visits.length-1], box = document.getElementById('d-bank');
   const why = [cur.q1 <= 3 ? `parla ${cur.q1}/4` : '', s.level === 'alert' || s.level === 'warn' ? 'canvi a la veu' : ''].filter(Boolean);
   const list = p.bank.slice(-6).map(b => `<button class="play" onclick="playBank(this,'${p.id}','${b.id}')">▶ ${b.phrase.replace(/</g, '&lt;')}</button>`).join(' ');
-  box.innerHTML = `<h4 style="margin:16px 0 4px">💬 Banc de veu</h4><div class="small">${p.bank.length ? `${p.bank.length} frases gravades amb la seva veu. ${list}` : '<span class="muted">Encara no ha gravat cap frase.</span>'}</div>`
+  box.innerHTML = `<h4 style="margin:16px 0 4px">${I('chat')} Banc de veu</h4><div class="small">${p.bank.length ? `${p.bank.length} frases gravades amb la seva veu. ${list}` : '<span class="muted">Encara no ha gravat cap frase.</span>'}</div>`
     + (why.length && p.bank.length < 10 ? `<div class="notice info small" style="margin-top:8px">La parla ha començat a canviar (${why.join(', ')}). És un bon moment per proposar el banc de veu, mentre la veu és clara.
        ${STATE.bankProposed[p.id] ? '<b>Proposat al pacient ✓</b>' : `<button class="btn" style="margin-left:6px" onclick="STATE.bankProposed['${p.id}']=true;renderBankCard(byId('${p.id}'))">Proposar-ho al pacient</button>`}</div>` : '');
 }
@@ -387,11 +387,11 @@ function ptab(t){
 }
 function renderTodo(p){
   const ck = !!recentHome(p) || STATE.ckSent?.[p.id], vo = STATE.sent[p.id];
-  const card = (done, ic, t, sub, tab) => `<button class="todo" onclick="ptab('${tab}')"><span class="ic">${ic}</span><span class="t"><b>${t}</b><div class="small muted">${sub}</div></span>${done ? '<span class="badge b-ok">Fet ✓</span>' : '<span class="badge b-warn">Pendent</span>'}</button>`;
-  document.getElementById('pt-todo').innerHTML = card(ck, '📝', 'Com estàs', 'Les preguntes de la consulta, des de casa · 2 min', 'checkin')
-    + card(vo, '🎙️', 'Gravació de veu', '8 sons curts · 3 min', 'voice')
-    + `<button class="todo" onclick="ptab('bank')"><span class="ic">💬</span><span class="t"><b>La meva veu</b><div class="small muted">Grava frases teves per al futur</div></span><span class="badge b-info">${p.bank.length} frases</span></button>`
-    + `<button class="todo" onclick="ptab('faq')"><span class="ic">❓</span><span class="t"><b>Tens dubtes?</b><div class="small muted">Gastrostomia, VNI, ajudes… respostes revisades</div></span></button>`
+  const card = (done, ic, tint, t, sub, tab) => `<button class="todo" onclick="ptab('${tab}')"><span class="ibox ${tint}">${I(ic)}</span><span class="t"><b>${t}</b><div class="small muted">${sub}</div></span>${done ? '<span class="badge b-ok">Fet ✓</span>' : '<span class="badge b-warn">Pendent</span>'}</button>`;
+  document.getElementById('pt-todo').innerHTML = card(ck, 'checkin', 't-plum', 'Com estàs', 'Les preguntes de la consulta, des de casa · 2 min', 'checkin')
+    + card(vo, 'mic', 't-resp', 'Gravació de veu', '8 sons curts · 3 min', 'voice')
+    + `<button class="todo" onclick="ptab('bank')"><span class="ibox t-nut">${I('chat')}</span><span class="t"><b>La meva veu</b><div class="small muted">Grava frases teves per al futur</div></span><span class="badge b-info">${p.bank.length} frases</span></button>`
+    + `<button class="todo" onclick="ptab('faq')"><span class="ibox t-warn">${I('help')}</span><span class="t"><b>Tens dubtes?</b><div class="small muted">Gastrostomia, VNI, ajudes… respostes revisades</div></span></button>`
     + (STATE.reminded[p.id] && !ck ? '<div class="notice info small">El teu equip et recorda que tens pendent el <b>Com estàs</b> d\'aquesta setmana.</div>' : '');
 }
 let CK = null;
