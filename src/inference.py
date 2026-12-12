@@ -21,6 +21,8 @@ MEASURES = {'weight_kg':(25,250),'fvc_l':(.2,8),'svc_l':(.2,8),'fvc_pct':(5,200)
 
 @lru_cache(maxsize=3)
 def _load(name):
+    if name == 'clinical' and (MODELS/'clinical_form.joblib').is_file():
+        return joblib.load(MODELS/'clinical_form.joblib')
     return joblib.load(MODELS/(name+'.joblib'))
 
 
@@ -88,31 +90,38 @@ def visit_features(case):
     return fp.build_landmarks(b,None)
 
 
+def target_status(visits, target):
+    if target == 'joint_proc':
+        reached = any(v['tube'] or v['q3'] <= 1 or v['r3'] <= 3 for v in visits)
+    else:
+        # L'etiquetatge agrupa FVC i SVC del mateix dia pel màxim disponible.
+        vc = [max(pcts) for v in visits
+              if (pcts := [v[k] for k in ('fvc_pct', 'svc_pct') if v.get(k) is not None])]
+        reached = any(v['q3'] <= 2 for v in visits) or any(t < 50 for t in vc)
+        if not reached and not vc:
+            return 'missing_vc_pct'
+    return 'already_observed' if reached else 'ok'
+
+
 def predict(case):
     x = visit_features(case)
     visits = case['visits']
     bundle = _load('clinical')
     result = {'version':bundle['version'], 'research_only':True,'day':visits[-1]['day']}
-    vc = [v[k] for v in visits for k in ['fvc_pct','svc_pct'] if v.get(k) is not None]
     for target, models in bundle['models'].items():
-        if target == 'joint_proc':
-            reached = any(v['tube'] or v['q3']<=1 or v['r3']<=3 for v in visits)
-        else:
-            reached = any(v['q3']<=2 for v in visits) or any(t<50 for t in vc)
-            if not reached and not vc:
-                result[target] = {'status':'missing_vc_pct'}
-                continue
-        if reached:
-            result[target] = {'status':'already_observed'}
+        status = target_status(visits, target)
+        if status != 'ok':
+            result[target] = {'status': status}
             continue
-        p = fp.cif(models['clinical'],x,bundle['features'],n_classes=4)[0]
-        _,both,_ = predict_states(models['states'],x,bundle['features'])
+        # Totes les xifres surten del mateix model de cinc estats: així P(tots dos) <= P(algun primer esdeveniment).
+        p, both, _ = predict_states(models['states'],x,bundle['features'])
+        p, both = p[0], both[0]
         horizons = {}
         for h in (3,6,12):
             _,n,r,m = p[h-1]
             horizons[str(h)] = dict(nutrition_first=float(n),respiration_first=float(r),
                                    death_first=float(m),event_free=float(1-n-r-m))
-        result[target] = dict(status='ok',clinical=horizons,states_both_12m=float(both[0,-1]))
+        result[target] = dict(status='ok',model='states',clinical=horizons,states_both_12m=float(both[-1]))
     return result
 
 

@@ -1,6 +1,8 @@
 # R1 · Interpretabilitat individual i longitudinal
 
-Prototip de recerca. Explica les prediccions dels models clínics conjunts congelats (`joint_nec`, `joint_proc`) sense modificar-los ni canviar el contracte de `src.inference`. Fitxers:
+Prototip de recerca. Explica les prediccions dels models clínics conjunts congelats (`joint_nec`, `joint_proc`) sense modificar-los ni canviar el contracte de `src.inference`.
+
+> **Integració amb l'app (12/12).** `src.inference.predict` dona totes les xifres amb el model de **cinc estats** del paquet actiu (`clinical_form.joblib`, 45 variables sense analítiques). `_cif` detecta aquest model (variable `state`) i l'explica a ell, de manera que la paritat amb la predicció oficial continua sent exacta. El joc i els valors d'Owen no canvien: la descripció matemàtica de sota s'aplica igual, amb $F$ calculada per `src.state_inference.predict_states`. L'app web ho mostra a la fitxa (`POST /api/explain`). Els exemples (`examples/interpretabilitat/*.json`, figures de cascada i PDF) s'han regenerat amb aquest model. La comparació de mètodes i la importància global (`results/interpretabilitat/*.csv`, secció 6) es mantenen tal com es van calcular, amb el model de primer esdeveniment de 53 variables: comparen mètodes d'explicació (TreeSHAP només està definit sobre els logits d'aquell model), no models. Fitxers:
 
 | Fitxer | Contingut |
 |---|---|
@@ -69,7 +71,7 @@ Es calcula de manera exacta: s'enumeren les coalicions necessàries, s'avaluen e
 
 ## 4. Garanties matemàtiques
 
-1. **Eficiència exacta.** $\sum_i \phi_i = F(x) - F(\text{base})$ per a cada causa i horitzó. Longitudinal: és exactament la variació que veu l'usuari (21% → 32%: les contribucions sumen +11 pp). Error observat ≤ 3·10⁻¹⁶. `fidelitat` el retorna i `explicar` llança un error si supera 10⁻⁹.
+1. **Eficiència exacta.** $\sum_i \phi_i = F(x) - F(\text{base})$ per a cada causa i horitzó. Longitudinal: és exactament la variació que veu l'usuari (a `examples/visit.json`, gastrostomia primer a 12 mesos: 6,7% → 29%, i les contribucions sumen +22,5 pp). Error observat ≤ 3·10⁻¹⁶. `fidelitat` el retorna i `explicar` llança un error si supera 10⁻⁹.
 2. **Fidelitat al model final.** S'expliquen les CIF que retorna `predict`, no un substitut. `fidelitat.*_paritat` compara $v(N)$ (i $v(\varnothing)$ en longitudinal) amb `predict` a cada crida.
 3. **Coherència entre causes.** Les quatre categories sumen 1. Per linealitat, les contribucions de cada factor a nutrició, respiració, mort i `event_free` sumen 0.
 4. **Jugador nul, simetria, linealitat i propietat del quocient.** El total d'un grup és el valor de Shapley del joc entre grups, i dins del grup es reparteix amb Shapley (Owen, 1977). Les variables sense canvi reben exactament 0.
@@ -107,7 +109,7 @@ La variació mitjana entre visites consecutives és petita (|Δ| mitjà de 3,9 p
 - **Shapley per característiques** és additiu per construcció, però el 37–39% dels vectors avaluats són impossibles (p. ex. `bulbar3` ≠ Q1+Q2+Q3). Reparteix el mateix ítem entre nivell, pendent i suma. Depèn de la llavor i és el més lent.
 - **Owen exacte** és additiu fins a la precisió de la màquina, determinista i coherent, i el seu cost (8–11 ms per explicació longitudinal i objectiu, mediana) és similar al de TreeSHAP. Facilitat d'integració: un sol mòdul Python sense dependències noves (TreeSHAP requeriria lligar-se a XGBoost; KernelSHAP, a `shap` i a un fons de dades).
 
-**Estabilitat i temps** (`estabilitat_i_temps.csv`). Amb una perturbació de pes +0,1 kg i capacitat vital +0,5 punts, el canvi màxim d'una contribució és del mateix ordre que el canvi de la predicció. Moltes vegades és 0 (no es creua cap llindar). En una CPU portàtil, una crida completa a `explicar` (2 objectius, transversal i longitudinal) triga 0,2–1,3 s.
+**Estabilitat i temps** (`estabilitat_i_temps.csv`). Amb una perturbació de pes +0,1 kg i capacitat vital +0,5 punts, el canvi màxim d'una contribució és del mateix ordre que el canvi de la predicció. Moltes vegades és 0 (no es creua cap llindar). En una CPU portàtil, una crida completa a `explicar` (2 objectius, transversal i longitudinal) triga 0,2–1,3 s amb el model de primer esdeveniment i ~7,5 s amb el de cinc estats de l'app (cada avaluació propaga tres estats); l'app la calcula una vegada per visita i la desa.
 
 **Importància per horitzó** (`importancia_global.csv`, `fig_importancia_*.png`). Mitjana de |contribució| per grup, mes i desenllaç, derivada de les explicacions locals. Descriu el comportament del model en aquesta població, no la causalitat.
 

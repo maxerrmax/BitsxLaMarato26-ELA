@@ -1,53 +1,55 @@
 {
-  "version": 1,
+  "version": 2,
   "research_only": true,
   "day": 75,
   "joint_nec": {
     "status": "ok",
+    "model": "states",
     "clinical": {
       "3": {
-        "nutrition_first": 0.20236690546632186,
-        "respiration_first": 0.11499452512188876,
-        "death_first": 0.012341059773842464,
-        "event_free": 0.6702975096379469
+        "nutrition_first": 0.17293839359490382,
+        "respiration_first": 0.11617072209477756,
+        "death_first": 0.010292967960801567,
+        "event_free": 0.7005979163495171
       },
       "6": {
-        "nutrition_first": 0.3505685065784657,
-        "respiration_first": 0.2590684169569137,
-        "death_first": 0.02191621892959387,
-        "event_free": 0.3684468575350267
+        "nutrition_first": 0.3067552999695427,
+        "respiration_first": 0.25666611626701613,
+        "death_first": 0.018383628944013037,
+        "event_free": 0.4181949548194282
       },
       "12": {
-        "nutrition_first": 0.4768076022231425,
-        "respiration_first": 0.40375741394272047,
-        "death_first": 0.030035251109376104,
-        "event_free": 0.08939973272476098
+        "nutrition_first": 0.4373150672237993,
+        "respiration_first": 0.41581109645748515,
+        "death_first": 0.026968240210016908,
+        "event_free": 0.11990559610869862
       }
     },
-    "states_both_12m": 0.5166455365202217
+    "states_both_12m": 0.534428100797924
   },
   "joint_proc": {
     "status": "ok",
+    "model": "states",
     "clinical": {
       "3": {
-        "nutrition_first": 0.07915856678634531,
-        "respiration_first": 0.07588073673341135,
-        "death_first": 0.010821546747989328,
-        "event_free": 0.8341391497322541
+        "nutrition_first": 0.06551813547984248,
+        "respiration_first": 0.08135283314830269,
+        "death_first": 0.0142733003265152,
+        "event_free": 0.8388557310453397
       },
       "6": {
-        "nutrition_first": 0.18760727698169888,
-        "respiration_first": 0.15915225203930058,
-        "death_first": 0.02693897195416296,
-        "event_free": 0.6263014990248376
+        "nutrition_first": 0.15320239281828757,
+        "respiration_first": 0.16890144543333657,
+        "death_first": 0.034562602622071475,
+        "event_free": 0.6433335591263044
       },
       "12": {
-        "nutrition_first": 0.3628117525757941,
-        "respiration_first": 0.2820110918749532,
-        "death_first": 0.06461976801869546,
-        "event_free": 0.2905573875305572
+        "nutrition_first": 0.2919932304310968,
+        "respiration_first": 0.2964322984487517,
+        "death_first": 0.07950505584428298,
+        "event_free": 0.33206941527586853
       }
     },
-    "states_both_12m": 0.21271417972844503
+    "states_both_12m": 0.19453380973358808
   }
 }

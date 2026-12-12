@@ -229,7 +229,7 @@ class ExplicacioTest(unittest.TestCase):
 
     def test_estabilitat_davant_perturbacions(self):
         # |φ'_i − φ_i| ≤ 2·max_S |v'(S) − v(S)|: les explicacions són tan estables com el model.
-        model, feats = I._load('clinical')['models']['joint_proc']['clinical'], I._load('clinical')['features']
+        model, feats = I._load('clinical')['models']['joint_proc']['states'], I._load('clinical')['features']
         pert = copy.deepcopy(self.case)
         pert['visits'][-1].update(weight_kg=64.2, fvc_pct=74.5)
         jocs = [I._Joc(I._intern(c), I._intern({**c, 'visits': c['visits'][:-1]}), 'longitudinal')
@@ -280,7 +280,7 @@ class ExplicacioTest(unittest.TestCase):
         self.assertLess(time.perf_counter() - inici, 10)
 
     def test_no_altera_la_inferencia(self):
-        esperat = json.loads(Path('examples/prediction.json').read_text())
+        esperat = predict(self.case)  # el paquet actiu (53 o 45 variables) depèn de cada màquina
         I.explicar(self.case)
         self.assertEqual(predict(self.case), esperat)
 

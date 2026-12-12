@@ -1,0 +1,19 @@
+Lizio 2026 (AF-PM) contra el model de cinc estats de l'app (45 variables), mateixes visites de joint_proc.
+Visites amb FVC% <=120 dies, edat i subescala bulbar. Cas: gastrostomia deduïda primer en 6 mesos; control: lliure d'esdeveniments als 6 mesos. Prediccions fora de fold (5 folds per pacient, només train).
+IC95% per bootstrap de pacients (1000 rèpliques), models fixos.
+
+Global: 3397 visites de 1636 pacients, 292 pacients amb el cas.
+  Lizio publicat:  AUC 0.879 [0.857-0.901], risc mitjà predit 0.187 contra 0.090 observat (Aalen-Johansen), ECE 0.093
+  Lizio reajustat: AUC 0.883 [0.863-0.905], ECE 0.055
+  App (5 estats):  AUC 0.887 [0.866-0.907], ECE 0.010
+
+Diferència d'AUC app - Lizio reajustat per subgrups:
+  global         (292 pacients cas): +0.003 [-0.005, +0.012]; app 0.887, Lizio reajustat 0.883
+  inici_bulbar   (160 pacients cas): +0.016 [-0.004, +0.035]; app 0.854, Lizio reajustat 0.837
+  inici_espinal  (132 pacients cas): +0.006 [-0.010, +0.022]; app 0.859, Lizio reajustat 0.853
+  q3_normal      (54 pacients cas): +0.030 [-0.008, +0.071]; app 0.755, Lizio reajustat 0.725
+
+Lizio es va desenvolupar en una cohort clínica amb un 52,5% de PEG a 6 mesos i sense riscos competitius:
+la comparació avalua el transport de la seva fórmula a PRO-ACT, no la qualitat del seu estudi.
+
+Entorn de càlcul: MN5 (XGBoost 2.0.3, pandas 2.2.0). Job Slurm 50039567 (12/12/2026). Reutilitza les prediccions de la configuració 0 d'exp7.

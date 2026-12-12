@@ -1,0 +1,32 @@
+Amb els camps de la demo, l'AUC per a gastrostomia deduïda als sis mesos passa de 0.9024 a 0.9033 en retirar les vuit analítiques. L'error de calibratge per decils passa de 0.0099 a 0.0066.
+Quan Q3 és 4, el model de 45 variables obté una AUC de 0.818 (IC95% 0.781–0.853). Hi ha 141 pacients amb la fita entre 4785 amb visites elegibles.
+En el contrast restringit a casos amb registre datat (146 pacients), l'AUC és 0.919. La cobertura del registre és parcial.
+Per a l'ordre als dotze mesos, la diferència d'AUC és +0.0002 (IC95% -0.0012 a +0.0017).
+
+Entorn de càlcul: Python 3.11.9, pandas 2.3.3, NumPy 2.4.4, XGBoost 3.1.2.
+Prediccions dels cinc folds d'entrenament agrupades. Actual = referència de 53 variables. Sense analítiques = candidat de 45. IC95% per bootstrap de pacients amb models fixos.
+AUC per causa: casos amb la fita primer a 6 mesos i controls encara lliures de fites als 6 mesos. Calibratge per decils amb Aalen–Johansen. L'ordre es condiciona a una de les dues fites en 12 mesos.
+API: analítiques absents. Demo: també s'ometen litres, SVC, pols i freqüència respiratòria. Per al desenllaç funcional de la demo es requereix una FVC percentual disponible. És una simulació de disponibilitat de variables sobre visites històriques.
+AE documentat: casos amb gastrostomia deduïda primer i registre datat dins de sis mesos, contra visites lliures de fites als sis mesos.
+
+escenari   objectiu          grup  metrica  pacients_cas  auc_actual  auc_sense_analitiques  auc_delta  lo_delta  hi_delta  ece_actual  ece_sense_analitiques
+     api joint_proc        global      nut           890      0.9045                 0.9052     0.0007   -0.0001    0.0016      0.0132                 0.0070
+     api joint_proc     q3_normal      nut           141      0.8269                 0.8278     0.0009   -0.0044    0.0062      0.0067                 0.0031
+     api joint_proc ae_documentat      nut           146      0.9194                 0.9206     0.0011   -0.0004    0.0027         NaN                    NaN
+     api joint_proc        global     resp          1094      0.8491                 0.8526     0.0035    0.0017    0.0052      0.0085                 0.0100
+     api joint_proc        global    ordre          1105      0.8783                 0.8785     0.0002   -0.0014    0.0019         NaN                    NaN
+     api joint_proc        global tots_dos           399      0.8454                 0.8441    -0.0013   -0.0037    0.0012         NaN                    NaN
+    demo joint_proc        global      nut           890      0.9024                 0.9033     0.0008   -0.0000    0.0016      0.0099                 0.0066
+    demo joint_proc     q3_normal      nut           141      0.8199                 0.8178    -0.0021   -0.0063    0.0026      0.0058                 0.0033
+    demo joint_proc ae_documentat      nut           146      0.9186                 0.9193     0.0007   -0.0010    0.0023         NaN                    NaN
+    demo joint_proc        global     resp          1094      0.8163                 0.8190     0.0027    0.0008    0.0044      0.0200                 0.0212
+    demo joint_proc        global    ordre          1105      0.8743                 0.8745     0.0002   -0.0012    0.0017         NaN                    NaN
+    demo joint_proc        global tots_dos           399      0.8323                 0.8313    -0.0010   -0.0034    0.0015         NaN                    NaN
+     api  joint_nec        global      nut           687      0.8791                 0.8781    -0.0010   -0.0025    0.0006      0.0136                 0.0093
+     api  joint_nec        global     resp           731      0.9070                 0.9079     0.0009   -0.0003    0.0020      0.0191                 0.0108
+     api  joint_nec        global    ordre           733      0.8688                 0.8705     0.0017   -0.0003    0.0036         NaN                    NaN
+     api  joint_nec        global tots_dos           480      0.8410                 0.8441     0.0031    0.0011    0.0053         NaN                    NaN
+    demo  joint_nec        global      nut           408      0.8663                 0.8662    -0.0001   -0.0019    0.0016      0.0202                 0.0157
+    demo  joint_nec        global     resp           385      0.9210                 0.9216     0.0006   -0.0008    0.0020      0.0295                 0.0227
+    demo  joint_nec        global    ordre           387      0.8504                 0.8504    -0.0000   -0.0025    0.0025         NaN                    NaN
+    demo  joint_nec        global tots_dos           266      0.8426                 0.8476     0.0050    0.0019    0.0081         NaN                    NaN

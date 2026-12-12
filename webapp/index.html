@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alè · seguiment de l'ELA</title>
+<meta name="claude:search" content="Prototip d'app clínica per a l'ELA amb dos rols, professional i pacient. El professional veu una agenda, una llista de pacients i una fitxa amb corbes de risc de nutrició i respiració, explicació del model i alertes de veu. El pacient veu les seves visites i grava vuit tasques de veu des de casa. Aspecte net, clar, amb targetes i gràfics.">
+<style>:root{color-scheme:light}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>window.Chart || document.write('<script src="/static/chart.umd.min.js"><\/script>')</script>
+<style>
+:root{
+  --bg:#f6f4ef; --panel:#ffffff; --ink:#1d2433; --muted:#5f6878; --line:#e5e1d8;
+  --nut:#2f8f6b; --nut-soft:#e3f2ec; --resp:#3566b8; --resp-soft:#e4ecf8;
+  --warn:#b8641c; --warn-soft:#fbeee0; --alert:#b3342b; --alert-soft:#f9e3e1;
+  --accent:#1d2433; --radius:14px; --shadow:0 1px 2px rgba(29,36,51,.06),0 4px 16px rgba(29,36,51,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+h1{font-size:28px} h2{font-size:20px} h3{font-size:15px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.hidden{display:none!important}
+/* ---------- landing ---------- */
+#landing{min-height:100vh;display:grid;place-items:center;padding:32px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--nut),var(--resp));display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px}
+.land-card{max-width:880px;width:100%}
+.land-card p.lead{font-size:18px;color:var(--muted);max-width:640px;margin:14px 0 28px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.role{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;text-align:left;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.role:hover{transform:translateY(-2px);border-color:#c9c3b6}
+.role .ico{font-size:26px;margin-bottom:10px}
+.role h2{margin-bottom:6px}
+.disclaimer{margin-top:22px;font-size:13px;color:var(--muted)}
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.side .brand{padding:4px 8px 18px}
+.nav{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--ink);background:none;border:0;text-align:left;width:100%}
+.nav:hover{background:#f1eee7} .nav.on{background:var(--ink);color:#fff}
+.nav .badge{margin-left:auto}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:8px}
+.main{padding:26px 32px;max-width:1280px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{margin-bottom:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.b-alert{background:var(--alert-soft);color:var(--alert)} .b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-ok{background:#eaf3ee;color:#2b6b4f} .b-info{background:#eceff5;color:#3c4a66}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;font-weight:550}
+.btn:hover{border-color:#bdb7aa}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.danger{background:var(--alert);border-color:var(--alert);color:#fff}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi.nut .v{color:var(--nut)} .kpi.resp .v{color:var(--resp)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid #f0ede6}
+tr.click:hover td{background:#faf9f6;cursor:pointer}
+.bar{height:8px;border-radius:5px;background:#eee9df;overflow:hidden;min-width:90px}
+.bar>span{display:block;height:100%}
+.headline{font-size:22px;font-weight:650;line-height:1.35}
+.headline .nut{color:var(--nut)} .headline .resp{color:var(--resp)}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:12px;color:var(--muted);text-align:center;padding-bottom:4px}
+.day{min-height:92px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px}
+.day.other{opacity:.45} .day.today{outline:2px solid var(--ink)}
+.day .n{font-weight:650;font-size:12px;margin-bottom:4px}
+.ev{display:block;border-radius:6px;padding:2px 6px;margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;width:100%;text-align:left}
+.ev.visit{background:#eceff5;color:#2c3a58}
+.ev.urgent{background:var(--alert-soft);color:var(--alert);font-weight:600}
+.ev.voice{background:var(--nut-soft);color:#245f49}
+/* explain */
+.factor{display:grid;grid-template-columns:170px 1fr 54px;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
+.fbar{position:relative;height:12px;background:#f3f0ea;border-radius:6px}
+.fbar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#c9c3b6}
+.fbar .seg{position:absolute;top:0;bottom:0;border-radius:6px}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;background:#f1eee7;color:var(--muted)}
+/* patient */
+.pt-main{max-width:760px;margin:0 auto;padding:28px 20px}
+.big{font-size:17px}
+.task{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:8px 0}
+.task .st{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#f1eee7;color:var(--muted);flex:none}
+.task.done .st{background:var(--nut);color:#fff}
+.task.bad .st{background:var(--warn);color:#fff}
+.task .txt{flex:1}
+.rec{width:56px;height:56px;border-radius:50%;border:0;background:var(--alert);color:#fff;font-size:20px;flex:none}
+.rec.on{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(179,52,43,.5)}100%{box-shadow:0 0 0 16px rgba(179,52,43,0)}}
+.meter{height:10px;border-radius:6px;background:#eee9df;overflow:hidden;margin-top:8px}
+.meter span{display:block;height:100%;background:var(--nut);width:0}
+.badge:empty{display:none}
+.count{display:flex;align-items:center;gap:12px;margin-top:10px}
+.count b{font-size:34px;line-height:1;min-width:34px;text-align:center;font-variant-numeric:tabular-nums;color:var(--alert)}
+.count span{font-size:15px}
+.count.ready b{color:var(--nut)}
+.tbar{height:8px;border-radius:5px;background:#eee9df;overflow:hidden;margin-top:8px}
+.tbar span{display:block;height:100%;background:var(--alert);width:0;transition:width .1s linear}
+.count.ready ~ .tbar span{background:var(--nut)}
+.rec.ready{background:var(--nut);animation:none}
+.lvl-l{font-size:11px;margin-top:6px}
+.vsess{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.vsess .d{min-width:92px;font-size:13px}
+.play{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
+.play.on{background:var(--nut);border-color:var(--nut);color:#fff}
+.notice{border-radius:12px;padding:14px 16px;margin:12px 0}
+.notice.info{background:#eceff5} .notice.good{background:var(--nut-soft)} .notice.warn{background:var(--warn-soft)}
+.modecard{font-size:12px;color:var(--muted);border:1px dashed #cfc9bc;border-radius:10px;padding:8px 10px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-size:13.5px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+dialog{border:0;border-radius:16px;padding:22px;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(29,36,51,.35)}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto}.g2,.g3,.g4,.roles{grid-template-columns:1fr}.main{padding:18px}}
+</style>
+</head>
+<body>
+
+<!-- ======================= LANDING ======================= -->
+<section id="landing">
+  <div class="land-card">
+    <div class="brand"><div class="logo">A</div><h1>Alè</h1></div>
+    <p class="lead">Anticipar a cada visita si el pacient amb ELA perdrà abans la capacitat d'empassar o la de respirar, i seguir la veu des de casa entre visites.</p>
+    <div class="roles">
+      <button class="role" onclick="enter('doctor')">
+        <div class="ico">🩺</div><h2>Soc professional</h2>
+        <div class="muted">Agenda, fitxa clínica amb el risc de nutrició i respiració, explicació del model i alertes de la veu.</div>
+      </button>
+      <button class="role" onclick="enter('patient')">
+        <div class="ico">🎙️</div><h2>Soc pacient o família</h2>
+        <div class="muted">Les teves visites i la gravació de veu setmanal des de casa, en 3 minuts.</div>
+      </button>
+    </div>
+    <p class="disclaimer">Prototip de recerca (bitsxLaMarató 2026). Dades sintètiques. No és un producte sanitari ni s'ha validat per a decisions clíniques. En una versió real cada rol tindria accés amb contrasenya.</p>
+  </div>
+</section>
+
+<!-- ======================= DOCTOR ======================= -->
+<section id="doctor" class="shell hidden">
+  <aside class="side">
+    <div class="brand"><div class="logo">A</div><h2>Alè</h2></div>
+    <button class="nav on" data-v="agenda" onclick="dview('agenda')">📅 Agenda</button>
+    <button class="nav" data-v="patients" onclick="dview('patients')">👥 Pacients <span class="badge b-alert" id="nav-alerts"></span></button>
+    <button class="nav" data-v="model" onclick="dview('model')">🔍 Com funciona el model</button>
+    <div class="foot">
+      <div id="mode-doctor" class="modecard"></div>
+      <p><button class="btn" onclick="leave()">Canviar de rol</button></p>
+    </div>
+  </aside>
+  <main class="main">
+    <!-- agenda -->
+    <div id="v-agenda">
+      <div class="top"><div><h1>Agenda</h1><div class="muted" id="agenda-sub"></div></div>
+        <div class="row"><button class="btn" onclick="moveMonth(-1)">‹</button><strong id="cal-title"></strong><button class="btn" onclick="moveMonth(1)">›</button></div></div>
+      <div class="grid g2" style="grid-template-columns:2fr 1fr">
+        <div class="card"><div class="cal" id="cal"></div></div>
+        <div class="grid" style="align-content:start">
+          <div class="card"><h3>Alertes per revisar</h3><div id="alert-list"></div></div>
+          <div class="card"><h3>Llegenda</h3>
+            <div class="small"><span class="ev visit" style="display:inline">Visita programada</span> <span class="ev urgent" style="display:inline">Visita avançada</span> <span class="ev voice" style="display:inline">Gravació de veu</span></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- llista -->
+    <div id="v-patients" class="hidden">
+      <div class="top"><div><h1>Pacients</h1><div class="muted">Ordenats per prioritat: alertes de veu primer, després risc a 6 mesos.</div></div></div>
+      <div class="card"><table><thead><tr><th>Pacient</th><th>Inici</th><th>Última visita</th><th>Nutrició 6 m</th><th>Respiració 6 m</th><th>Arriba abans</th><th>Veu</th></tr></thead><tbody id="ptable"></tbody></table></div>
+    </div>
+    <!-- fitxa -->
+    <div id="v-detail" class="hidden">
+      <div class="top">
+        <div><button class="btn" onclick="dview('patients')">‹ Pacients</button>
+          <h1 style="margin-top:10px" id="d-name"></h1><div class="muted" id="d-sub"></div></div>
+        <div class="row"><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família">👪 Conversa amb la família</button><span class="small muted">Objectiu</span>
+          <div class="tabs" style="margin:0"><button class="tab on" data-t="joint_nec" onclick="setTarget('joint_nec')">Necessitat (deglució ≤2 · CV&lt;50%)</button><button class="tab" data-t="joint_proc" onclick="setTarget('joint_proc')">Procediment (gastrostomia · VNI)</button></div></div>
+      </div>
+      <div id="d-voice-alert"></div>
+      <div class="card" style="margin-bottom:16px"><div class="headline" id="d-headline"></div><div class="muted small" id="d-headline-sub" style="margin-top:6px"></div></div>
+      <div id="risk-kpis" class="grid g4" style="margin-bottom:16px">
+        <div class="card kpi nut"><div class="l" id="k-nut-l"></div><div class="v" id="k-nut"></div><div class="small muted" id="k-nut6"></div></div>
+        <div class="card kpi resp"><div class="l" id="k-resp-l"></div><div class="v" id="k-resp"></div><div class="small muted" id="k-resp6"></div></div>
+        <div class="card kpi"><div class="l">Probabilitat de les dues fites en 12 m</div><div class="v" id="k-both"></div><div class="small muted">model de cinc estats</div></div>
+        <div class="card kpi"><div class="l">Ordre més probable</div><div class="v" style="font-size:22px" id="k-order"></div><div class="small muted" id="k-order-sub"></div></div>
+      </div>
+      <div id="risk-charts" class="grid g2" style="margin-bottom:16px">
+        <div class="card"><div class="row"><h3>Risc acumulat del primer esdeveniment</h3><span class="spacer"></span><label class="small muted"><input type="checkbox" id="show-death" onchange="renderDetail()"> mostrar mort</label></div>
+          <canvas id="c-cif" height="210"></canvas>
+          <div class="small muted" id="calib-note" style="margin-top:6px"></div></div>
+        <div class="card"><h3>Trajectòria a cada visita</h3><canvas id="c-traj" height="210"></canvas>
+          <div class="small muted" style="margin-top:6px">Punts: risc predit a 12 mesos recalculat amb les dades disponibles fins a cada visita.</div></div>
+      </div>
+      <div class="grid g2" style="margin-bottom:16px">
+        <div id="risk-factors" class="card"><div class="row"><h3>Per què aquest risc?</h3><span class="spacer"></span><span class="tag">associacions del model, no causes</span></div>
+          <div class="tabs" id="exp-tabs"></div>
+          <div class="tabs" id="exp-modes"></div>
+          <div id="exp-head" class="small" style="margin:4px 0 8px"></div>
+          <div id="factors"></div>
+          <div class="small muted" id="exp-note" style="margin-top:8px"></div></div>
+        <div class="card"><h3>Seguiment de la veu des de casa</h3><canvas id="c-voice" height="190"></canvas>
+          <div class="small muted" id="voice-note" style="margin-top:6px"></div><div id="voice-audio"></div></div>
+      </div>
+      <div class="card"><h3>Dades de les visites</h3><div style="overflow:auto"><table id="visit-table"></table></div>
+        <div class="small muted" style="margin-top:8px">Guia EAN 2024: parlar de la gastrostomia aviat i tornar-hi periòdicament (deglució, pes, respiració i preferències). Si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta. La guia no fixa cap llindar numèric; una FVC del 50–60% és un criteri clàssic de la literatura.</div></div>
+    </div>
+    <!-- model -->
+    <div id="v-model" class="hidden">
+      <div class="top"><div><h1>Com funciona el model</h1><div class="muted">El que està demostrat, el que és exploratori i el que no sabem.</div></div></div>
+      <div class="grid g3">
+        <div class="card"><h3>Dades</h3><p class="small">PRO-ACT: 9.751 pacients d'assaigs clínics; 80% per entrenar (validació creuada de 5 folds per pacient) i 20% reservat. Cada visita és un nou punt de predicció, i només fa servir dades fins a aquella visita.</p></div>
+        <div class="card"><h3>Model</h3><p class="small">Model de cinc estats (cap, nutrició primer, respiració primer, tots dos, mort) en mesos discrets, amb riscos competitius. Utilitza les dades disponibles fins a la visita.</p></div>
+        <div class="card"><h3>Veu</h3><p class="small">El model de veu V5 estima si la puntuació de deglució actual és de 2 o menys. A VOC-ALS va assolir una AUC de 0,815 en validació interna (18 casos entre 102 participants). A casa, la referència és el canvi respecte al mateix pacient.</p></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><h3>Validació interna</h3><ul class="small"><li><b>Test reservat (1.951 pacients que el model no havia vist, una sola avaluació declarada).</b> AUC a 6 mesos: gastrostomia primer 0,917 i VNI primer 0,858; deglució ≤2 primer 0,863 i CV&lt;50% primer 0,911. Risc predit 7,5% contra 7,9% observat (gastrostomia).</li><li>Validació creuada per pacient (7.800 pacients, 5 folds): 0,905, 0,853, 0,878 i 0,908, coherent amb el test.</li><li>Quin arriba abans (12 mesos): AUC ≈0,85, la xifra conservadora després de no censurar els casos en què tots dos passen gairebé alhora.</li><li>Calibratge contra Aalen–Johansen per decils: error mitjà ≤1,1 punts a 6 mesos.</li><li>Lizio 2026 sobre les mateixes visites: discriminació semblant (0,879 contra 0,887), però la seva fórmula duplica el risc a PRO-ACT (ECE 0,093 contra 0,010).</li><li>Contra el model estadístic clàssic (Cox per causa amb riscos competitius), millor en totes les mètriques; per exemple, VNI primer 0,853 contra 0,798.</li><li>Repesant PRO-ACT perquè s'assembli a una unitat clínica europea (PRECISION-ALS: més gent gran i més inici bulbar), la discriminació es manté (0,901 i 0,858) i el risc predit continua ben calibrat (9,7% predit contra 9,9% observat).</li><li>36 configuracions d'hiperparàmetres i deu famílies de models (incloent-hi xarxes seqüencials) no milloren el model: és al sostre.</li><li>En una prova amb el model de primer esdeveniment, retirar Q3 i els seus derivats va reduir l’AUC de gastrostomia de 0,906 a 0,898. La fita continua sent deduïda.</li></ul></div>
+        <div class="card"><h3>Limitacions</h3><ul class="small"><li>Pacients d'assaig (més joves, menys bulbars, seguiment curt). Sense validació externa ni temporal (PRO-ACT no té dates de calendari): cal recalibrar a cada hospital.</li><li>Rendiment més baix en inici bulbar (AUC de nutrició al test: 0,805 per a gastrostomia i 0,667 per a deglució ≤2, contra 0,917 i 0,863 en global).</li><li>Les dates de gastrostomia i VNI es dedueixen de l'ALSFRS-R i reflecteixen també decisions i preferències; per això mostrem també l'objectiu de necessitat.</li><li>La mort abans dels altres esdeveniments depèn del seguiment i no és identificable: no es mostra a la família.</li><li>Les alertes de veu són una hipòtesi de treball: no s'han validat longitudinalment, i no està demostrat que una alerta de veu millori cap resultat clínic.</li></ul></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><h3>Per què seguir la veu entre visites</h3><ul class="small">
+          <li>Les mesures instrumentals de la parla detecten canvis bulbars que ni el pacient ni el logopeda noten (<a href="https://doi.org/10.1080/21678421.2017.1303515" target="_blank" rel="noopener">Allison 2017</a>).</li>
+          <li>Gravacions freqüents des de casa permeten detectar i seguir canvis bulbars precoços (<a href="https://doi.org/10.1038/s41746-020-00335-x" target="_blank" rel="noopener">Stegmann 2020</a>), fins i tot quan la puntuació de parla de l'ALSFRS-R no canvia (<a href="https://doi.org/10.1016/j.compbiomed.2024.108949" target="_blank" rel="noopener">Neumann 2024</a>).</li>
+          <li>Les mesures de vocals sostingudes es correlacionen amb la gravetat de la disfàgia (<a href="https://doi.org/10.3390/audiolres15060152" target="_blank" rel="noopener">Capobianco 2025</a>, estudi petit i transversal).</li>
+          <li>La monitorització a casa té bona adherència i acceptació en ELA (<a href="https://doi.org/10.1080/21678421.2026.2696382" target="_blank" rel="noopener">Botman 2026</a>; <a href="https://doi.org/10.1080/21678421.2020.1718712" target="_blank" rel="noopener">Helleman 2020</a>).</li></ul></div>
+        <div class="card"><h3>Com decideix l'alerta</h3><ul class="small">
+          <li>Compara el pacient amb ell mateix, no amb la població.</li>
+          <li>Les 2 primeres gravacions són de pràctica: en proves de parla repetides hi ha efecte d'aprenentatge (<a href="https://doi.org/10.2196/85142" target="_blank" rel="noopener">Burke 2026</a>). La referència és la 3a–5a.</li>
+          <li>Alerta si les dues últimes gravacions vàlides superen la referència + 2 DE i la darrera puntuació és ≥0,40. Es manté fins que el metge la revisa.</li>
+          <li>Una baixada brusca o una gravació amb mala qualitat es marca com a no comparable: l'ELA no millora d'una setmana a l'altra. El metge la pot escoltar.</li></ul></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ======================= PATIENT ======================= -->
+<section id="patient" class="hidden">
+  <div class="pt-main">
+    <div class="row" style="margin-bottom:18px"><div class="brand"><div class="logo">A</div><h2>Alè</h2></div><span class="spacer"></span>
+      <select id="pt-select" class="btn" onchange="renderPatient()"></select><button class="btn" onclick="leave()">Sortir</button></div>
+    <h1 id="pt-hello"></h1>
+    <div id="pt-msgs"></div>
+    <div class="card" style="margin:16px 0"><h3>Les teves properes visites</h3><div id="pt-visits"></div></div>
+    <div class="card">
+      <div class="row"><h3>Gravació de veu de la setmana</h3><span class="spacer"></span><span class="badge b-info" id="pt-week"></span></div>
+      <p class="muted small" style="margin:4px 0 10px">Busca un lloc tranquil i aguanta el mòbil a uns 20 cm de la boca. Són 8 gravacions curtes. El teu equip rebrà els resultats.</p>
+      <div id="tasks"></div>
+      <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn primary" id="send-btn" onclick="sendVoice()" disabled>Enviar al meu equip</button></div>
+      <div id="send-msg"></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Gravacions anteriors</h3><div id="pt-history" class="small"></div></div>
+    <p class="disclaimer">Si notes que t'ennueges més sovint, que perds pes o que et costa respirar estirat, no esperis a la gravació: truca a la unitat.</p>
+  </div>
+</section>
+
+<dialog id="dlg-fam" style="max-width:640px"><div id="fam-b"></div><div class="row" style="margin-top:14px"><span class="small muted">Per mostrar a la consulta, amb el professional al costat.</span><span class="spacer"></span><button class="btn primary" onclick="document.getElementById('dlg-fam').close()">Tancar</button></div></dialog>
+<dialog id="dlg"><h2 id="dlg-t"></h2><div id="dlg-b" style="margin:12px 0"></div><div class="row"><span class="spacer"></span><button class="btn" onclick="dlg.close()">Cancel·la</button><button class="btn primary" id="dlg-ok">D'acord</button></div></dialog>
+
+<script>
+"use strict";
+/* ===================================================================
+   Estat i dades. Si hi ha servidor (server.py), es fan servir els models
+   reals via /api; si no, mode demostració amb dades sintètiques.
+   =================================================================== */
+const TODAY = new Date(2026, 11, 12);
+const DAY = 864e5;
+const fmt = d => d.toLocaleDateString('ca-ES', {day:'numeric', month:'short'});
+const pct = x => (x == null || isNaN(x)) ? '—' : Math.round(100*x) + '%';
+let API = false, VAPI = false, SERVER = false; // models clínics · model de veu · servidor present
+
+const LABELS = { // noms de variables per a l'explicació
+  Q1_Speech:'Parla (ALSFRS 1)', Q2_Salivation:'Salivació (2)', Q3_Swallowing:'Deglució (3)', bulbar3:'Subescala bulbar',
+  motor:'Funció motora', disp:'Dispnea (10)', R_2_Orthopnea:'Ortopnea (11)', vc_pct:'Capacitat vital %', vc_L:'Capacitat vital (L)',
+  vc_rel:'CV relativa a l\'inici', pend_vc_L:'Pendent de la CV', pes_canvi_pct:'Canvi de pes', pend_pes_pct:'Pendent del pes',
+  pend_bulbar:'Pendent bulbar', pend_Q3:'Pendent deglució', edat:'Edat', inici_bulbar:'Inici bulbar', mesos_inici:'Mesos des de l\'inici',
+  dfs_inici:'Velocitat de progressió', bulbar_ratio:'Proporció bulbar', pes_kg:'Pes actual', fvc_pct:'FVC %', fvc_L:'FVC (L)', fvc_rel:'FVC relativa', pend_fvc_L:'Pendent de la FVC', pend_disp:'Pendent dispnea', pend_bulbar_90d:'Pendent bulbar recent', pend_motor_90d:'Pendent motor recent', pend_vc_90d:'Pendent CV recent', accel_bulbar:'Acceleració bulbar', accel_motor:'Acceleració motora', Q4_Handwriting:'Escriptura (4)', Q6_Dressing_and_Hygiene:'Vestir-se (6)', Q7_Turning_in_Bed:'Girar-se al llit (7)', Q8_Walking:'Caminar (8)', Q9_Climbing_Stairs:'Escales (9)', home:'Sexe masculí', pulse:'Pols', resp_rate:'Freqüència respiratòria', pend_motor:'Pendent motor'
+};
+
+/* ---------- pacients sintètics ---------- */
+function V(day, q, vc, w, extra={}) { // q = [q1,q2,q3,q4,q6,q7,q8,q9,r1,r2,r3]
+  const k = ['q1','q2','q3','q4','q6','q7','q8','q9','r1','r2','r3'];
+  const v = {day, tube:false, fvc_pct:vc, weight_kg:w, ...extra}; k.forEach((n,i)=>v[n]=q[i]); return v;
+}
+const PATIENTS = [
+  {id:'p1', name:'Montse R.', age:64, sex:'Female', bulbar:true, onset_day:-420, start:'2026-03-02',
+   visits:[V(0,[4,4,4,4,4,4,4,4,4,4,4],88,66), V(91,[3,3,3,4,4,4,4,4,4,4,4],84,64), V(189,[3,3,3,4,4,4,3,3,4,4,4],80,62), V(273,[2,3,3,4,3,4,3,3,4,4,4],78,60)],
+   next:'2026-12-22', voice:[.18,.21,.19,.22,.24,.31,.38,.44]},
+  {id:'p2', name:'Jordi P.', age:58, sex:'Male', bulbar:false, onset_day:-540, start:'2026-02-16',
+   visits:[V(0,[4,4,4,3,3,4,3,3,4,4,4],82,81), V(98,[4,4,4,3,3,3,3,2,3,4,4],71,80), V(196,[4,4,4,2,2,3,2,2,3,3,4],62,79), V(287,[4,4,4,2,2,3,2,1,3,3,4],56,78)],
+   next:'2027-01-11', voice:[.08,.07,.09,.08,.10,.09,.08,.09]},
+  {id:'p3', name:'Núria S.', age:71, sex:'Female', bulbar:false, onset_day:-700, start:'2026-01-12',
+   visits:[V(0,[4,4,4,3,3,4,3,3,4,4,4],94,58), V(105,[4,4,4,3,3,4,3,3,4,4,4],93,58), V(203,[4,4,4,3,3,3,3,3,4,4,4],91,57.5), V(301,[4,4,4,3,3,3,3,3,4,4,4],90,57.5)],
+   next:'2027-02-02', voice:[.06,.05,.06,.07,.06,.05,.06,.06]},
+  {id:'p4', name:'Pere V.', age:49, sex:'Male', bulbar:true, onset_day:-250, start:'2026-06-08',
+   visits:[V(0,[3,4,4,4,4,4,4,4,4,4,4],90,77), V(84,[3,3,4,4,4,4,4,4,4,4,4],88,75), V(168,[3,3,3,4,4,4,4,4,4,4,4],87,73)],
+   next:'2026-12-29', voice:[.14,.15,.17,.18,.21,.23]},
+];
+const STATE = {patient:'p1', target:'joint_nec', month:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1),
+               preds:{}, extraVisits:{}, sent:{}};
+// Registre de veu: puntuació, data i àudio (null a les gravacions sintètiques de la demo).
+PATIENTS.forEach(p=>{ const n = p.voice.length; p.vdates = p.voice.map((_,i)=>new Date(+TODAY - (n-i)*7*DAY)); p.vaudio = p.voice.map(()=>null); });
+
+/* ---------- prediccions de demostració (sense servidor) ---------- */
+function demoPredict(p, target, uptoIdx) {
+  const vs = p.visits.slice(0, uptoIdx+1), v = vs[vs.length-1], v0 = vs[0];
+  const b3 = v.q1+v.q2+v.q3, motor = v.q4+v.q6+v.q7+v.q8+v.q9;
+  const months = Math.max(1,(v.day - (vs.length>1?vs[vs.length-2].day:v.day-90))/30.44);
+  const slopeB = vs.length>1 ? (b3 - (vs[vs.length-2].q1+vs[vs.length-2].q2+vs[vs.length-2].q3))/months : 0;
+  const slopeVC = vs.length>1 ? (v.fvc_pct - vs[vs.length-2].fvc_pct)/months : 0;
+  const dw = 100*(v.weight_kg - v0.weight_kg)/v0.weight_kg;
+  const nec = target === 'joint_nec';
+  const zn = -3.1 + .55*(12-b3) + .9*(4-v.q3) - .6*slopeB - .06*dw + (p.bulbar?.5:0) + (nec?.35:0);
+  const zr = -3.4 + .055*(85-v.fvc_pct) - .22*slopeVC + .45*(4-v.r1) + .35*(4-v.r2) + .05*(20-motor) + (nec?.25:0);
+  const zm = -4.6 + .03*(p.age-60) + .25*(12-b3) + .02*(85-v.fvc_pct);
+  const hn = 1/(1+Math.exp(-zn))/6, hr = 1/(1+Math.exp(-zr))/6, hm = 1/(1+Math.exp(-zm))/6;
+  let S = 1, cn=0, cr=0, cm=0, both=0; const cif = [[0,0,0]];
+  for (let m=1; m<=12; m++){ cn += S*hn; cr += S*hr; cm += S*hm; S *= (1-hn-hr-hm); cif.push([cn,cr,cm]); }
+  both = (cn*(1-Math.exp(-hr*6*5)) + cr*(1-Math.exp(-hn*6*5)))*.5;
+  const factors = {nut:[['Deglució (3)',-.15*(v.q3-3.5)],['Subescala bulbar',-.08*(b3-10)],['Pendent bulbar',-.25*slopeB],['Canvi de pes',-.03*dw],['Inici bulbar',p.bulbar?.12:-.05],['Capacitat vital %',-.004*(v.fvc_pct-80)]],
+                   resp:[['Capacitat vital %',-.012*(v.fvc_pct-80)],['Pendent de la CV',-.04*slopeVC],['Dispnea (10)',-.15*(v.r1-3.6)],['Ortopnea (11)',-.12*(v.r2-3.7)],['Funció motora',-.02*(motor-15)],['Edat',.006*(p.age-58)]]};
+  return {cif, both, factors, demo:true};
+}
+
+/* ---------- API ---------- */
+async function apiHealth(){ try{ const r = await fetch('/api/health'); const j = r.ok ? await r.json() : {}; SERVER = r.ok && 'models' in j; API = j.models === true; VAPI = j.voice === true; }catch(e){ API = VAPI = SERVER = false; } }
+function caseOf(p, uptoIdx){ return {age_at_first:p.age, sex:p.sex, bulbar_onset:p.bulbar, onset_day:p.onset_day, visits:p.visits.slice(0,uptoIdx+1)}; }
+const riskStatus = {
+  already_observed: 'Fita ja observada en aquesta visita o en una d’anterior',
+  missing_vc_pct: 'Falta una capacitat vital en % per valorar la fita funcional',
+  unavailable: 'Predicció temporalment no disponible'
+};
+async function predict(p, target, uptoIdx){
+  await healthReady;
+  const key = p.id+target+uptoIdx;
+  if (STATE.preds[key]) return STATE.preds[key];
+  let out;
+  if (API){
+    try{ const r = await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({case:caseOf(p,uptoIdx),target})});
+         if (r.ok) out = await r.json(); }catch(e){}
+    if (!out) return {status:'unavailable'};
+  } else {
+    const vs = p.visits.slice(0,uptoIdx+1);
+    const cv = vs.map(v=>[v.fvc_pct,v.svc_pct].filter(Number.isFinite)).filter(a=>a.length).map(a=>Math.max(...a));
+    const reached = target==='joint_proc' ? vs.some(v=>v.tube || v.q3<=1 || v.r3<=3)
+                                         : vs.some(v=>v.q3<=2) || cv.some(x=>x<50);
+    out = reached ? {status:'already_observed'} : target==='joint_nec' && !cv.length ?
+      {status:'missing_vc_pct'} : demoPredict(p, target, uptoIdx);
+  }
+  STATE.preds[key] = out; return out;
+}
+
+async function explain(p, target){
+  const key = 'x'+p.id+target+(p.visits.length-1);
+  if (STATE.preds[key]) return STATE.preds[key];
+  try{ const r = await fetch('/api/explain',{method:'POST',headers:{'Content-Type':'application/json'},
+         body:JSON.stringify({case:caseOf(p,p.visits.length-1),target})});
+       if (r.ok){ const j = await r.json(); STATE.preds[key] = j; return j; } }catch(e){}
+  return null;
+}
+const pp = v => (v>=0?'+':'−') + Math.abs(100*v).toFixed(1).replace('.',',') + ' pp';
+function renderOwen(e, mode, k, nn, rn){
+  const head = document.getElementById('exp-head'), box = document.getElementById('factors'), note = document.getElementById('exp-note');
+  const b = e && e.status==='ok' ? e[mode] : null;
+  if (!b){
+    head.innerHTML = '';
+    box.innerHTML = `<div class="muted small">${!e ? 'Explicació no disponible.' : mode==='longitudinal' ? 'Cal una visita anterior amb predicció per explicar el canvi.' : 'Sense explicació disponible.'}</div>`;
+    note.textContent = ''; return;
+  }
+  const H = '12', base = b.base[H][k], act = e.actual[H][k], name = k ? rn : nn;
+  head.innerHTML = mode==='transversal'
+    ? `${name} primer a 12 mesos: <b>${pct(base)}</b> en un pacient de referència de PRO-ACT → <b>${pct(act)}</b> en aquest pacient`
+    : `${name} primer a 12 mesos: <b>${pct(base)}</b> a la visita del dia ${e.previous_day} → <b>${pct(act)}</b> avui (${pp(act-base)})`;
+  const g = b.groups.map(x=>({...x, v:x.c[H][k]})).filter(x=>Math.abs(x.v)>=.0005).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+  const mx = Math.max(.02, ...g.map(x=>Math.abs(x.v)));
+  box.innerHTML = g.map(x=>{
+    const w = 50*Math.abs(x.v)/mx, c = x.v>0 ? 'var(--alert)' : 'var(--nut)', nod = /sense dades/.test(x.detail||'');
+    return `<div class="factor"><div>${x.label}${x.detail?`<div class="small muted">${x.detail}</div>`:''}</div><div class="fbar"><div class="mid"></div><div class="seg" style="${x.v>0?`left:50%;width:${w}%`:`left:${50-w}%;width:${w}%`};background:${c};${nod?'opacity:.45':''}"></div></div><div class="small" style="text-align:right">${pp(x.v)}</div></div>`;
+  }).join('') || '<div class="muted small">Cap variable no ha canviat la probabilitat.</div>';
+  note.textContent = (mode==='transversal'
+      ? 'Cada barra és quant mou la probabilitat aquest grup de dades respecte d’un pacient de referència (medianes de PRO-ACT). '
+      : 'Cada barra és quant ha mogut la probabilitat el canvi d’aquest grup de dades des de la visita anterior; «Temps transcorregut» és l’efecte de l’interval entre visites. ')
+    + 'Les barres sumen exactament la diferència (valors d’Owen sobre la probabilitat). Associacions del model, no causes. '
+    + (/sense dades/.test(g.map(x=>x.detail).join(' ')) ? 'Una barra clara vol dir «sense dades»: reflecteix l’absència de la mesura, no un valor clínic.' : '');
+}
+
+/* ---------- veu: sessions guardades al servidor (qualsevol dispositiu) ---------- */
+async function syncVoice(){
+  if (!SERVER) return;
+  try{ const r = await fetch('/api/voice/reviews'); if (r.ok){ const rv = await r.json(); PATIENTS.forEach(p=>{ if (rv[p.id] != null) p.reviewedN = Math.max(p.reviewedN||0, rv[p.id]); }); } }catch(e){}
+  await Promise.all(PATIENTS.map(async p=>{
+    try{ const r = await fetch('/api/voice/history/'+p.id); if (!r.ok) return;
+      (await r.json()).forEach(m=>{ if (p.vaudio.some(a=>a?.session===m.session)) return;
+        p.voice.push(m.score); p.vdates.push(new Date(m.date)); p.vaudio.push({src:'server', session:m.session, tasks:m.tasks, quality:m.quality_warnings||[]}); });
+    }catch(e){}
+  }));
+}
+const TSHORT = {phonationA:'a', phonationE:'e', phonationI:'i', phonationO:'o', phonationU:'u', rhythmPA:'pa-pa', rhythmTA:'ta-ta', rhythmKA:'ka-ka'};
+function audioUrl(p, i, task){ const a = p.vaudio[i]; return a.src==='server' ? `/api/voice/audio/${p.id}/${a.session}/${task}` : a.urls[task]; }
+let PLAYER = null, PLAYBTN = null;
+function playAudio(btn, pid, i, task){
+  const same = PLAYBTN===btn;
+  if (PLAYER){ PLAYER.pause(); PLAYER = null; } if (PLAYBTN){ PLAYBTN.classList.remove('on'); PLAYBTN = null; }
+  if (same) return;
+  PLAYER = new Audio(audioUrl(byId(pid), i, task)); PLAYBTN = btn; btn.classList.add('on');
+  PLAYER.onended = PLAYER.onerror = ()=>{ btn.classList.remove('on'); if (PLAYBTN===btn){ PLAYBTN=null; PLAYER=null; } };
+  PLAYER.play().catch(()=>btn.classList.remove('on'));
+}
+function renderVoiceAudio(p){
+  const idx = p.vaudio.map((a,i)=>a?i:-1).filter(i=>i>=0).reverse().slice(0,5);
+  document.getElementById('voice-audio').innerHTML = idx.length ? '<h4 style="margin:14px 0 4px">Escolta les gravacions</h4>' + idx.map(i=>{
+      const a = p.vaudio[i], fl = voiceFlags(p).flags[i], q = (a.quality?.length ? ` <span class="badge b-warn" title="Avisos de qualitat: ${a.quality.map(t=>TSHORT[t]).join(', ')}">qualitat</span>` : '')
+        + (fl ? ` <span class="badge b-warn" title="${fl}">no comparable</span>` : '');
+      return `<div class="vsess"><span class="d">${fmt(p.vdates[i])}</span><span class="small muted" style="min-width:70px">puntuació ${f2(p.voice[i])}</span>${q}
+        ${(a.tasks||Object.keys(TSHORT)).map(t=>`<button class="play" onclick="playAudio(this,'${p.id}',${i},'${t}')">▶ ${TSHORT[t]}</button>`).join('')}</div>`; }).join('')
+    : '<div class="small muted" style="margin-top:10px">Les gravacions d\'exemple de la demo no tenen àudio. Quan el pacient enviï una gravació des de l\'app, la podràs escoltar aquí.</div>';
+}
+
+/* ---------- veu: alertes sobre el canvi personal ---------- */
+/* Regla d'alerta de veu (hipòtesi de treball, no validada longitudinalment):
+   1. Les 2 primeres gravacions són de pràctica: en tasques de parla repetides hi ha efecte d'aprenentatge
+      (els resultats milloren les primeres setmanes fins i tot en controls), així que no entren a la referència.
+   2. Referència personal = 3a–5a gravació vàlida; límit = mitjana + 2 DE (DE mínima 0,03).
+   3. Una gravació no és comparable si té avisos de qualitat en ≥2 tasques o si baixa >0,12 respecte a la mediana de
+      les 3 anteriors (l'ELA no millora d'una setmana a l'altra: sol ser una altra persona, soroll o la prova mal feta).
+      No compta per a la regla i el metge la pot escoltar.
+   4. Alerta: les dues últimes gravacions vàlides per sobre del límit i la darrera ≥0,40.
+   5. L'alerta es manté fins que el metge la revisa, encara que després arribi una gravació més baixa. */
+const PRACTICE = 2, NBASE = 3, DROP = .12, f2 = x => x.toFixed(2).replace('.', ',');
+function voiceFlags(p){
+  const s = p.voice, out = [], valid = [];
+  s.forEach((x,i)=>{
+    let why = null;
+    if ((p.vaudio[i]?.quality?.length||0) >= 2) why = 'avisos de qualitat en diverses tasques';
+    else if (valid.length >= 3){ const prev = valid.slice(-3).map(j=>s[j]).sort((a,b)=>a-b)[1]; if (x < prev - DROP) why = `baixada brusca, ${f2(x)} després de ~${f2(prev)}`; }
+    out.push(why); if (!why) valid.push(i);
+  });
+  return {flags:out, valid};
+}
+function voiceStatus(p){
+  const s = p.voice || [], {flags, valid} = voiceFlags(p), need = PRACTICE + NBASE;
+  if (valid.length < need) return {level:'none', flags, valid, text:`Construint la referència personal (${valid.length} de ${need} gravacions vàlides; les ${PRACTICE} primeres són de pràctica).`};
+  const base = valid.slice(PRACTICE, need).map(i=>s[i]), mu = base.reduce((a,b)=>a+b)/NBASE;
+  const sd = Math.max(.03, Math.sqrt(base.reduce((a,b)=>a+(b-mu)**2,0)/(NBASE-1))), lim = mu + 2*sd;
+  const ruleAt = k => { const v = valid.slice(0, k+1).slice(-2); return v.length===2 && valid.indexOf(v[0]) >= need && v.every(i=>s[i]>lim) ? (s[v[1]] >= .40 ? 'alert' : 'warn') : null; };
+  const reviewed = p.reviewedN || 0;
+  const alertAt = valid.findIndex((i,k)=>i >= reviewed && k >= need && ruleAt(k)==='alert');
+  const lastK = valid.length-1, lastRule = ruleAt(lastK), lastFlag = flags[s.length-1];
+  const base_txt = `referència personal ${pct(mu)} ± ${pct(sd)}`;
+  const flagTxt = lastFlag ? ` L'última gravació no és comparable (${lastFlag}): escolta-la abans de treure conclusions.` : '';
+  if (alertAt >= 0){
+    const i = valid[alertAt], still = lastRule==='alert';
+    return {level:'alert', mu, sd, lim, flags, valid, since:i, text: still
+      ? `Les dues últimes gravacions vàlides superen la ${base_txt} i la puntuació actual és alta.${flagTxt}`
+      : `Alerta pendent de revisar des del ${fmt(p.vdates[i])} (puntuació ${f2(s[i])}). Les gravacions posteriors no l'anul·len soles.${flagTxt}`};
+  }
+  if (lastRule) return {level:'warn', mu, sd, lim, flags, valid, text:`Canvi sostingut respecte a la ${base_txt}.${flagTxt}`};
+  if (lastFlag) return {level:'check', mu, sd, lim, flags, valid, text:flagTxt.trim()};
+  return {level:'ok', mu, sd, lim, flags, valid, text:`Estable respecte a la ${base_txt}.`};
+}
+async function markReviewed(id, rerender=true){
+  const p = byId(id); p.reviewedN = p.voice.length;
+  if (SERVER) try{ await fetch('/api/voice/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({patient:id, n:p.reviewedN})}); }catch(e){}
+  if (rerender){ renderAgenda(); if(!document.getElementById('v-detail').classList.contains('hidden')) renderDetail(); }
+}
+const VBADGE = {alert:'<span class="badge b-alert">● Revisió recomanada</span>', warn:'<span class="badge b-warn">● Canvi</span>', check:'<span class="badge b-warn">Gravació a revisar</span>', ok:'<span class="badge b-ok">Estable</span>', none:'<span class="badge b-info">Referència</span>'};
+
+/* ===================================================================
+   NAVEGACIÓ
+   =================================================================== */
+function enter(role){ document.getElementById('landing').classList.add('hidden');
+  document.getElementById(role).classList.remove('hidden'); role==='doctor' ? (dview('agenda')) : syncVoice().then(renderPatient); setMode(); }
+function leave(){ ['doctor','patient'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('landing').classList.remove('hidden'); }
+function setMode(){ document.getElementById('mode-doctor').innerHTML = API ? '<b>Models reals</b> connectats (server.py).' : '<b>Mode demostració</b>: prediccions il·lustratives. Executa server.py per fer servir els models entrenats.'; }
+function dview(v){ ['agenda','patients','detail','model'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden', x!==v));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.v===v || (v==='detail' && n.dataset.v==='patients')));
+  syncVoice().then(()=>{ if (v==='agenda') renderAgenda(); if (v==='patients') renderList(); if (v==='detail') renderDetail(); }); }
+function openPatient(id){ STATE.patient=id; dview('detail'); }
+function setTarget(t){ STATE.target=t; document.querySelectorAll('.tab[data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); renderDetail(); }
+function moveMonth(k){ STATE.month = new Date(STATE.month.getFullYear(), STATE.month.getMonth()+k, 1); renderAgenda(); }
+const byId = id => PATIENTS.find(p=>p.id===id);
+
+/* ===================================================================
+   AGENDA
+   =================================================================== */
+function events(){
+  const ev = [];
+  PATIENTS.forEach(p=>{
+    const start = new Date(p.start);
+    p.visits.forEach(v=>ev.push({date:new Date(+start + v.day*DAY), kind:'visit', p, label:p.name}));
+    ev.push({date:new Date(STATE.extraVisits[p.id] || p.next), kind: STATE.extraVisits[p.id] ? 'urgent':'visit', p, label:p.name + (STATE.extraVisits[p.id]?' · avançada':'')});
+    (p.voice||[]).forEach((s,i)=>ev.push({date:p.vdates[i], kind:'voice', p, label:'🎙️ '+p.name.split(' ')[0]}));
+  });
+  return ev;
+}
+function renderAgenda(){
+  const m = STATE.month, first = new Date(m), start = new Date(+first - ((first.getDay()+6)%7)*DAY);
+  document.getElementById('cal-title').textContent = m.toLocaleDateString('ca-ES',{month:'long',year:'numeric'});
+  const ev = events(), cal = document.getElementById('cal');
+  let h = ['Dl','Dt','Dc','Dj','Dv','Ds','Dg'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for (let i=0;i<42;i++){
+    const d = new Date(+start + i*DAY), same = x => x.toDateString()===d.toDateString();
+    const list = ev.filter(e=>same(e.date)).map(e=>`<button class="ev ${e.kind}" onclick="openPatient('${e.p.id}')">${e.label}</button>`).join('');
+    h += `<div class="day ${d.getMonth()!==m.getMonth()?'other':''} ${same(TODAY)?'today':''}"><div class="n">${d.getDate()}</div>${list}</div>`;
+  }
+  cal.innerHTML = h;
+  const al = PATIENTS.map(p=>({p, s:voiceStatus(p)})).filter(x=>x.s.level==='alert');
+  document.getElementById('alert-list').innerHTML = al.length ? al.map(x=>`<div style="margin:8px 0"><b>${x.p.name}</b> ${VBADGE.alert}<div class="small muted">${x.s.text}</div>
+     <div class="row" style="margin-top:6px"><button class="btn danger" onclick="schedule('${x.p.id}')">Avançar visita</button><button class="btn" onclick="openPatient('${x.p.id}')">Escoltar i revisar</button></div></div>`).join('')
+     : '<div class="muted small">Cap alerta pendent.</div>';
+  document.getElementById('nav-alerts').textContent = al.length || '';
+  document.getElementById('agenda-sub').textContent = `${PATIENTS.length} pacients en seguiment · ${al.length} alertes de veu pendents`;
+}
+function schedule(id){
+  const p = byId(id), d = new Date(+TODAY + 3*DAY);
+  ask('Avançar la visita', `Proposar a <b>${p.name}</b> una visita el <b>${fmt(d)}</b> (en lloc del ${fmt(new Date(p.next))}). El pacient la veurà a la seva app.`, ()=>{
+    STATE.extraVisits[id] = d.toISOString().slice(0,10); markReviewed(id); });
+}
+function ask(t,b,ok){ document.getElementById('dlg-t').textContent=t; document.getElementById('dlg-b').innerHTML=b; const btn=document.getElementById('dlg-ok'); btn.onclick=()=>{dlg.close(); ok();}; dlg.showModal(); }
+
+/* ===================================================================
+   LLISTA
+   =================================================================== */
+async function renderList(){
+  const rows = [];
+  for (const p of PATIENTS){
+    const pr = await predict(p, STATE.target, p.visits.length-1), c6 = pr.cif?.[6], s = voiceStatus(p);
+    rows.push({p, n:c6?.[0], r:c6?.[1], c12:pr.cif?.[12], status:pr.status, s,
+      prio:(s.level==='alert'?3:s.level==='warn'?2:s.level==='check'?1:0)*10 + (c6 ? c6[0]+c6[1] : 0)});
+  }
+  rows.sort((a,b)=>b.prio-a.prio);
+  const bar = (x,c)=>`<div class="row" style="gap:8px"><div class="bar"><span style="width:${Math.min(100,100*x/0.6)}%;background:${c}"></span></div>${pct(x)}</div>`;
+  document.getElementById('ptable').innerHTML = rows.map(r=>{
+    const last = r.p.visits[r.p.visits.length-1], d = new Date(+new Date(r.p.start) + last.day*DAY);
+    return `<tr class="click" onclick="openPatient('${r.p.id}')"><td><b>${r.p.name}</b><div class="small muted">${r.p.age} anys</div></td><td>${r.p.bulbar?'Bulbar':'Espinal'}</td><td>${fmt(d)}</td>
+      <td>${r.c12?bar(r.n,'var(--nut)'):'—'}</td><td>${r.c12?bar(r.r,'var(--resp)'):'—'}</td><td>${r.c12?orderText(r.c12).short:riskStatus[r.status]}</td><td>${VBADGE[r.s.level]}</td></tr>`;
+  }).join('');
+}
+function orderText(c12){
+  const [n,r] = c12, tot = n+r;
+  if (tot < .10) return {short:'<span class="muted">cap probable</span>', long:'Cap de les dues fites és probable en els propers 12 mesos', cls:''};
+  const pr = r/tot;
+  if (pr > .6) return {short:'<span style="color:var(--resp)">Respiració</span>', long:'El més probable és que arribi abans <span class="resp">la respiració</span>', cls:'resp', p:pr};
+  if (pr < .4) return {short:'<span style="color:var(--nut)">Nutrició</span>', long:'El més probable és que arribi abans <span class="nut">la nutrició</span>', cls:'nut', p:1-pr};
+  return {short:'Incert', long:'Nutrició i respiració tenen un risc semblant', cls:'', p:.5};
+}
+
+/* ===================================================================
+   FITXA CLÍNICA
+   =================================================================== */
+const charts = {};
+function chart(id, cfg){ if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+async function renderDetail(){
+  const p = byId(STATE.patient), t = STATE.target, last = p.visits.length-1, nec = t==='joint_nec';
+  const pr = await predict(p, t, last);
+  if (STATE.patient!==p.id || STATE.target!==t) return;
+  const nn = nec?'Deglució ≤2':'Gastrostomia', rn = nec?'Capacitat vital <50%':'VNI';
+  document.getElementById('d-name').textContent = p.name;
+  document.getElementById('d-sub').textContent = `${p.age} anys · inici ${p.bulbar?'bulbar':'espinal'} · ${p.visits.length} visites · propera: ${fmt(new Date(STATE.extraVisits[p.id]||p.next))}${STATE.extraVisits[p.id]?' (avançada)':''}`;
+  // alerta de veu
+  const s = voiceStatus(p);
+  document.getElementById('d-voice-alert').innerHTML = s.level==='alert' ?
+    `<div class="notice warn"><div class="row"><div><b>Alerta de la veu</b> · ${s.text}</div><span class="spacer"></span>
+       <button class="btn danger" onclick="schedule('${p.id}')">Avançar visita</button><button class="btn" onclick="markReviewed('${p.id}')">Revisada, sense canvis</button></div>
+       <div class="small" style="margin-top:6px">Abans de decidir, escolta les gravacions (a sota). Si es confirma: valoració de la deglució per logopèdia, pes i capacitat vital a la visita, i parlar de la gastrostomia (guia EAN 2024: aviat i periòdicament; si hi ha insuficiència respiratòria, primer la VNI).</div></div>` : '';
+  // titular
+  STATE.lastPred = {id:p.id, target:t, pr};
+  document.getElementById('btn-fam').classList.toggle('hidden', !pr.cif);
+  for (const id of ['risk-kpis','risk-charts','risk-factors']) document.getElementById(id).classList.toggle('hidden', !pr.cif);
+  if (!pr.cif){
+    document.getElementById('d-headline').textContent = riskStatus[pr.status];
+    document.getElementById('d-headline-sub').textContent = '';
+  } else {
+    const c12 = pr.cif[12], c6 = pr.cif[6];
+    const o = orderText(c12);
+    document.getElementById('d-headline').innerHTML = `${o.long}${o.p?` <span class="muted" style="font-size:16px">(${pct(o.p)} dels casos en què n'arriba alguna)</span>`:''}.`;
+    document.getElementById('d-headline-sub').textContent = nec ? 'Objectiu de necessitat: quan es creuarà el llindar funcional (deglució ≤2 o capacitat vital <50%).' : 'Objectiu de procediment: gastrostomia o ús de VNI deduïts de l\'ALSFRS-R (reflecteixen també decisions).';
+    document.getElementById('k-nut-l').textContent = nn + ' primer · 12 m'; document.getElementById('k-resp-l').textContent = rn + ' primer · 12 m';
+    document.getElementById('k-nut').textContent = pct(c12[0]); document.getElementById('k-resp').textContent = pct(c12[1]);
+    document.getElementById('k-nut6').textContent = pct(c6[0]) + ' a 6 mesos'; document.getElementById('k-resp6').textContent = pct(c6[1]) + ' a 6 mesos';
+    document.getElementById('k-both').textContent = pct(pr.both);
+    document.getElementById('k-order').innerHTML = o.short; document.getElementById('k-order-sub').textContent = o.p ? 'condicionat a que n\'arribi alguna' : 'risc absolut baix';
+    document.getElementById('calib-note').textContent = pr.demo ? 'Mode demostració: corbes il·lustratives.' :
+      pr.calib?.nut && pr.calib?.resp ? `En grups de visites de PRO-ACT amb un risc predit semblant, la incidència observada als 12 mesos va ser del ${pct(pr.calib.nut[0])}–${pct(pr.calib.nut[1])} per a ${nec?'deglució ≤2':'gastrostomia'} primer i del ${pct(pr.calib.resp[0])}–${pct(pr.calib.resp[1])} per a ${nec?'capacitat vital <50%':'VNI'} primer (validació interna).` : '';
+    // corbes
+    const showD = document.getElementById('show-death').checked, lab = [...Array(13).keys()];
+    const ds = [{label:nn, data:pr.cif.map(c=>c[0]), borderColor:'#2f8f6b', backgroundColor:'rgba(47,143,107,.12)', fill:true, tension:.3},
+                {label:rn, data:pr.cif.map(c=>c[1]), borderColor:'#3566b8', backgroundColor:'rgba(53,102,184,.10)', fill:true, tension:.3}];
+    if (showD) ds.push({label:'Mort abans (sensible al seguiment)', data:pr.cif.map(c=>c[2]), borderColor:'#8a8f99', borderDash:[5,4], tension:.3});
+    chart('c-cif', {type:'line', data:{labels:lab, datasets:ds}, options:{plugins:{legend:{position:'bottom'}},
+      scales:{x:{title:{display:true,text:'mesos des d\'avui'}}, y:{min:0, ticks:{callback:v=>Math.round(v*100)+'%'}}}}});
+    // trajectòria: risc a cada visita
+    const traj = []; for (let i=0;i<=last;i++){ const q = await predict(p,t,i); traj.push(q.cif?.[12] || [null,null]); }
+    if (STATE.patient!==p.id || STATE.target!==t) return;
+    const dates = p.visits.map(v=>fmt(new Date(+new Date(p.start)+v.day*DAY)));
+    chart('c-traj', {type:'line', data:{labels:dates, datasets:[
+       {label:nn+' 12 m', data:traj.map(c=>c[0]), borderColor:'#2f8f6b', yAxisID:'y', tension:.25},
+       {label:rn+' 12 m', data:traj.map(c=>c[1]), borderColor:'#3566b8', yAxisID:'y', tension:.25},
+       {label:'Bulbar (0–12)', data:p.visits.map(v=>v.q1+v.q2+v.q3), borderColor:'#c9a36b', borderDash:[4,3], yAxisID:'y2', pointStyle:'rect'},
+       {label:'CV %', data:p.visits.map(v=>v.fvc_pct), borderColor:'#9aa3b5', borderDash:[4,3], yAxisID:'y3', pointStyle:'triangle'}]},
+       options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}}, scales:{y:{min:0, max:1, ticks:{callback:v=>Math.round(v*100)+'%'}}, y2:{display:false, min:0, max:12}, y3:{display:false, min:0, max:110}}}});
+    // explicació
+    const tabs = [['nut', nn], ['resp', rn]];
+    STATE.expl = STATE.expl || 'nut';
+    document.getElementById('exp-tabs').innerHTML = tabs.map(([k,l])=>`<button class="tab ${STATE.expl===k?'on':''}" onclick="STATE.expl='${k}';renderDetail()">${l}</button>`).join('');
+    if (pr.demo){
+      document.getElementById('exp-modes').innerHTML = ''; document.getElementById('exp-head').innerHTML = '';
+      document.getElementById('exp-note').textContent = 'Mode demostració: contribucions il·lustratives.';
+      const f = (pr.factors?.[STATE.expl] || []).slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,7);
+      const mx = Math.max(.05, ...f.map(x=>Math.abs(x[1])));
+      document.getElementById('factors').innerHTML = f.map(([n,v])=>{
+        const w = 50*Math.abs(v)/mx, c = v>0 ? 'var(--alert)' : 'var(--nut)';
+        return `<div class="factor"><div>${LABELS[n]||n}</div><div class="fbar"><div class="mid"></div><div class="seg" style="${v>0?`left:50%;width:${w}%`:`left:${50-w}%;width:${w}%`};background:${c}"></div></div><div class="small" style="text-align:right">${v>0?'↑':'↓'} ${Math.abs(v).toFixed(2)}</div></div>`; }).join('') || '<div class="muted small">Sense explicació disponible.</div>';
+    } else {
+      STATE.emode = STATE.emode || 'transversal';
+      document.getElementById('exp-modes').innerHTML = [['transversal','Per què aquest risc'],['longitudinal','Què ha canviat des de la visita anterior']]
+        .map(([k,l])=>`<button class="tab ${STATE.emode===k?'on':''}" onclick="STATE.emode='${k}';renderDetail()">${l}</button>`).join('');
+      document.getElementById('exp-head').innerHTML = '';
+      document.getElementById('factors').innerHTML = '<div class="muted small">Calculant l’explicació exacta (uns segons)…</div>';
+      document.getElementById('exp-note').textContent = '';
+      const e = await explain(p, t);
+      if (STATE.patient!==p.id || STATE.target!==t) return;
+      renderOwen(e, STATE.emode, STATE.expl==='nut' ? 0 : 1, nn, rn);
+    }
+  }
+  // veu
+  const vlab = (p.voice||[]).map((_,i)=>fmt(p.vdates[i]));
+  const st = voiceStatus(p), band = st.lim!=null ? p.voice.map((_,i)=> i >= st.valid[PRACTICE] ? st.lim : null) : [];
+  const practice = new Set(st.valid.slice(0, PRACTICE)), basel = new Set(st.valid.slice(PRACTICE, PRACTICE+NBASE));
+  const pcol = p.voice.map((_,i)=> st.flags[i] ? '#ffffff' : practice.has(i) ? '#e6d3bf' : basel.has(i) ? '#c9a36b' : '#b8641c');
+  const pbor = p.voice.map((_,i)=> st.flags[i] ? '#8a8f99' : '#b8641c');
+  chart('c-voice', {type:'line', data:{labels:vlab, datasets:[
+     {label:'Puntuació de deglució alterada (veu)', data:p.voice, borderColor:'#b8641c', tension:.25, pointRadius:5, pointBackgroundColor:pcol, pointBorderColor:pbor, pointBorderWidth:2,
+      segment:{borderDash:ctx=>st.flags[ctx.p1DataIndex] ? [3,3] : undefined}},
+     {label:'Límit de la referència personal', data:band, borderColor:'#c9c3b6', borderDash:[6,4], pointRadius:0, fill:false, spanGaps:false}]},
+     options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}, tooltip:{callbacks:{afterLabel:ctx=>ctx.datasetIndex ? '' :
+        st.flags[ctx.dataIndex] ? 'No comparable: '+st.flags[ctx.dataIndex] : practice.has(ctx.dataIndex) ? 'Pràctica (no compta)' : basel.has(ctx.dataIndex) ? 'Referència personal' : ''}}},
+      scales:{y:{min:0, max:1}}}});
+  document.getElementById('voice-note').innerHTML = `${VBADGE[st.level]} ${st.text} <br>Punts clars: pràctica (no compten). Punts daurats: referència personal. Punts buits: gravació no comparable, fora de la regla. El pacient no veu aquesta puntuació. Cribratge experimental (VOC-ALS), no validat longitudinalment.`;
+  renderVoiceAudio(p);
+  // taula de visites
+  const cols = [['Data',v=>fmt(new Date(+new Date(p.start)+v.day*DAY))],['Parla',v=>v.q1],['Saliv.',v=>v.q2],['Deglució',v=>v.q3],['Dispnea',v=>v.r1],['Ortopnea',v=>v.r2],['CV %',v=>v.fvc_pct],['Pes',v=>v.weight_kg+' kg']];
+  document.getElementById('visit-table').innerHTML = '<tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>' + p.visits.map(v=>'<tr>'+cols.map(c=>`<td>${c[1](v)}</td>`).join('')+'</tr>').join('');
+}
+
+/* Vista per a la família: el mateix model, en llenguatge planer i amb una matriu de 100 persones.
+   No mostra la mort (depèn del seguiment, vegeu results/sensibilitat_censura) ni cap puntuació de veu. */
+function familyView(){
+  const L = STATE.lastPred; if (!L?.pr?.cif) return;
+  const p = byId(L.id), nec = L.target==='joint_nec', c12 = L.pr.cif[12];
+  const n = Math.round(100*c12[0]), r = Math.round(100*c12[1]), rest = Math.max(0, 100-n-r);
+  const what = nec ? ['tenir prou dificultat per empassar que calgui adaptar la dieta', 'que la respiració s\'afebleixi (capacitat vital per sota del 50%)']
+                   : ['necessitar la sonda d\'alimentació (gastrostomia)', 'necessitar la mascareta per respirar de nit (VNI)'];
+  const dots = [...Array(100)].map((_,i)=>`<span style="display:inline-block;width:18px;height:18px;margin:2px;border-radius:50%;background:${i<n?'var(--nut)':i<n+r?'var(--resp)':'#dcd7cc'}"></span>`).join('');
+  const o = orderText(c12);
+  const order = o.p ? (o.cls==='nut' ? 'És més probable que primer calgui ajuda per <b>menjar</b>.' : o.cls==='resp' ? 'És més probable que primer calgui ajuda per <b>respirar</b>.' : 'Les dues coses són igual de probables.') : 'En el proper any no és probable cap de les dues coses.';
+  document.getElementById('fam-b').innerHTML = `<h2>Què podem esperar el proper any</h2>
+    <p class="small muted">${p.name} · estimació a partir de les visites fins avui</p>
+    <p style="font-size:17px">${order}</p>
+    <div style="line-height:0;margin:10px 0">${dots}</div>
+    <div class="small">De cada 100 persones en una situació semblant, el model n'espera aproximadament:<br>
+      <span style="color:var(--nut)">●</span> <b>${n}</b> que primer arribin a ${what[0]}<br>
+      <span style="color:var(--resp)">●</span> <b>${r}</b> que primer arribin a ${what[1]}<br>
+      <span style="color:#b9b2a3">●</span> <b>${rest}</b> sense cap d'aquests dos canvis durant l'any</div>
+    <div class="notice info" style="margin-top:12px"><ul class="small" style="margin:0;padding-left:18px">
+      <li>Parlar-ne ara no vol dir fer-ho ara: la idea és decidir amb temps i amb calma.</li>
+      <li>La gastrostomia és més segura si es fa abans que la respiració s'afebleixi; si ja costa respirar, primer es posa la mascareta.</li>
+      <li>Hi ha persones que decideixen no fer-se-la, i també és una opció vàlida.</li>
+      <li>Són estimacions per a grups de persones d'assaigs clínics, no una certesa per a tu. Les revisarem a cada visita.</li></ul></div>
+    <p class="small" style="margin-top:10px">Truca a la unitat si t'ennueges més sovint, perds pes o et costa respirar estirat.</p>`;
+  document.getElementById('dlg-fam').showModal();
+}
+
+/* ===================================================================
+   PACIENT: visites i gravació guiada
+   =================================================================== */
+const TASKS = [
+  ['phonationA','Digues «aaaa…» tan llarg com puguis, amb to còmode', 'vowel'],
+  ['phonationE','Digues «eeee…» tan llarg com puguis', 'vowel'],
+  ['phonationI','Digues «iiii…» tan llarg com puguis', 'vowel'],
+  ['phonationO','Digues «oooo…» tan llarg com puguis', 'vowel'],
+  ['phonationU','Digues «uuuu…» tan llarg com puguis', 'vowel'],
+  ['rhythmPA','Repeteix «pa-pa-pa…» tan ràpid com puguis, en una respiració', 'ddk'],
+  ['rhythmTA','Repeteix «ta-ta-ta…» tan ràpid com puguis, en una respiració', 'ddk'],
+  ['rhythmKA','Repeteix «ka-ka-ka…» tan ràpid com puguis, en una respiració', 'ddk'],
+];
+let recs = {}, recState = null;
+function renderPatient(){
+  const sel = document.getElementById('pt-select');
+  if (!sel.options.length) sel.innerHTML = PATIENTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  const p = byId(sel.value);
+  document.getElementById('pt-hello').textContent = `Hola, ${p.name.split(' ')[0]}`;
+  const ex = STATE.extraVisits[p.id];
+  document.getElementById('pt-msgs').innerHTML = ex ? `<div class="notice warn"><b>El teu equip t'ha proposat avançar la visita</b> al <b>${fmt(new Date(ex))}</b>. Confirma-ho trucant a la unitat. No és una urgència: volen revisar com t'empasses.</div>` :
+     STATE.sent[p.id] ? '<div class="notice good">Hem rebut les gravacions d\'aquesta setmana. Gràcies!</div>' : '<div class="notice info">Tens pendent la gravació d\'aquesta setmana.</div>';
+  const next = new Date(ex || p.next);
+  document.getElementById('pt-visits').innerHTML = `<div class="row"><div class="big"><b>${next.toLocaleDateString('ca-ES',{weekday:'long', day:'numeric', month:'long'})}</b></div>${ex?'<span class="badge b-warn">avançada</span>':''}</div>
+     <div class="muted small">Unitat d'ELA · consulta multidisciplinària</div>`;
+  document.getElementById('pt-week').textContent = `Setmana ${((p.voice||[]).length)+1}`;
+  document.getElementById('pt-history').innerHTML = (p.voice||[]).map((_,i)=>`<div class="row" style="padding:4px 0;border-bottom:1px solid #f0ede6"><span>${fmt(p.vdates[i])}</span><span class="spacer"></span><span class="badge b-ok">rebuda per l'equip</span></div>`).reverse().join('');
+  recs = {}; renderTasks();
+}
+function renderTasks(){
+  document.getElementById('tasks').innerHTML = TASKS.map(([k,txt],i)=>{
+    const r = recs[k], cls = r ? (r.ok?'done':'bad') : '';
+    return `<div class="task ${cls}"><div class="st">${r?(r.ok?'✓':'!'):i+1}</div><div class="txt"><div>${txt}</div>
+      <div class="small muted">${r ? (r.ok ? `Gravat (${r.dur.toFixed(1)} s)` : r.msg) : (TASKS[i][2]==='vowel'?'mínim 5 segons':'mínim 3 segons')}</div>
+      ${recState?.k===k?`<div class="count" id="cntbox"><b id="cnt">${TASKS[i][2]==='vowel'?5:3}</b><span id="cnt-msg">segons més, continua…</span></div>
+        <div class="tbar"><span id="tbar"></span></div><div class="lvl-l muted">Volum</div><div class="meter" style="margin-top:2px"><span id="lvl"></span></div>`:''}</div>
+      <button class="rec ${recState?.k===k?'on':''}" id="recbtn-${k}" onclick="toggleRec('${k}')" aria-label="${recState?.k===k?'Atura la gravació':'Comença a gravar'}">${recState?.k===k?'■':'●'}</button></div>`; }).join('');
+  document.getElementById('send-btn').disabled = !TASKS.every(([k])=>recs[k]?.ok);
+}
+async function toggleRec(k){
+  if (recState){ const same = recState.k===k; stopRec(); if (same) return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    const ctx = new (window.AudioContext||window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096,1,1), chunks = [];
+    proc.onaudioprocess = e => { const d = new Float32Array(e.inputBuffer.getChannelData(0)); chunks.push(d); if (recState) recState.n += d.length;
+      const rms = Math.sqrt(d.reduce((a,b)=>a+b*b,0)/d.length), el = document.getElementById('lvl'); if (el) el.style.width = Math.min(100, rms*400)+'%'; };
+    src.connect(proc); proc.connect(ctx.destination);
+    recState = {k, stream, ctx, proc, chunks, n:0, t0:performance.now()}; renderTasks();
+    recState.timer = setInterval(tick, 100);
+  }catch(e){ ask('Micròfon no disponible', 'No s\'ha pogut accedir al micròfon. Comprova els permisos del navegador. En aquesta demostració pots continuar igualment amb gravacions simulades.', ()=>{ TASKS.forEach(([t])=>recs[t]={ok:true,dur:6,simulated:true}); renderTasks(); }); }
+}
+// Compte enrere fins al mínim, comptat amb les mostres gravades (no amb el rellotge): quan diu ✓, la gravació ja és prou llarga.
+// No s'atura sola al mínim: la durada de la vocal sostinguda (fins a quedar-se sense aire) és informació per al model.
+// Tampoc fa cap so, perquè quedaria dins la gravació.
+const MAXREC = 30;
+function tick(){
+  const r = recState; if (!r) return;
+  const kind = TASKS.find(t=>t[0]===r.k)[2], min = kind==='vowel' ? 5 : 3, el = r.n / r.ctx.sampleRate;
+  const c = document.getElementById('cnt'), m = document.getElementById('cnt-msg'), b = document.getElementById('tbar'), box = document.getElementById('cntbox'), btn = document.getElementById('recbtn-'+r.k);
+  if (!c) return;
+  if (el < min){ c.textContent = Math.ceil(min - el); m.textContent = (Math.ceil(min - el) === 1 ? 'segon més' : 'segons més') + ', continua…'; b.style.width = (100*el/min) + '%'; }
+  else { c.textContent = '✓'; b.style.width = '100%'; box.classList.add('ready'); btn.classList.add('ready');
+         m.textContent = kind==='vowel' ? `Ja n'hi ha prou (${Math.floor(el)} s). Aguanta fins que et quedis sense aire i prem ■.` : 'Ja n\'hi ha prou. Acaba la respiració i prem ■.'; }
+  if (el >= MAXREC) stopRec();
+}
+function stopRec(){
+  const r = recState; recState = null; clearInterval(r.timer); r.proc.disconnect(); r.stream.getTracks().forEach(t=>t.stop());
+  const n = r.chunks.reduce((a,c)=>a+c.length,0), x = new Float32Array(n); let o=0; r.chunks.forEach(c=>{x.set(c,o); o+=c.length;});
+  const sr = r.ctx.sampleRate, dur = n/sr, kind = TASKS.find(t=>t[0]===r.k)[2];
+  const peak = x.reduce((a,b)=>Math.max(a,Math.abs(b)),0), rms = Math.sqrt(x.reduce((a,b)=>a+b*b,0)/Math.max(1,n));
+  let ok = true, msg = '';
+  if (dur < (kind==='vowel'?5:3)) { ok=false; msg='Massa curta: torna-ho a provar una mica més llarg.'; }
+  else if (peak > .99) { ok=false; msg='Massa fort (satura): allunya una mica el mòbil.'; }
+  else if (rms < .005) { ok=false; msg='Massa fluix: acosta el mòbil o parla una mica més fort.'; }
+  recs[r.k] = {ok, msg, dur, wav: encodeWav(x, sr)}; r.ctx.close(); renderTasks();
+}
+function encodeWav(x, sr){ // PCM 16 bits mono
+  const b = new ArrayBuffer(44 + x.length*2), v = new DataView(b), w = (o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4,36+x.length*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,x.length*2,true);
+  for (let i=0;i<x.length;i++) v.setInt16(44+i*2, Math.max(-1,Math.min(1,x[i]))*0x7fff, true);
+  return new Blob([b], {type:'audio/wav'});
+}
+async function sendVoice(){
+  const p = byId(document.getElementById('pt-select').value), box = document.getElementById('send-msg');
+  box.innerHTML = '<div class="notice info">Enviant i analitzant…</div>';
+  if (!VAPI){ box.textContent = 'El model de veu no està connectat. Les gravacions encara no s’han enviat ni puntuat.'; return; }
+  if (!TASKS.every(([k])=>recs[k]?.wav)){
+    box.textContent = 'Cal completar les vuit gravacions abans d’enviar-les.'; return;
+  }
+  let score, audio, date;
+    const fd = new FormData(); TASKS.forEach(([k])=>fd.append(k, recs[k].wav, k+'.wav')); fd.append('patient', p.id);
+    try{ const r = await fetch('/api/voice',{method:'POST', body:fd}); const j = await r.json();
+         if (!r.ok || !Number.isFinite(j.score)) { box.textContent = j.detail || 'Anàlisi no disponible. Torna-ho a provar.'; return; }
+         score = j.score; date = new Date(j.date); audio = {src:'server', session:j.session, tasks:j.tasks, quality:j.quality_warnings||[]};
+    }catch(e){ box.textContent = 'S’ha interromput la connexió. Comprova l’historial abans de tornar-ho a provar.'; return; }
+  p.voice.push(score); p.vdates.push(date); p.vaudio.push(audio); STATE.sent[p.id] = true;
+  box.innerHTML = '<div class="notice good">Fet! El teu equip ja té les gravacions d\'aquesta setmana. No cal que facis res més.</div>';
+  renderPatient();
+}
+
+/* ---------- inici ---------- */
+const healthReady = apiHealth().then(setMode);
+</script>
+</body>
+</html>

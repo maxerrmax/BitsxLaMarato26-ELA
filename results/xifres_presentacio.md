@@ -1,0 +1,150 @@
+# Xifres oficials per a la presentació (13/12/2026)
+
+Una sola font de veritat. Cada xifra porta el fitxer que la genera. **No barregeu les columnes de blocs diferents**: el bloc A és el model de l'app; el bloc F és el test històric d'uns comparadors anteriors.
+
+Totes les AUC són dependents del temps. Casos: l'esdeveniment arriba **primer** dins de l'horitzó. Controls: visites encara lliures d'esdeveniments a l'horitzó. L'ECE es calcula per decils contra la incidència d'Aalen–Johansen. Sempre es parteix per pacient: 7.800 pacients d'entrenament en 5 folds; el test (1.951) no s'ha reobert per a l'app.
+
+## A. Model de l'app: 5 estats, 45 variables (sense analítiques), validació creuada
+Font: `results/anticipacio_app/resum.txt` (escenari `api`, entorn local de l'app: Python 3.11, XGBoost 3.1). Script: `python -m experiments.anticipacio_app`.
+
+| Objectiu | Nutrició primer, 6 m | Respiració primer, 6 m | Ordre, 12 m | Tots dos, 12 m | ECE nutr. / resp. 6 m |
+|---|---|---|---|---|---|
+| Procediment (gastrostomia · VNI deduïdes) | **0,905** | **0,853** | 0,879* | 0,844 | 0,007 / 0,010 |
+| Necessitat (deglució ≤2 · CV <50%) | **0,878** | **0,908** | 0,871* | 0,844 | 0,009 / 0,011 |
+
+\* Amb la política de censurar els intervals solapats. **La xifra honesta de l'ordre és ≈0,85 (procediment) i ≈0,84 (necessitat)**: vegeu el bloc B.
+
+- Treure les 8 analítiques no costa res: ΔAUC ≤ +0,004, i l'ECE és igual o millor (mateix fitxer).
+- Si només hi ha FVC% (sense litres, SVC, pols ni freqüència respiratòria; escenari `demo`), la respiració a 6 m del procediment baixa de 0,853 a 0,819. La resta es manté.
+- Amb Q3 = 4 (deglució encara normal), la nutrició a 6 m del procediment té AUC 0,828: el model anticipa abans que la deglució empitjori.
+- Amb només els casos de gastrostomia amb data registrada als esdeveniments adversos (146 pacients), l'AUC és 0,921.
+
+## B. Sensibilitat a la censura (model de 5 estats, 53 variables)
+Font: `results/sensibilitat_censura/resum.md`. Script: `experiments/sens_censura.py`.
+- Ordre a 12 m: 0,881 → **0,853** [0,834–0,870] (procediment) i 0,869 → **0,840** [0,819–0,859] (necessitat), si els solapaments es posen al punt mig en lloc de censurar-los.
+- L'AUC a 6 m de cada esdeveniment canvia ≤0,005. El calibratge es manté.
+- La proporció de "mort primer" va del 0% al 15% segons el marge de seguiment: **no és identificable** i no es mostra a les famílies.
+
+## C. Subgrups i fuites
+- **Bulbars** (5 estats, 53 variables, `results/experiments/exp6/summary.tsv`): nutrició a 6 m 0,822 (procediment) i 0,769 (necessitat), contra 0,907 i 0,877 en global. Rendiment més baix en inici bulbar: és una limitació a declarar.
+- **Q3:** retirar Q3 i els seus derivats fa baixar la gastrostomia de 0,906 a 0,898; sense cap ítem bulbar, a 0,860 (`docs/auditoria_entrega.md`, `results/audit/bulbar.tsv`). El model no depèn de la definició de l'etiqueta.
+- **Variables de registre de l'assaig** (branca, mesos d'estudi, nombre de visites): retirar-les no canvia res (`results/experiments/exp4_fuites/`).
+
+## D. Comparació amb models publicats
+- **Lizio 2026 (AF-PM)**, mateixes visites, model de l'app: discriminació equivalent (0,887 contra 0,879) i calibratge molt millor (ECE 0,010 contra 0,093). Detall al bloc G.
+- **Ackrivo 2019** (VNI), test històric: AUC 0,793 contra 0,849 de l'XGBoost (`results/sense_assaig/resum.txt`).
+
+## E. Utilitat clínica (corba de decisió, validació creuada)
+Font: `results/audit/decision.tsv`. Script: `python -m experiments.audit_app`.
+- Gastrostomia primer a 6 m, llindar del 15%: benefici net 0,035 amb el model, contra −0,086 si s'actua amb tothom. Amb el llindar del 10%: 0,044 contra −0,026.
+- És exploratori: no demostra benefici clínic real (cal un estudi prospectiu).
+
+## F. Test històric (una sola avaluació; comparadors de 58 variables, NO el model de l'app)
+Font: `results/sense_assaig/resum.txt`.
+- Gastrostomia (`gastro_proc`) a 6 m: XGBoost 0,900. VNI (`vni_proc`): 0,849. Conjunt de procediment: nutrició 0,909 i respiració 0,856 a 6 m; respiració abans que nutrició a 12 m, 0,868.
+- **No combineu aquestes xifres amb les del bloc A.**
+
+## G. Afinament i comparació amb Lizio (12/12, MN5)
+**Afinament** (`results/exp7_tuning/resum.txt`, script `experiments/exp7_tuning.py`):
+- Es van provar 36 configuracions (profunditat 3–6, pes mínim de fulla 30–300, 250–800 arbres).
+- La configuració es tria amb els folds 0–2 i es confirma amb els folds 3–4, que no han intervingut en la tria.
+- La millor guanya +0,001 als folds de selecció. A la confirmació, totes les diferències són ≤0,003 i l'IC inclou el zero (o el toca); l'ECE no millora.
+- **Conclusió: el model és al sostre i es manté la configuració de l'app.** Coherent amb l'exp6: GRU-D i multitasca queden per sota (`results/experiments/exp6/summary.tsv`).
+
+**Lizio 2026 (AF-PM)** (`results/exp8_lizio/resum.txt`, script `experiments/exp8_lizio.py`):
+- Comparació sobre les mateixes visites de `joint_proc`, les que tenen FVC% dels últims 120 dies: 3.397 visites de 1.636 pacients, 292 pacients amb el cas.
+- Lizio només es pot calcular en aquestes visites. Són ~14% de les 24.856 de `joint_proc` (vegeu el bloc B), perquè PRO-ACT té FVC% en només el 42% dels pacients.
+
+| Model | AUC gastrostomia primer, 6 m [IC95%] | Risc mitjà predit (observat 9,0%) | ECE |
+|---|---|---|---|
+| Lizio publicat (coeficients del paper) | 0,879 [0,857–0,901] | 18,7% | 0,093 |
+| Lizio reajustat a PRO-ACT (les mateixes 3 variables) | 0,883 [0,863–0,905] | — | 0,055 |
+| **App (5 estats, 45 variables)** | **0,887** [0,866–0,907] | — | **0,010** |
+
+- **Missatge honest:** en discriminació no hi ha diferència significativa: app − Lizio reajustat = +0,003 [−0,005, +0,012]. L'edat, la subescala bulbar i la FVC% ja ordenen bé els pacients.
+- El que aporta el nostre model:
+  1. **Calibratge.** La fórmula publicada duplica el risc, perquè la cohort de Lizio tenia un 52,5% de PEG. Fins i tot reajustada, una logística que ignora la censura queda mal calibrada.
+  2. Prediu **respiració, ordre i tots dos** amb riscos competitius.
+  3. **Funciona sense FVC%** i s'actualitza a cada visita.
+- En bulbars (+0,016 [−0,004, +0,035]) i amb Q3 = 4 (+0,030 [−0,008, +0,071]) la tendència és favorable, però no és significativa.
+
+## J. Robustesa del model de l'app (12/12, validació creuada, sense tocar el test)
+Font: `results/exp9_robustesa/resum.txt`. Script: `python -m experiments.exp9_robustesa fit` i `summary`. Són les mateixes visites i els mateixos folds que al bloc A. IC95% per bootstrap de pacients.
+
+**1. Contra el model estadístic clàssic** (Cox per causa amb riscos competitius, el que faria un bioestadístic). La diferència és app − Cox:
+
+| Objectiu | Model | Nutrició 6 m | Respiració 6 m | Ordre 12 m |
+|---|---|---|---|---|
+| Procediment | App (5 estats) | **0,905** | **0,853** | **0,878** |
+| | Cox, 11 variables clàssiques | 0,896 (+0,010 [+0,006, +0,014]) | 0,798 (**+0,054** [+0,046, +0,063]) | 0,852 (+0,026 [+0,018, +0,035]) |
+| | Cox, les 45 de l'app | 0,897 (+0,008 [+0,005, +0,011]) | 0,836 (+0,016 [+0,011, +0,022]) | 0,872 (+0,007 [+0,001, +0,013]) |
+| Necessitat | App (5 estats) | **0,878** | **0,908** | **0,870** |
+| | Cox, 11 variables clàssiques | 0,865 (+0,013 [+0,006, +0,020]) | 0,891 (+0,017 [+0,011, +0,024]) | 0,853 (+0,017 [+0,008, +0,026]) |
+| | Cox, les 45 de l'app | 0,869 (+0,010 [+0,003, +0,015]) | 0,892 (+0,016 [+0,011, +0,022]) | 0,849 (+0,022 [+0,013, +0,030]) |
+
+- **Els 12 intervals excloen el zero:** l'app millora el mètode estàndard en totes les mètriques. El guany més gran és en la VNI (+0,054). L'ECE de l'app també és igual o millor (0,007–0,011 contra 0,009–0,025).
+- Amb la resta de famílies provades (logística, GAM, HistGBM, LightGBM, CatBoost, combinació, GRU-D, multitasca; `results/experiments/exp2_cv_benchmark`, `exp4_joint`, `exp6`), totes les AUC queden dins de ±0,005 o per sota. **El límit és el soroll de les etiquetes, no el model.**
+
+**2. Dades absents a la consulta** (el mateix model, sense reentrenar):
+- **Sense pes o sense constants:** cap canvi rellevant (≤0,005).
+- **Sense espirometria, procediment:** nutrició 0,898 i respiració 0,815 (−0,038). La predicció de VNI es fa igualment.
+- **Sense espirometria, necessitat:** la respiració cau a 0,678, perquè l'objectiu (CV <50%) es defineix amb la mateixa CV. **L'app ja no fa aquesta predicció sense cap CV registrada** (estat `missing_vc_pct`).
+- **Només ALSFRS-R i perfil, procediment:** nutrició 0,894 i respiració 0,807.
+
+**3. Població d'una unitat clínica real.** PRO-ACT té un 18% d'inici bulbar i una mediana d'edat de 55 anys. Es repesa perquè s'assembli a:
+- **PRECISION-ALS** (Caravaca 2024: 21.820 pacients europeus, bulbar 27,8%, mediana d'edat d'inici 63,9 anys);
+- **Lizio 2026** (bulbar 30,8%, mediana d'edat 63,8 anys).
+
+| Procediment | Nutrició 6 m | Respiració 6 m | Risc predit / observat nutrició | Risc predit / observat respiració |
+|---|---|---|---|---|
+| PRO-ACT | 0,905 | 0,853 | 7,7% / 7,7% | 9,9% / 9,7% |
+| Com PRECISION-ALS | 0,901 [0,889–0,913] | 0,858 [0,842–0,871] | 9,7% / 9,9% | 10,2% / 9,7% |
+| Com Lizio 2026 | 0,899 [0,888–0,909] | 0,852 [0,837–0,865] | 10,1% / 10,4% | 9,9% / 9,5% |
+
+- **Necessitat, com PRECISION-ALS:** 0,866 i 0,902, amb ECE 0,012/0,012.
+- **Missatge:** amb més gent gran i més bulbars, el risc mitjà puja (de 7,7% a 9,7%) i **el model el segueix ben calibrat**; la discriminació baixa com a molt 0,012.
+- **Límit:** només es corregeixen l'edat i l'inici bulbar. Les diferències de pràctica entre centres (criteris de PEG o de VNI) no es poden simular: per això cal recalibrar a cada hospital.
+
+**Subgrups** (sense pesos; procediment, nutrició i respiració a 6 m):
+
+| Subgrup | Nutrició 6 m | Respiració 6 m |
+|---|---|---|
+| ≥65 anys | 0,899 | 0,860 |
+| Primera visita (pacient nou, sense pendents) | 0,890 | 0,826 |
+| Q3 = 4 (deglució normal) | 0,828 | 0,862 |
+| Inici bulbar | **0,816** | 0,837 |
+| Bulbar i ≥65 anys | 0,805 | 0,839 |
+
+- **El punt feble és l'inici bulbar**, sobretot en necessitat i ≥65 anys (0,718 [0,604–0,823], 48 casos). És una limitació que cal declarar.
+
+## K. Test reservat: el model de l'app amb pacients que mai no ha vist (12/12)
+Font: `results/test_app/resum.txt` i `metriques.csv`. Script: `experiments/exp10_test_app.py`.
+- Es va fer **una sola avaluació declarada** (`results/test_app/avaluacio_declarada.txt`, escrita abans de llegir el test), autoritzada per l'equip.
+- Model: el paquet exacte de l'app. Cap decisió posterior.
+- IC95% per bootstrap de pacients.
+
+| Objectiu (pacients) | Nutrició primer, 6 m | Respiració primer, 6 m | Ordre, 12 m (conservadora*) | Tots dos, 12 m | Predit / observat a 6 m |
+|---|---|---|---|---|---|
+| Procediment (1.716) | **0,917** [0,899–0,933] | **0,858** [0,833–0,882] | 0,882 (**0,862** [0,829–0,891]) | 0,839 | 7,5% / 7,9% · 10,1% / 9,5% |
+| Necessitat (1.046) | **0,863** [0,835–0,889] | **0,911** [0,890–0,931] | 0,887 (**0,865** [0,832–0,899]) | 0,806 | 12,3% / 12,6% · 15,7% / 14,9% |
+| *Validació creuada (bloc A)* | *0,905 · 0,878* | *0,853 · 0,908* | *0,878 · 0,870* | *0,844* | |
+
+\* Entre parèntesis, amb el punt mig per als casos en què tots dos esdeveniments passen gairebé alhora (la xifra honesta del bloc B).
+
+- **Missatge:** amb 1.951 pacients nous, les xifres coincideixen amb la validació creuada (diferències ≤0,015, dins dels IC), i el risc predit continua ben calibrat (ECE 0,010–0,018). **Aquestes són les xifres principals per a la presentació.**
+- **Q3 = 4 (deglució encara normal):** nutrició 0,837 (procediment) i 0,807 (necessitat).
+- **Limitació important, inici bulbar:** nutrició 0,805 [0,757–0,849] al procediment i **0,667 [0,541–0,779]** a la necessitat (60 casos), amb el risc infraestimat (35,6% predit contra 40,7% observat). En pacients bulbars, el model ordena pitjor qui arribarà abans a deglució ≤2. Cal dir-ho.
+- **Només FVC% (els camps de la demo):** el procediment es manté (0,918 i 0,827). A la necessitat la discriminació baixa (0,844 i 0,829) i **el risc queda infraestimat** (8,9% predit contra 12,6% observat; 10,2% contra 14,9%). Les xifres de l'objectiu de necessitat dels pacients de la demo són, doncs, conservadores.
+
+## H. Veu (VOC-ALS, 102 persones amb ELA, 18 amb Q3 ≤ 2)
+- V0: AUC 0,808, p = 0,0099 amb 100 permutacions que repeteixen tot el pipeline (`results/audit/voice.tsv`).
+- V5 (el de l'app, entrenat amb soroll): 0,815 net; 0,814 amb so de mòbil simulat, on V0 cau a 0,581 (`results/audio_stress/comparison.tsv`). V5 es va triar entre 7 variants: l'AUC té un lleuger optimisme de selecció.
+- És transversal: estima la deglució d'avui, no prediu quan arribarà la gastrostomia. Ni VOC-ALS ni PRO-ACT es poden enllaçar.
+- **Alerta de veu:** regla hipotètica, no validada longitudinalment. Els llindars (2 de pràctica, referència la 3a–5a, mitjana + 2 DE, ≥0,40, salt >0,12) són decisió de l'equip.
+
+## I. Criteris clínics: com citar-los
+- **Guia EAN 2024 (Van Damme):** parlar de la gastrostomia aviat i periòdicament; si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta; VNI per a tothom amb símptomes, signes o proves d'insuficiència respiratòria. **No dona cap llindar numèric** (ni de CV ni de pes).
+- **CV <50%:** criteri clàssic de la literatura (Lizio 2026 cita "FVC 50–60%"). No l'atribuïu a l'EAN.
+- **Pèrdua de pes:** ProGas 2015 (mortalitat a 30 dies del 4%; una pèrdua de pes >10% multiplica per 10,7 les odds de morir) suggereix que un llindar del ~5% seria més adequat que el del 10%.
+- **Etiquetes:** gastrostomia = ítem 3 ≤ 1 o 5b; VNI = ítem 12 ≤ 3. Són les mateixes que les de les diapositives del repte. Segons la guia de puntuació harmonitzada, Q3 = 1 vol dir "no pot mantenir el pes per via oral, porti sonda o no", així que l'etiqueta de procediment també recull necessitat.
+- **PRECISION-ALS (Caravaca 2025):** la proporció de pacients amb VNI varia del 8,5% al 49,6% segons el centre, amb la mateixa CV en començar-la. L'esdeveniment registrat barreja malaltia i pràctica: per això separem necessitat i procediment.

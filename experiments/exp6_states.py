@@ -8,19 +8,19 @@ from experiments.exp4_joint import evaluate
 from experiments.exp5_bulbar import BASE, make_xgb_joint
 
 
-def fit_states(train):
+def fit_states(train, features=BASE, params=None):
     # Com a màxim una transició mensual. Els estats de doble esdeveniment i mort són absorbents.
-    x, y = fp.expandeix(train, BASE)
+    x, y = fp.expandeix(train, features)
     x['state'] = 0
     start = np.ceil(train['T'].to_numpy())
     finish = np.ceil(train.after.to_numpy())
     month = np.arange(1,13)
     i, j = np.nonzero((month > start[:,None]) & (month <= finish[:,None]))
-    extra = train.iloc[i][BASE].reset_index(drop=True)
+    extra = train.iloc[i][features].reset_index(drop=True)
     extra['mes'] = j+1
     extra['state'] = train.causa.to_numpy()[i]
     labels = np.where(j+1 == finish[i], train['next'].to_numpy()[i], 0)
-    return make_xgb_joint(4).fit(pd.concat([x,extra],ignore_index=True), np.r_[y,labels])
+    return make_xgb_joint(4).set_params(**(params or {})).fit(pd.concat([x,extra],ignore_index=True), np.r_[y,labels])
 
 
 def both_metrics(v, p, gap, train):

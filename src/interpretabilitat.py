@@ -43,6 +43,7 @@ import pandas as pd
 
 from src import features_pipeline as fp
 from src.inference import ITEMS, MEASURES, _load, predict
+from src.state_inference import predict_states
 
 VERSIO = 1
 HORITZONS = (3, 6, 12)
@@ -266,8 +267,16 @@ class _Joc:
 
 
 def _cif(model, X, features):
-    """Incidències acumulades [n, 12, 4] = (nutrició, respiració, mort, sense esdeveniment)."""
-    c = fp.cif(model, pd.DataFrame(X, columns=features), features, n_classes=4)[:, :, 1:]
+    """Incidències acumulades [n, 12, 4] = (nutrició, respiració, mort, sense esdeveniment).
+
+    Accepta el model de cinc estats (el que dona les xifres oficials de src.inference.predict)
+    o el de primer esdeveniment; es distingeixen per la variable `state` de l'entrenament.
+    """
+    X = pd.DataFrame(X, columns=features)
+    if 'state' in getattr(model, 'feature_names_in_', ()):
+        c = predict_states(model, X, features)[0][:, :, 1:]
+    else:
+        c = fp.cif(model, X, features, n_classes=4)[:, :, 1:]
     return np.concatenate([c, 1 - c.sum(axis=2, keepdims=True)], axis=2)
 
 
@@ -525,7 +534,7 @@ def explicar(case: dict, *, transversal: bool = True, longitudinal: bool = True)
                     and actual_pred[t]['status'] == anterior_pred[t]['status'] == 'ok']
     joc_long = _Joc(cur, prev, 'longitudinal') if long_targets else None
     long_res = dict(zip(long_targets, _explicar_joc(
-        joc_long, [(bundle['models'][t]['clinical'], feats) for t in long_targets]))) if long_targets else {}
+        joc_long, [(bundle['models'][t]['states'], feats) for t in long_targets]))) if long_targets else {}
     for target, models in bundle['models'].items():
         status = actual_pred[target]['status']
         out = {'status': status}
@@ -544,7 +553,7 @@ def explicar(case: dict, *, transversal: bool = True, longitudinal: bool = True)
                                **({'clinical': anterior_pred[target]['clinical']} if st == 'ok' else {})}
         if transversal:
             joc = _Joc(cur, (cur[0], *_base_referencia(cur[0], target)), 'transversal')
-            (phi, base, act), = _explicar_joc(joc, [(models['clinical'], feats)])
+            (phi, base, act), = _explicar_joc(joc, [(models['states'], feats)])
             fidelitat['transversal_paritat'] = float(_desviacio(act, oficial))
             fidelitat['transversal_additivitat'] = float(np.abs(phi.sum(0) - (act - base)).max()) if len(phi) else 0.0
             out['transversal'] = _bloc(target, 'transversal', joc, phi, base, act)

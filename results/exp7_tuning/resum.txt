@@ -1,0 +1,33 @@
+Configuracions provades: 36. Criteri de tria: mitjana de les AUC de nutrició a 6 mesos, respiració a 6 mesos i ordre a 12 mesos, als dos objectius, només als folds 0-2.
+Referència (app actual): {"max_depth": 4, "min_child_weight": 100, "n_estimators": 250, "learning_rate": 0.05}
+Millor als folds de selecció: config 33 {"max_depth": 6, "min_child_weight": 300, "n_estimators": 250, "learning_rate": 0.05} (puntuació 0.8837 contra 0.8827).
+
+Confirmació als folds 3-4 (no usats per triar). Diferència d'AUC nou - referència [IC95% bootstrap de pacients]:
+  joint_proc nut_6: -0.0000 [-0.0014, +0.0013]
+  joint_proc resp_6: +0.0013 [-0.0010, +0.0035]
+  joint_proc ordre: -0.0004 [-0.0033, +0.0024]
+  joint_nec nut_6: +0.0030 [+0.0000, +0.0059]
+  joint_nec resp_6: -0.0001 [-0.0021, +0.0020]
+  joint_nec ordre: +0.0032 [-0.0012, +0.0075]
+
+Mètriques als folds de confirmació:
+ config     target  max_depth  min_child_weight  n_estimators  learning_rate  auc_nut_6  auc_resp_6  order_auc  both_auc  ece_nut_6  ece_resp_6
+      0 joint_proc          4               100           250           0.05     0.9057      0.8618     0.8673    0.8407     0.0085      0.0123
+      0  joint_nec          4               100           250           0.05     0.8701      0.8995     0.8645    0.8273     0.0134      0.0128
+     33 joint_proc          6               300           250           0.05     0.9057      0.8631     0.8668    0.8389     0.0101      0.0115
+     33  joint_nec          6               300           250           0.05     0.8730      0.8995     0.8677    0.8231     0.0130      0.0160
+
+Rànquing als folds de selecció (10 primeres):
+config
+33    0.8837
+24    0.8835
+15    0.8831
+30    0.8829
+21    0.8828
+10    0.8828
+9     0.8827
+18    0.8827
+0     0.8827
+7     0.8826
+
+Entorn de càlcul: MN5 (module python/3.12.1; XGBoost 2.0.3, pandas 2.2.0). Job Slurm 50039411/50039456 (36 configuracions, 12/12/2026).

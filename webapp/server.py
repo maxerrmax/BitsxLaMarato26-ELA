@@ -1,0 +1,243 @@
+"""Servidor de l'app Alè. Executar des de l'arrel del repo:
+
+    pip install fastapi uvicorn python-multipart
+    uvicorn webapp.server:app --reload
+
+Obre http://127.0.0.1:8000. Si falta data_proc/models/app/clinical.joblib, l'app funciona en mode demostració.
+EINA DE RECERCA: dades sintètiques a la demo; no és un producte sanitari.
+"""
+from __future__ import annotations
+
+import json
+import re
+import secrets
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from src import inference as inf
+from src.state_inference import predict_states
+
+ROOT = Path(__file__).resolve().parents[1]
+CALIB = ROOT / 'results' / 'anticipacio_app' / 'calibratge_estats.csv'
+# Gravacions i puntuacions de veu: dins de data_proc/ (ignorat pel git). Mai al repo.
+STORE = ROOT / 'data_proc' / 'app_store' / 'voice'
+TASKS = ('phonationA', 'phonationE', 'phonationI', 'phonationO', 'phonationU', 'rhythmPA', 'rhythmTA', 'rhythmKA')
+SAFE_ID = re.compile(r'^[A-Za-z0-9_-]{1,40}$')
+INFO_WARNINGS = {'wideband_input'}  # avisos informatius, no de qualitat (docs/inferencia.md)
+MAX_UPLOAD = 20 * 2**20  # per tasca; el límit de 60 s a 48 kHz estèreo són ~11 MiB
+app = FastAPI(title='Alè')
+app.mount('/static', StaticFiles(directory=Path(__file__).with_name('static')), name='static')  # Chart.js sense internet
+# Variables de registre o de format: no expliquen res del pacient i a la consulta són constants.
+HIDDEN = {'mes', 'state', 'escala_R', 'es_svc', 'dies_vc', 'dies_fvc'}
+
+
+def _bundle():
+    try:
+        return inf._load('clinical')
+    except FileNotFoundError:
+        return None
+
+
+@app.get('/')
+def index():
+    return FileResponse(Path(__file__).with_name('index.html'))
+
+
+@app.get('/api/health')
+def health():
+    voice = (inf.MODELS / 'voice_aug.joblib').exists()
+    return {'models': _bundle() is not None, 'voice': voice}
+
+
+def _factors(model, x: pd.DataFrame, feats: list[str], top: int = 8) -> dict:
+    """Contribucions SHAP (marge del model) de la transició des de l'estat inicial, mitjana dels mesos 1–12."""
+    import xgboost as xgb
+    rows = pd.concat([x[feats]] * 12, ignore_index=True)
+    rows['mes'] = np.arange(1, 13)
+    rows['state'] = 0
+    contrib = model.get_booster().predict(xgb.DMatrix(rows), pred_contribs=True)  # (12, classes, n+1)
+    mean = contrib.mean(axis=0)[:, :-1]
+    names = list(rows.columns)
+    out = {}
+    for k, key in ((1, 'nut'), (2, 'resp')):
+        pairs = [(n, float(v)) for n, v in zip(names, mean[k]) if n not in HIDDEN]
+        out[key] = sorted(pairs, key=lambda p: -abs(p[1]))[:top]
+    return out
+
+
+def _calibration(target: str, risk12: list[float], version: int, visits: list[dict]):
+    """Rang observat (Aalen–Johansen) dels decils fora de fold amb un risc predit semblant."""
+    if not CALIB.exists():
+        return None
+    c = pd.read_csv(CALIB)
+    if version not in (1, 2):
+        return None
+    fields = ('fvc_l', 'svc_l', 'svc_pct', 'pulse', 'resp_rate')
+    scene = 'api' if any(v.get(k) is not None for v in visits for k in fields) else 'demo'
+    name = 'sense_analitiques' if version == 2 else 'actual'
+    c = c[(c.escenari == scene) & (c.model == name)]
+    out = {}
+    for k, key in ((1, 'nut'), (2, 'resp')):
+        sub = c[(c.target == target) & (c.cause == k) & (c.month == 12)].sort_values('predicted')
+        if sub.empty:
+            continue
+        i = int(np.abs(sub.predicted.to_numpy() - risk12[k - 1]).argmin())
+        near = sub.iloc[max(0, i - 1): i + 2].observed
+        out[key] = [float(near.min()), float(near.max())]
+    return out
+
+
+@app.post('/api/predict')
+def predict(body: dict):
+    b = _bundle()
+    if b is None:
+        raise HTTPException(503, 'Models no disponibles')
+    target, case = body.get('target'), body.get('case')
+    if target not in ('joint_proc', 'joint_nec'):
+        raise HTTPException(400, 'Objectiu no vàlid')
+    try:
+        x = inf.visit_features(case)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    status = inf.target_status(case['visits'], target)
+    if status != 'ok':
+        return {'status': status}
+    feats = b['features']
+    model = b['models'][target]['states']
+    first, both, _ = predict_states(model, x, feats)   # un sol model: coherent per construcció
+    cif = [[0.0, 0.0, 0.0]] + [[float(first[0, m, k]) for k in (1, 2, 3)] for m in range(12)]
+    return {'status': 'ok', 'cif': cif, 'both': float(both[0, -1]), 'factors': _factors(model, x, feats),
+            'calib': _calibration(target, cif[12][:2], b['version'], case['visits']),
+            'model': 'states', 'features': len(feats)}
+
+
+_EXPLAIN: dict = {}  # el càlcul exacte triga uns segons; les dues vistes i els dos objectius el comparteixen
+
+
+@app.post('/api/explain')
+def explain(body: dict):
+    """Valors d'Owen exactes sobre la probabilitat (src/interpretabilitat.py, docs/interpretabilitat.md)."""
+    from src.interpretabilitat import explicar
+    if _bundle() is None:
+        raise HTTPException(503, 'Models no disponibles')
+    target, case = body.get('target'), body.get('case')
+    if target not in ('joint_proc', 'joint_nec'):
+        raise HTTPException(400, 'Objectiu no vàlid')
+    key = json.dumps(case, sort_keys=True)
+    if key not in _EXPLAIN:
+        try:
+            _EXPLAIN[key] = explicar(case)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        if len(_EXPLAIN) > 200:
+            _EXPLAIN.pop(next(iter(_EXPLAIN)))
+    r = _EXPLAIN[key]
+    t = r[target]
+    if t['status'] != 'ok':
+        return {'status': t['status']}
+    keys = ('nutrition_first', 'respiration_first')
+
+    def block(b):
+        if not b:
+            return None
+        return {'base': {h: [b['linia_base'][h][k] for k in keys] for h in ('6', '12')},
+                'groups': [{'label': g['etiqueta'], 'detail': g.get('detall', ''),
+                            'c': {h: [g['contribucio'][h][k] for k in keys] for h in ('6', '12')}}
+                           for g in b['grups']],
+                'text': {h: [b['text'][h][k] for k in keys] for h in ('6', '12')}}
+    return {'status': 'ok', 'day': r['day'], 'previous_day': r['previous_day'],
+            'actual': {h: [t['actual'][h][k] for k in keys] for h in ('6', '12')},
+            'transversal': block(t.get('transversal')), 'longitudinal': block(t.get('longitudinal')),
+            'missing': r['dades_absents']['variables']}
+
+
+def _safe(value: str, what: str) -> str:
+    if not SAFE_ID.match(value or ''):
+        raise HTTPException(400, f'{what} no vàlid')
+    return value
+
+
+@app.post('/api/voice')
+async def voice(patient: str = Form(...), phonationA: UploadFile = File(...), phonationE: UploadFile = File(...),
+                phonationI: UploadFile = File(...), phonationO: UploadFile = File(...), phonationU: UploadFile = File(...),
+                rhythmPA: UploadFile = File(...), rhythmTA: UploadFile = File(...), rhythmKA: UploadFile = File(...)):
+    patient = _safe(patient, 'Pacient')
+    files = dict(phonationA=phonationA, phonationE=phonationE, phonationI=phonationI, phonationO=phonationO,
+                 phonationU=phonationU, rhythmPA=rhythmPA, rhythmTA=rhythmTA, rhythmKA=rhythmKA)
+    with tempfile.TemporaryDirectory() as tmp:
+        paths = {}
+        for task, f in files.items():
+            p = Path(tmp) / f'{task}.wav'
+            data = await f.read(MAX_UPLOAD + 1)
+            if len(data) > MAX_UPLOAD:
+                raise HTTPException(413, f'La gravació {task} és massa gran')
+            p.write_bytes(data)
+            paths[task] = p
+        try:
+            res = inf.predict_voice(paths, robust=True)
+        except (ValueError, RuntimeError, OSError) as e:
+            raise HTTPException(422, f'No s’han pogut analitzar les gravacions: {e}')
+        # Només es guarda si l'anàlisi ha anat bé: el metge les podrà escoltar des de qualsevol dispositiu.
+        now = datetime.now()
+        session = now.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(2)
+        out = STORE / patient / session
+        out.mkdir(parents=True, exist_ok=True)
+        for task, p in paths.items():
+            (out / f'{task}.wav').write_bytes(p.read_bytes())
+    # wideband_input només informa que la freqüència de mostreig és >8 kHz (tots els navegadors graven a 44,1–48 kHz):
+    # no és un problema de qualitat i no ha de fer la gravació "no comparable".
+    bad = [t for t, q in res['quality'].items() if set(q.get('warnings', [])) - INFO_WARNINGS]
+    meta = {'session': session, 'date': now.isoformat(timespec='seconds'), 'score': float(res['current_q3_le_2_score']),
+            'quality_warnings': bad, 'model': res['model'], 'tasks': list(TASKS)}
+    (out / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
+    return meta
+
+
+REVIEWS = STORE / 'reviews.json'
+
+
+@app.get('/api/voice/reviews')
+def voice_reviews():
+    """Per pacient, quantes gravacions ha revisat el metge (l'alerta es manté fins que les revisa)."""
+    return json.loads(REVIEWS.read_text(encoding='utf-8')) if REVIEWS.exists() else {}
+
+
+@app.post('/api/voice/review')
+def voice_review(body: dict):
+    patient, n = _safe(body.get('patient'), 'Pacient'), body.get('n')
+    if not isinstance(n, int) or n < 0:
+        raise HTTPException(400, 'n no vàlid')
+    data = voice_reviews()
+    data[patient] = max(n, data.get(patient, 0))
+    REVIEWS.parent.mkdir(parents=True, exist_ok=True)
+    REVIEWS.write_text(json.dumps(data, indent=1), encoding='utf-8')
+    return data
+
+
+@app.get('/api/voice/history/{patient}')
+def voice_history(patient: str):
+    """Sessions guardades d'un pacient (puntuació, data i quines gravacions hi ha), de la més antiga a la més nova."""
+    folder = STORE / _safe(patient, 'Pacient')
+    out = []
+    for meta in sorted(folder.glob('*/meta.json')) if folder.exists() else []:
+        m = json.loads(meta.read_text(encoding='utf-8'))
+        m['tasks'] = [t for t in TASKS if (meta.parent / f'{t}.wav').exists()]
+        out.append(m)
+    return out
+
+
+@app.get('/api/voice/audio/{patient}/{session}/{task}')
+def voice_audio(patient: str, session: str, task: str):
+    if task not in TASKS:
+        raise HTTPException(400, 'Tasca no vàlida')
+    f = STORE / _safe(patient, 'Pacient') / _safe(session, 'Sessió') / f'{task}.wav'
+    if not f.exists():
+        raise HTTPException(404, 'Gravació no trobada')
+    return FileResponse(f, media_type='audio/wav')

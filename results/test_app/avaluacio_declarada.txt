@@ -1,0 +1,6 @@
+Avaluació declarada al test històric (data_proc/test, 1.951 pacients), una sola vegada.
+Model: paquet de l'app clinical_form.joblib (cinc estats, 45 variables sense analítiques), entrenat amb els 7.800
+pacients d'entrenament amb els paràmetres congelats (experiments/export_app.py --sense-analitiques).
+Decisions preses abans, només amb validació creuada: variables (results/anticipacio_app), paràmetres
+(results/exp7_tuning), política de censura (results/sensibilitat_censura). Cap selecció posterior.
+Mètriques: les de la capçalera de experiments/exp10_test_app.py.

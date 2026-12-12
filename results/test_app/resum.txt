@@ -1,0 +1,30 @@
+Avaluació declarada al test històric (data_proc/test, 1.951 pacients), una sola vegada.
+Model: paquet de l'app clinical_form.joblib (cinc estats, 45 variables sense analítiques), entrenat amb els 7.800
+pacients d'entrenament amb els paràmetres congelats (experiments/export_app.py --sense-analitiques).
+Decisions preses abans, només amb validació creuada: variables (results/anticipacio_app), paràmetres
+(results/exp7_tuning), política de censura (results/sensibilitat_censura). Cap selecció posterior.
+Mètriques: les de la capçalera de experiments/exp10_test_app.py.
+
+Resultats (IC95% per bootstrap de pacients, 1000 rèpliques, model fix):
+
+=== joint_proc ===
+  censura/api/global (1716 pacients, 6187 visites): nutrició 0.917 [0.899-0.933] (221 casos), respiració 0.858 [0.833-0.882] (265 casos), ordre 0.882 [0.849-0.913], tots dos 0.839; ECE 0.014/0.010, predit/observat a 6 mesos 0.075/0.079 i 0.101/0.095
+  censura/api/inici_bulbar (312 pacients, 967 visites): nutrició 0.805 [0.757-0.849] (118 casos), respiració 0.819 [0.748-0.886] (33 casos), ordre 0.768 [0.661-0.862]; ECE 0.046/0.013, predit/observat a 6 mesos 0.223/0.253 i 0.071/0.064
+  censura/api/q3_normal (1206 pacients, 3801 visites): nutrició 0.837 [0.740-0.917] (28 casos), respiració 0.870 [0.837-0.900] (154 casos), ordre 0.844 [0.780-0.902]; ECE 0.006/0.018, predit/observat a 6 mesos 0.018/0.012 i 0.089/0.080
+  censura/demo/global (1716 pacients, 6187 visites): nutrició 0.918 [0.899-0.933] (221 casos), respiració 0.827 [0.801-0.852] (265 casos), ordre 0.881 [0.848-0.912], tots dos 0.832; ECE 0.015/0.022, predit/observat a 6 mesos 0.076/0.079 i 0.086/0.095
+  punt_mig/api/global (1716 pacients, 6208 visites): nutrició 0.909 [0.893-0.925] (272 casos), respiració 0.857 [0.834-0.881] (268 casos), ordre 0.862 [0.829-0.891], tots dos 0.837; ECE 0.025/0.009, predit/observat a 6 mesos 0.076/0.096 i 0.102/0.095
+  punt_mig/demo/global (1716 pacients, 6208 visites): nutrició 0.908 [0.891-0.924] (272 casos), respiració 0.827 [0.802-0.852] (268 casos), ordre 0.862 [0.829-0.891], tots dos 0.831; ECE 0.026/0.021, predit/observat a 6 mesos 0.077/0.096 i 0.086/0.095
+
+=== joint_nec ===
+  censura/api/global (1046 pacients, 2795 visites): nutrició 0.863 [0.835-0.889] (176 casos), respiració 0.911 [0.890-0.931] (198 casos), ordre 0.887 [0.854-0.920], tots dos 0.806; ECE 0.014/0.018, predit/observat a 6 mesos 0.123/0.126 i 0.157/0.149
+  censura/api/inici_bulbar (133 pacients, 258 visites): nutrició 0.667 [0.541-0.779] (60 casos), respiració 0.933 [0.838-0.988] (15 casos), ordre 0.871 [0.771-0.940]; ECE 0.093/0.052, predit/observat a 6 mesos 0.356/0.407 i 0.141/0.096
+  censura/api/q3_normal (762 pacients, 1957 visites): nutrició 0.807 [0.731-0.872] (53 casos), respiració 0.909 [0.883-0.934] (147 casos), ordre 0.841 [0.776-0.900]; ECE 0.010/0.017, predit/observat a 6 mesos 0.053/0.049 i 0.150/0.149
+  censura/demo/global (1046 pacients, 2795 visites): nutrició 0.844 [0.815-0.872] (176 casos), respiració 0.829 [0.799-0.859] (198 casos), ordre 0.854 [0.815-0.892], tots dos 0.737; ECE 0.043/0.051, predit/observat a 6 mesos 0.089/0.126 i 0.102/0.149
+  punt_mig/api/global (1048 pacients, 2815 visites): nutrició 0.862 [0.835-0.888] (200 casos), respiració 0.908 [0.888-0.928] (214 casos), ordre 0.865 [0.832-0.899], tots dos 0.807; ECE 0.022/0.021, predit/observat a 6 mesos 0.124/0.142 i 0.159/0.159
+  punt_mig/demo/global (1048 pacients, 2815 visites): nutrició 0.847 [0.818-0.875] (200 casos), respiració 0.831 [0.800-0.860] (214 casos), ordre 0.835 [0.799-0.874], tots dos 0.735; ECE 0.055/0.055, predit/observat a 6 mesos 0.090/0.142 i 0.104/0.159
+
+Referència de la validació creuada (results/anticipacio_app, mateix model, censura):
+  joint_nec: nutrició 0.878, respiració 0.908, ordre 0.870, tots dos 0.844
+  joint_proc: nutrició 0.905, respiració 0.853, ordre 0.878, tots dos 0.844
+
+Entorn: Python 3.11.9, pandas 2.3.3, NumPy 2.4.4, XGBoost 3.1.2.

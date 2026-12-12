@@ -2,6 +2,12 @@
 
 [Guia de l’equip (PDF)](docs/Guia_equip_ELA.pdf) · [Inferència](docs/inferencia.md) · [Auditoria](docs/auditoria_entrega.md) · [Interpretabilitat](docs/interpretabilitat.md) · [Assaig acústic](results/audio_stress/README.md)
 
+## Per a la presentació
+
+- **Xifres oficials, amb el fitxer que genera cadascuna:** [`results/xifres_presentacio.md`](results/xifres_presentacio.md).
+- **App web (demo):** `uvicorn webapp.server:app --reload` i obre http://127.0.0.1:8000 ([detalls](webapp/README.md)).
+- **Tests:** `python -m unittest discover -s tests` (19 tests) i `python -m experiments.check_app` (Streamlit).
+
 ## Tauler integrat de recerca
 
 Amb els models privats preparats, executeu `python -m streamlit run src/app.py --server.address localhost` des de l'arrel. Feu la demostració amb entrades sintètiques. No pengeu enregistraments de pacients en servidors externs.
