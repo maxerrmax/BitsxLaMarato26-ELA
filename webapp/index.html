@@ -170,6 +170,30 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .howto ul{margin:6px 0 0;padding-left:18px} .howto li{margin:3px 0}
 body.help-on .howto{display:block} body.help-on .howto-btn{background:var(--ink);color:#fff;border-color:var(--ink)}
 .imp{display:grid;grid-template-columns:200px 1fr 40px;gap:10px;align-items:center;font-size:13.5px;margin:5px 0}.imp-bar{height:12px;background:#f1eee7;border-radius:6px;overflow:hidden}.imp-bar i{display:block;height:100%;border-radius:6px}.imp b{text-align:right;font-weight:600}
+.ours-toc{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;background:var(--bg);padding:10px 0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.ours-toc button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px}
+.ours-toc button:hover{border-color:#bdb7aa}
+.ours-hero{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0 8px}
+.ours-hero .big-n{font-size:38px}
+.ours{padding:26px 0 10px;scroll-margin-top:70px}
+.ours-h{display:flex;align-items:baseline;gap:14px;margin-bottom:12px}.ours-h span{font:700 15px/1 -apple-system,Segoe UI,Arial;color:var(--muted);letter-spacing:.1em}.ours-h h2{font-size:26px}
+.ours-lead{font-size:16px;line-height:1.6;max-width:980px;margin:0 0 14px}
+.ours-ul{margin:8px 0 0;padding-left:18px}.ours-ul li{margin:6px 0}
+.pp{display:flex;align-items:stretch;flex-wrap:wrap}.pp-st{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column}
+.pp-st b{font-size:14px;margin-bottom:4px}.pp-st span{font-size:12.5px;color:var(--muted)}
+.pp-ar{display:grid;place-items:center;padding:0 6px;color:#b5ae9f}
+.states{width:100%;height:auto}
+.split{display:flex;border-radius:10px;overflow:hidden;margin-top:10px}.split div{padding:10px 12px;color:#fff;font-size:13px}
+.t-nutc{color:var(--nut)} .t-respc{color:var(--resp)}
+.cb{display:flex;justify-content:space-around;align-items:flex-end;margin:8px 0 12px}
+.cb-g{display:flex;flex-direction:column;align-items:center;gap:8px}.cb-g>span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.cb-bars{display:flex;align-items:flex-end;gap:6px;border-bottom:2px solid #d8d2c6;padding:0 6px}.cb-bars div{display:flex;flex-direction:column;align-items:center;gap:4px}.cb-bars i{display:block;width:30px;border-radius:6px 6px 0 0}.cb-bars small{font-size:12px}
+.ob-row{display:grid;grid-template-columns:minmax(120px,1fr) 1.4fr 70px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
+.ob-track{height:14px;background:#f1eee7;border-radius:7px;overflow:hidden}.ob-track i{display:block;height:100%;border-radius:7px;min-width:3px}.ob-v{text-align:right;font-size:13.5px}
+.ours-quote{margin-top:16px;background:var(--ink);color:#fff;border-radius:16px;padding:18px 22px;font-size:16px;line-height:1.6;font-style:italic}.ours-quote span{display:block;font-style:normal;font-size:12.5px;color:#aab6c9;margin-top:6px}
+.ours-t{width:100%;border-collapse:collapse;font-size:13.5px}.ours-t th{font-size:11.5px}.ours-t td{padding:8px 10px;border-bottom:1px solid #f0ede6}.ours-t .bad{color:#b3342b}
+.ours-big td{font-size:13.5px;vertical-align:top}
+@media (max-width:900px){.ours-hero{grid-template-columns:1fr 1fr}.pp{flex-direction:column}.pp-ar{transform:rotate(90deg)}}
 .dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
 .dtab{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
 .dtab.on{color:var(--ink);border-bottom-color:var(--ink)} .dtab:hover{color:var(--ink)}
@@ -273,6 +297,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
     <button class="nav" data-v="agenda" onclick="dview('agenda')"><svg class="i "><use href="#i-calendar"/></svg> Agenda</button>
     <button class="nav" data-v="patients" onclick="dview('patients')"><svg class="i "><use href="#i-users"/></svg> Pacients <span class="badge b-alert" id="nav-alerts"></span></button>
     <button class="nav" data-v="model" onclick="dview('model')"><svg class="i "><use href="#i-info"/></svg> Com funciona</button>
+    <button class="nav" data-v="ours" onclick="dview('ours')"><svg class="i "><use href="#i-bars"/></svg> El nostre model</button>
     <div class="foot">
       <div id="mode-doctor" class="modecard"></div>
       <p><button class="btn" onclick="leave()">Canviar de rol</button></p>
@@ -364,6 +389,152 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
         <div class="card"><h3>Dades de les visites</h3><div style="overflow:auto"><table id="visit-table"></table></div>
           <div class="small muted" style="margin-top:8px">Guia EAN 2024: parlar de la gastrostomia aviat i tornar-hi periòdicament (deglució, pes, respiració i preferències). Si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta. La guia no fixa cap llindar numèric; una FVC del 50–60% és un criteri clàssic de la literatura.</div></div>
       </div>
+    </div>
+    <!-- el nostre model: pàgina per explicar el projecte -->
+    <div id="v-ours" class="hidden">
+      <div class="top"><div><h1>El nostre model</h1><div class="muted">Com funciona Alè per dins: les dades, els models, què encerten, per què, i on fallen.</div></div></div>
+      <div class="ours-toc" id="ours-toc"><button onclick="oursGo('q')">La pregunta</button><button onclick="oursGo('dades')">Les dades</button><button onclick="oursGo('pipe')">Pipeline</button><button onclick="oursGo('model5')">El model</button><button onclick="oursGo('res')">Resultats</button><button onclick="oursGo('cmp')">Comparació</button><button onclick="oursGo('xai')">Explicabilitat</button><button onclick="oursGo('veu')">La veu</button><button onclick="oursGo('tots')">Tots els models</button><button onclick="oursGo('lim')">Limitacions</button></div>
+
+      <div class="ours-hero">
+        <div class="stat"><div class="big-n" style="color:var(--ink)">9.751</div><div class="cap">persones amb ELA</div><div class="why">aprèn de les seves visites (PRO-ACT)</div></div>
+        <div class="stat"><div class="big-n" style="color:var(--nut)">0,917</div><div class="cap">AUC al test reservat</div><div class="why">anticipar la gastrostomia a 6 mesos</div></div>
+        <div class="stat"><div class="big-n" style="color:var(--resp)">7,5 → 7,9%</div><div class="cap">predit → observat</div><div class="why">ben calibrat: es pot llegir tal com és</div></div>
+        <div class="stat"><div class="big-n" style="color:#b8641c">0,815</div><div class="cap">AUC de la veu</div><div class="why">deglució alterada, amb so de mòbil</div></div>
+      </div>
+
+      <section class="ours" id="ours-q"><div class="ours-h"><span>01</span><h2>La pregunta</h2></div>
+        <p class="ours-lead">Amb l’ELA, empassar i respirar s’afebleixen, però no en el mateix ordre per a tothom. <b>L’ordre ho canvia tot:</b> si falla abans la respiració, la gastrostomia té més risc i la guia europea (EAN 2024) diu primer la VNI; si falla abans la nutrició, cal parlar-ne aviat, abans que caigui el pes.</p>
+        <div class="qgrid">
+          <div class="q"><div class="ibox t-nut"><svg class="i"><use href="#i-scale"/></svg></div><b>Què arribarà abans?</b><span class="small muted">Menjar (gastrostomia) o respirar (VNI)</span></div>
+          <div class="q"><div class="ibox t-resp"><svg class="i"><use href="#i-clock"/></svg></div><b>Quan?</b><span class="small muted">Risc a 3, 6 i 12 mesos</span></div>
+          <div class="q"><div class="ibox t-plum"><svg class="i"><use href="#i-both"/></svg></div><b>Totes dues?</b><span class="small muted">En el proper any</span></div>
+          <div class="q"><div class="ibox t-warn"><svg class="i"><use href="#i-bars"/></svg></div><b>Per què?</b><span class="small muted">Què mou el risc i què ha canviat</span></div>
+        </div></section>
+
+      <section class="ours" id="ours-dades"><div class="ours-h"><span>02</span><h2>Les dades</h2></div>
+        <div class="grid g2">
+          <div class="card"><h3><svg class="i"><use href="#i-users"/></svg> PRO-ACT · el model clínic</h3>
+            <p class="small">9.751 persones d’assaigs clínics d’ELA, amb una visita gairebé cada mes. Partició <b>per pacient</b>: cap persona és alhora a l’entrenament i al test.</p>
+            <div class="split"><div style="width:80%;background:var(--nut)"><b>7.800</b> entrenament · 5 folds</div><div style="width:20%;background:var(--ink)"><b>1.951</b> test</div></div>
+            <p class="small muted" style="margin-top:8px">El test es va guardar a part i es va obrir <b>una sola vegada</b>, amb l’avaluació declarada per escrit abans.</p></div>
+          <div class="card"><h3><svg class="i"><use href="#i-mic"/></svg> VOC-ALS · el model de veu</h3>
+            <p class="small">102 persones amb ELA, 18 amb disfàgia (deglució ≤2). 8 tasques per persona: 5 vocals i pa-ta-ka. <b>816 gravacions.</b></p>
+            <p class="small muted">És una cohort diferent i no es pot enllaçar amb PRO-ACT: per això la veu i el risc clínic són dos models separats.</p></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Què volem predir: dues mirades</h3>
+          <div class="grid g2"><div><b class="t-nutc">Procediment</b><p class="small">Gastrostomia (deglució ≤1 o ítem 5b) i VNI (ítem R3 ≤3), deduïdes del qüestionari ALSFRS-R. Reflecteixen també decisions.</p></div>
+          <div><b class="t-respc">Necessitat</b><p class="small">Quan es creua el llindar clínic: deglució ≤2 (cal canviar la textura) i capacitat vital &lt;50%.</p></div></div></div></section>
+
+      <section class="ours" id="ours-pipe"><div class="ours-h"><span>03</span><h2>El pipeline de predicció</h2></div>
+        <p class="ours-lead">De les dades crues al risc que veu el metge, en sis passos. A cada visita, el model <b>només veu el que se sabia fins aquell dia</b>.</p>
+        <div class="pp"><div class="pp-st"><div class="ibox t-ink" style="margin:0 auto 8px"><svg class="i"><use href="#i-checkin"/></svg></div><b>Neteja</b><span>unitats, duplicats, valors impossibles</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-plum" style="margin:0 auto 8px"><svg class="i"><use href="#i-list"/></svg></div><b>Etiquetes</b><span>gastrostomia, VNI, deglució ≤2, CV &lt;50%</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-warn" style="margin:0 auto 8px"><svg class="i"><use href="#i-calendar"/></svg></div><b>Una predicció per visita</b><span>separades ≥60 dies, fins a 24 mesos</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-ink" style="margin:0 auto 8px"><svg class="i"><use href="#i-bars"/></svg></div><b>45 variables</b><span>ítems ALSFRS-R, pendents, CV, pes, perfil</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-resp" style="margin:0 auto 8px"><svg class="i"><use href="#i-cycle"/></svg></div><b>Model de cinc estats</b><span>XGBoost, mes a mes</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-nut" style="margin:0 auto 8px"><svg class="i"><use href="#i-heart"/></svg></div><b>Risc i explicació</b><span>3, 6 i 12 mesos, i per què</span></div></div>
+        <p class="small muted" style="margin-top:10px">Sense analítiques: només dades que es recullen a qualsevol consulta d’ELA. Treure les 8 analítiques no costa res (ΔAUC ≤ 0,004).</p></section>
+
+      <section class="ours" id="ours-model5"><div class="ours-h"><span>04</span><h2>El model de cinc estats</h2></div>
+        <div class="grid g2" style="align-items:center">
+          <div><svg viewBox="0 0 820 300" class="states" role="img" aria-label="Diagrama del model de cinc estats: avui, nutrició primer, respiració primer, totes dues i mort">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93a3"/></marker></defs>
+  <g stroke="#8a93a3" stroke-width="2.5" fill="none" marker-end="url(#ah)">
+    <path d="M172 140 L296 62"/><path d="M172 160 L296 238"/><path d="M502 55 L626 140"/><path d="M502 245 L626 160"/>
+    <path d="M90 186 L90 226" stroke-dasharray="6 5"/></g>
+  <g font-family="inherit" text-anchor="middle">
+    <rect x="10" y="115" width="160" height="70" rx="16" fill="#eceff5"/><text x="90" y="146" font-size="19" font-weight="700" fill="#1d2433">Avui</text><text x="90" y="168" font-size="13" fill="#5f6878">cap de les dues</text>
+    <rect x="300" y="20" width="200" height="70" rx="16" fill="#e3f2ec" stroke="#2f8f6b" stroke-width="2"/><text x="400" y="51" font-size="19" font-weight="700" fill="#2f8f6b">Nutrició primer</text><text x="400" y="73" font-size="13" fill="#5f6878">gastrostomia · deglució ≤2</text>
+    <rect x="300" y="210" width="200" height="70" rx="16" fill="#e4ecf8" stroke="#3566b8" stroke-width="2"/><text x="400" y="241" font-size="19" font-weight="700" fill="#3566b8">Respiració primer</text><text x="400" y="263" font-size="13" fill="#5f6878">VNI · CV &lt;50%</text>
+    <rect x="630" y="115" width="180" height="70" rx="16" fill="#1d2433"/><text x="720" y="146" font-size="19" font-weight="700" fill="#fff">Totes dues</text><text x="720" y="168" font-size="13" fill="#c9cfdb">la segona fita</text>
+    <rect x="10" y="228" width="160" height="56" rx="14" fill="none" stroke="#b5ae9f" stroke-width="2" stroke-dasharray="6 5"/><text x="90" y="261" font-size="14" fill="#5f6878">Mort (es té en compte)</text>
+  </g></svg></div>
+          <div><p class="ours-lead" style="margin-top:0">Segueix el camí real del pacient. Cada mes, un XGBoost estima la probabilitat de passar d’un estat a un altre; encadenant 12 mesos surt la corba de risc.</p>
+            <ul class="small ours-ul"><li><b>Riscos competitius:</b> la mort no es confon amb «no ha passat res».</li>
+            <li><b>Coherent per construcció:</b> la probabilitat de totes dues mai supera la d’alguna.</li>
+            <li><b>En qualsevol ordre:</b> també dona la probabilitat de cada fita tant si arriba primera com segona (gastrostomia: 16,9% predit, 17,3% observat).</li>
+            <li><b>Quan una fita ja ha arribat,</b> un model d’una sola fita dona el risc de l’altra (gastrostomia amb la VNI posada: AUC 0,83).</li></ul></div>
+        </div></section>
+
+      <section class="ours" id="ours-res"><div class="ours-h"><span>05</span><h2>Resultats al test reservat</h2></div>
+        <p class="ours-lead">1.951 pacients que el model no havia vist mai. AUC a 6 mesos (0,5 = atzar, 1 = perfecte).</p>
+        <div class="grid g4">
+          <div class="card kpi nut"><div class="l">Gastrostomia primer</div><div class="v">0,917</div><div class="small muted">[0,899–0,933]</div></div>
+          <div class="card kpi resp"><div class="l">VNI primer</div><div class="v">0,858</div><div class="small muted">[0,833–0,882]</div></div>
+          <div class="card kpi nut"><div class="l">Deglució ≤2 primer</div><div class="v">0,863</div><div class="small muted">[0,835–0,889]</div></div>
+          <div class="card kpi resp"><div class="l">CV &lt;50% primer</div><div class="v">0,911</div><div class="small muted">[0,890–0,931]</div></div>
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card"><h3>Calibratge: quan diu un 8%, en passa un 8%</h3>
+            <div class="cb"><div class="cb-g"><div class="cb-bars"><div><small>7,5</small><i style="height:120px;background:#a9dcc7"></i></div><div><small><b>7,9</b></small><i style="height:126px;background:#2f8f6b"></i></div></div><span>Gastrostomia</span></div><div class="cb-g"><div class="cb-bars"><div><small>10,1</small><i style="height:162px;background:#b9ccf3"></i></div><div><small><b>9,5</b></small><i style="height:152px;background:#3566b8"></i></div></div><span>VNI</span></div><div class="cb-g"><div class="cb-bars"><div><small>12,3</small><i style="height:197px;background:#a9dcc7"></i></div><div><small><b>12,6</b></small><i style="height:202px;background:#2f8f6b"></i></div></div><span>Deglució ≤2</span></div><div class="cb-g"><div class="cb-bars"><div><small>15,7</small><i style="height:251px;background:#b9ccf3"></i></div><div><small><b>14,9</b></small><i style="height:238px;background:#3566b8"></i></div></div><span>CV &lt;50%</span></div></div>
+            <p class="small muted">Risc a 6 mesos, en %: clar = predit, fosc = observat. Error de calibratge (ECE) 0,010–0,018.</p></div>
+          <div class="card"><h3>I es manté</h3><ul class="small ours-ul">
+            <li><b>Coincideix amb la validació creuada</b> (diferències ≤0,015): no hi ha sobreajust.</li>
+            <li><b>Amb una població clínica europea</b> (repesada com PRECISION-ALS, més gran i més bulbar): 0,901 i 0,858, i 9,7% predit contra 9,9% observat.</li>
+            <li><b>Abans que la deglució empitjori</b> (ítem 3 = 4): 0,837. El model s’anticipa.</li>
+            <li><b>L’ordre</b> (què arriba abans, 12 m): 0,862 amb el criteri més estricte.</li></ul></div>
+        </div></section>
+
+      <section class="ours" id="ours-cmp"><div class="ours-h"><span>06</span><h2>Comparació</h2></div>
+        <div class="grid g3">
+          <div class="card"><h3>Contra el mètode clàssic</h3><p class="small muted">Cox per causa amb riscos competitius · VNI primer a 6 m</p>
+            <div class="ob-row"><span><b>Alè</b></span><div class="ob-track"><i style="width:95%;background:var(--resp)"></i></div><b class="ob-v">0,853</b></div><div class="ob-row"><span>Cox</span><div class="ob-track"><i style="width:89%;background:#b5ae9f"></i></div><b class="ob-v">0,798</b></div>
+            <p class="small">Millor en les 12 comparacions, totes amb IC sense el zero.</p></div>
+          <div class="card"><h3>Contra el model publicat</h3><p class="small muted">Lizio 2026 · mateixes visites · error de calibratge (més baix és millor)</p>
+            <div class="ob-row"><span><b>Alè</b></span><div class="ob-track"><i style="width:10%;background:var(--nut)"></i></div><b class="ob-v">0,010</b></div><div class="ob-row"><span>Lizio</span><div class="ob-track"><i style="width:93%;background:#b5ae9f"></i></div><b class="ob-v">0,093</b></div>
+            <p class="small">Ordenen igual (0,887 contra 0,879), però la fórmula publicada prediu un 18,7% quan n’hi ha un 9,0%.</p></div>
+          <div class="card"><h3>Contra 10 famílies de models</h3><p class="small muted">Logística, GAM, LightGBM, CatBoost, xarxes neuronals (GRU-D)…</p>
+            <div class="big-n" style="color:var(--ink);font-size:40px">±0,005</div>
+            <p class="small">Cap no millora més que això, i 36 configuracions d’hiperparàmetres tampoc. <b>El model és al sostre</b>: el límit és el soroll de les dades.</p></div>
+        </div></section>
+
+      <section class="ours" id="ours-xai"><div class="ours-h"><span>07</span><h2>Explicabilitat: no és una caixa negra</h2></div>
+        <div class="grid g2">
+          <div class="card"><h3>Valors d’Owen exactes</h3>
+            <p class="small">Cada risc es reparteix entre grups de dades (deglució, parla, funció motora, capacitat vital, pes…) i les contribucions <b>sumen exactament</b> el risc. Ho comparem amb els mètodes habituals, en 300 parells de visites:</p>
+            <div class="ob-row"><span><b>Owen (Alè)</b></span><div class="ob-track"><i style="width:0%;background:var(--nut)"></i></div><b class="ob-v">0 punts</b></div><div class="ob-row"><span>TreeSHAP</span><div class="ob-track"><i style="width:100%;background:#c0392b"></i></div><b class="ob-v">16,2 punts</b></div>
+            <p class="small muted">Error màxim de suma. TreeSHAP, a més, només coincideix en el factor principal un 60–62% de les vegades. 15 tests automàtics comproven l’explicació.</p></div>
+          <div class="card"><h3>Què mira el model, de mitjana</h3>
+            <div class="small" style="font-weight:650;color:var(--nut);margin-bottom:4px">Gastrostomia primer</div>
+            <div class="ob-row"><span><b>Bulbar (parla, saliva, deglució)</b></span><div class="ob-track"><i style="width:100%;background:var(--nut)"></i></div><b class="ob-v">11,3</b></div><div class="ob-row"><span>Funció motora</span><div class="ob-track"><i style="width:27%;background:#7fbfa5"></i></div><b class="ob-v">3,1</b></div><div class="ob-row"><span>Pes</span><div class="ob-track"><i style="width:20%;background:#7fbfa5"></i></div><b class="ob-v">2,3</b></div>
+            <div class="small" style="font-weight:650;color:var(--resp);margin:10px 0 4px">VNI primer</div>
+            <div class="ob-row"><span><b>Capacitat vital</b></span><div class="ob-track"><i style="width:81%;background:var(--resp)"></i></div><b class="ob-v">9,2</b></div><div class="ob-row"><span><b>Símptomes respiratoris</b></span><div class="ob-track"><i style="width:52%;background:var(--resp)"></i></div><b class="ob-v">5,9</b></div><div class="ob-row"><span>Funció motora</span><div class="ob-track"><i style="width:36%;background:#93abdc"></i></div><b class="ob-v">4,1</b></div>
+            <p class="small muted">Punts percentuals a 12 mesos. És el que miraria un clínic, i ningú no li ho ha dit.</p></div>
+        </div>
+        <div class="ours-quote">«El risc que la gastrostomia arribi primer en 12 mesos és del 53%, contra un 6% en un pacient típic de PRO-ACT. El fan més alt sobretot parla i salivació (parla: 2, salivació: 2), deglució i pes.» <span>— així ho llegeix el metge a la fitxa</span></div></section>
+
+      <section class="ours" id="ours-veu"><div class="ours-h"><span>08</span><h2>La veu entre visites</h2></div>
+        <div class="pp"><div class="pp-st"><div class="ibox t-resp" style="margin:0 auto 8px"><svg class="i"><use href="#i-mic"/></svg></div><b>Gravació a casa</b><span>5 vocals i pa-ta-ka, 3 minuts</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-ink" style="margin:0 auto 8px"><svg class="i"><use href="#i-checkin"/></svg></div><b>Control de qualitat</b><span>saturació, volum, silencis, banda 8 kHz</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-plum" style="margin:0 auto 8px"><svg class="i"><use href="#i-wave"/></svg></div><b>59 biomarcadors</b><span>fatiga vocal, F0, MFCC, ritme del pa-ta-ka</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-warn" style="margin:0 auto 8px"><svg class="i"><use href="#i-bars"/></svg></div><b>Model V5</b><span>regressió logística, entrenat amb soroll</span></div><div class="pp-ar"><svg class="i"><use href="#i-arrow"/></svg></div><div class="pp-st"><div class="ibox t-nut" style="margin:0 auto 8px"><svg class="i"><use href="#i-alert"/></svg></div><b>Alerta personal</b><span>es compara amb ell mateix</span></div></div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card"><h3>De 0,67 a 0,82 canviant com mirem la veu</h3>
+            <div class="ob-row"><span>Mesures Praat de l’Excel</span><div class="ob-track"><i style="width:67%;background:#b5ae9f"></i></div><b class="ob-v">0,670</b></div><div class="ob-row"><span>Pipeline propi (V0)</span><div class="ob-track"><i style="width:81%;background:#93abdc"></i></div><b class="ob-v">0,808</b></div><div class="ob-row"><span><b>Pipeline robust (V5, app)</b></span><div class="ob-track"><i style="width:82%;background:var(--nut)"></i></div><b class="ob-v">0,815</b></div>
+            <p class="small muted">Deglució ≤2, mateixes 102 persones. V0: p = 0,0099 (100 permutacions de tot el pipeline). Amb el llindar de l’app, detecta 15 de les 18 persones amb disfàgia (especificitat 65%).</p></div>
+          <div class="card"><h3>Prova d’estrès: el robust aguanta</h3>
+            <table class="ours-t"><tr><th>Gravació</th><th>V0</th><th>V5 (app)</th></tr>
+            <tr><td>Neta</td><td>0,808</td><td><b>0,815</b></td></tr><tr><td>Sala amb ressò</td><td class="bad">0,630</td><td><b>0,826</b></td></tr>
+            <tr><td>Soroll agut</td><td class="bad">0,625</td><td><b>0,802</b></td></tr><tr><td>Telèfon mòbil</td><td class="bad">0,581</td><td><b>0,814</b></td></tr></table>
+            <p class="small muted">Condicions simulades sobre les mateixes veus.</p></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>L’alerta: cada persona es compara amb ella mateixa</h3>
+          <div class="steps"><div class="s" style="background:#f3ece2"><b>2</b>gravacions de pràctica</div><div class="s" style="background:#ead9c2"><b>3</b>fan la referència</div><div class="s" style="background:var(--warn-soft)"><b>1</b>per sobre del límit: canvi</div><div class="s" style="background:var(--alert-soft)"><b>2</b>seguides: alerta</div></div>
+          <p class="small" style="margin-top:10px">Límit = referència + <b>0,32</b>, el canvi mínim que no és soroll de la gravació (mètode de Stipancic 2018). Només per soroll, la regla salta en un 3,9% de les gravacions (abans, amb «referència + 2 DE», en un 18,4%).</p></div></section>
+
+      <section class="ours" id="ours-tots"><div class="ours-h"><span>09</span><h2>Tots els models que tenim</h2></div>
+        <div class="card" style="overflow:auto"><table class="ours-t ours-big">
+          <tr><th>Model</th><th>Per a què</th><th>Dades</th><th>Resultat</th></tr>
+          <tr><td><b>Cinc estats</b> (XGBoost)</td><td>Què arriba abans, quan, totes dues, en qualsevol ordre. <b>El de l’app.</b></td><td>PRO-ACT, 45 variables</td><td>0,917 · 0,858 (test)</td></tr>
+          <tr><td><b>Una sola fita</b> (XGBoost)</td><td>Risc de la segona fita quan la primera ja ha arribat</td><td>PRO-ACT, 45 variables</td><td>0,83 gastrostomia després de VNI</td></tr>
+          <tr><td><b>Primer esdeveniment</b> (XGBoost)</td><td>Referència per comparar mètodes d’explicació i per a la importància global</td><td>PRO-ACT, 45 variables</td><td>—</td></tr>
+          <tr><td><b>Explicació d’Owen</b></td><td>Per què aquest risc i què ha canviat</td><td>Sobre el model de l’app</td><td>error de suma 0</td></tr>
+          <tr><td><b>Veu V5</b> (logística L2)</td><td>Deglució alterada avui, a partir de 8 sons</td><td>VOC-ALS, 59 biomarcadors</td><td>0,815 · 0,814 amb mòbil</td></tr>
+          <tr><td><b>Regla d’alerta de veu</b></td><td>Canvi respecte a la mateixa persona</td><td>Re-gravacions simulades</td><td>límit = referència + 0,32</td></tr>
+          <tr><td class="muted">Cox per causa</td><td class="muted">Comparador estadístic clàssic</td><td class="muted">11 i 45 variables</td><td class="muted">0,798 VNI</td></tr>
+          <tr><td class="muted">Lizio 2026</td><td class="muted">Model publicat, per comparar</td><td class="muted">3 variables</td><td class="muted">ECE 0,093</td></tr>
+          <tr><td class="muted">10 famílies més</td><td class="muted">Logística, GAM, LightGBM, CatBoost, GRU-D…</td><td class="muted">PRO-ACT</td><td class="muted">cap millora (±0,005)</td></tr>
+        </table></div></section>
+
+      <section class="ours" id="ours-lim"><div class="ours-h"><span>10</span><h2>On falla, i ho diem</h2></div>
+        <div class="caution" style="grid-template-columns:1fr 1fr">
+          <div class="c"><b>Inici bulbar:</b> per a la deglució, 0,667 al test (60 casos), contra 0,863 en general. Per això hi afegim la veu.</div>
+          <div class="c"><b>Pacients d’assaig:</b> més joves i menys bulbars que a la consulta. Cal recalibrar el model a cada hospital.</div>
+          <div class="c"><b>Dates deduïdes:</b> la gastrostomia i la VNI surten del qüestionari i reflecteixen també decisions. Per això predim també la necessitat.</div>
+          <div class="c"><b>Sense estudi prospectiu:</b> no hem demostrat que millori la salut dels pacients, i la veu no s’ha validat al llarg del temps. És el pas següent.</div>
+        </div></section>
     </div>
     <!-- model -->
     <div id="v-model" class="hidden">
@@ -802,9 +973,10 @@ function showAll(){ localStorage.removeItem('ale-demo-since'); location.reload()
 function leave(){ ['doctor','patient'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('landing').classList.remove('hidden'); }
 function setMode(){ document.getElementById('demo-since').innerHTML = SINCE ? `Demo neta des de les ${SINCE.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'})}. <a href="#" onclick="showAll();return false">Mostrar-ho tot</a>` : '';
   document.getElementById('mode-doctor').innerHTML = API ? '<b>Models reals</b> connectats (server.py).' : '<b>Mode demostració</b>: prediccions il·lustratives. Executa server.py per fer servir els models entrenats.'; }
-function dview(v){ ['inbox','agenda','patients','detail','model'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden', x!==v));
+function dview(v){ ['inbox','agenda','patients','detail','model','ours'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden', x!==v));
   document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.v===v || (v==='detail' && n.dataset.v==='patients')));
   syncVoice().then(()=>{ if (v==='inbox') renderInbox(); if (v==='agenda') renderAgenda(); if (v==='patients') renderList(); if (v==='detail') renderDetail(); }); }
+function oursGo(k){ document.getElementById('ours-'+k)?.scrollIntoView({behavior:'smooth', block:'start'}); }
 function openPatient(id){ STATE.patient=id; dview('detail'); dtab('sum'); }
 function setTarget(t){ STATE.target=t; document.querySelectorAll('.tab[data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); renderDetail(); }
 function moveMonth(k){ STATE.month = new Date(STATE.month.getFullYear(), STATE.month.getMonth()+k, 1); renderAgenda(); }
