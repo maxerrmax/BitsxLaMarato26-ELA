@@ -25,6 +25,14 @@
 | 2:40 | Pacient → **La meva veu** i **El meu espai** | Ensenyar el banc de veu i els propers passos que ha enviat el metge. | «I coses per a ell: guardar la seva veu per al futur i tornar a llegir amb calma què es va acordar.» |
 | 2:55 | Metge → **Entre visites** | Ensenyar que el check-in d'en Pere ja hi és. | «I el cercle es tanca: ja és a la llista del metge.» |
 
+## Per explicar el model (sense diapositives)
+Menú del metge → **El nostre model**. La barra de dalt porta a cada secció. Tres preguntes probables del jurat:
+- **«I els pacients bulbars?»** → secció **On falla**: al test, 0,667 a la deglució (60 casos). Sembla sobretot composició, però no es pot descartar del tot un biaix; hem provat 9 correccions i 5 famílies de models més, sense millora clara, i no n'hem posat cap que no puguem demostrar.
+- **«No feu trampa amb l'ítem de la deglució?»** → **Comparació** → «Depèn de l'ítem que defineix la fita?»: sense Q3, la gastrostomia passa de 0,906 a 0,897.
+- **«Serveix a la consulta?»** → **Comparació** → corbes de decisió: a 6 mesos, el benefici net estimat supera valorar tothom en tots els llindars del 5 al 50% (anàlisi exploratòria).
+
+Les xifres de la cita de la Montse (53%) i d'en Jordi (VNI 65% → 75%) són les de la demo en net: premeu **Reiniciar la demo** abans de començar.
+
 ## Si alguna cosa falla
 - **No surt «Models reals connectats»:** l'app funciona igual en mode demostració, amb xifres il·lustratives. Dir-ho i continuar.
 - **El micròfon no funciona al mòbil:** cal HTTPS (el túnel). Fer la part del pacient al portàtil.

@@ -84,13 +84,13 @@ Avaluació **única i declarada** sobre **1.951 pacients que el model no havia v
 | **Procediment** (gastrostomia · VNI) | **0,917** [0,899–0,933] | **0,858** [0,833–0,882] | 0,862 | 7,5% / 7,9% · 10,1% / 9,5% |
 | **Necessitat** (deglució ≤2 · CV <50%) | **0,863** [0,835–0,889] | **0,911** [0,890–0,931] | 0,865 | 12,3% / 12,6% · 15,7% / 14,9% |
 
-- **Ben calibrat:** quan diu un 8%, en passa un 8% (ECE 0,010–0,018). Coincideix amb la validació creuada (diferències ≤0,015).
+- **Calibratge en validació interna:** de mitjana, quan diu un 8%, en passa un 8% (ECE 0,010–0,018). Caldrà comprovar-ho en una cohort externa. Coincideix amb la validació creuada (diferències ≤0,015).
 - **Contra el mètode clàssic** (Cox per causa amb riscos competitius; validació creuada): millor en les 12 comparacions, amb IC que exclouen el zero; a la VNI, 0,853 contra 0,798.
 - **Contra el model publicat** (Lizio 2026), sobre les mateixes visites (validació creuada): ordena igual (0,887 contra 0,879), però la fórmula publicada duplica el risc (ECE 0,093 contra 0,010).
-- **Al sostre:** 10 famílies de models (xarxes neuronals incloses) i 36 configuracions no milloren més de ±0,005.
+- **Altres algorismes:** 10 famílies de models (xarxes neuronals incloses) i 36 configuracions no milloren més de ±0,005.
 - **En una població clínica europea** (repesant com PRECISION-ALS; validació creuada): 0,901 i 0,858, i continua calibrat (9,7% predit contra 9,9% observat).
-- **Serveix a la consulta** ([corbes de decisió](validació/corbes_decisio/README.md), validació creuada): a 6 mesos, prioritzar les valoracions amb el model dona més benefici net que valorar tothom o ningú en tots els llindars del 5 al 50%. Al 15%: +3,5 encerts nets per 100 visites a la gastrostomia, contra −8,6 si es valora tothom.
-- **No fa trampa amb la deglució** ([ablació](validació/ablacions/README.md), validació creuada): sense l’ítem de deglució que defineix la fita, la gastrostomia passa de 0,906 a 0,897; sense tot el bloc bulbar, a 0,836.
+- **Serveix a la consulta** ([corbes de decisió](validació/corbes_decisio/README.md), validació creuada): a 6 mesos, el benefici net estimat de prioritzar les valoracions amb el model supera valorar tothom o ningú en tots els llindars del 5 al 50% (anàlisi exploratòria). Al 15%: +3,5 encerts nets per 100 visites a la gastrostomia, contra −8,6 si es valora tothom.
+- **Depèn poc de l’ítem que defineix la fita** ([ablació](validació/ablacions/README.md), validació creuada): sense l’ítem de deglució que defineix la fita, la gastrostomia passa de 0,906 a 0,897; sense tot el bloc bulbar, a 0,836.
 
 ![Corbes de decisió a 6 mesos](validació/corbes_decisio/figures/api_6m.png)
 
@@ -110,7 +110,7 @@ Cada risc s’explica amb **valors d’Owen exactes** sobre el mateix model que 
 | TreeSHAP + regla de la cadena | 16,2 punts | 60–62% |
 | Shapley per variables | 0 punts, però un 37–39% de combinacions impossibles | 64% |
 
-**Què mira el model**, de mitjana: per a la gastrostomia, la zona bulbar (11,3 punts, molt per sobre de la resta); per a la VNI, la capacitat vital (9,2) i els símptomes respiratoris (5,9). Ningú no li ho ha dit: ho ha après de les dades. Detalls a [`docs/interpretabilitat.md`](docs/interpretabilitat.md).
+**Què mira el model**, de mitjana: per a la gastrostomia, la zona bulbar (11,3 punts, molt per sobre de la resta); per a la VNI, la capacitat vital (9,2) i els símptomes respiratoris (5,9). Coincideix amb el criteri clínic i ho ha après de les dades (associacions, no causes). Detalls a [`docs/interpretabilitat.md`](docs/interpretabilitat.md).
 
 ## La veu
 
@@ -162,18 +162,20 @@ Tests: `python -m unittest discover -s tests` (46) i `python -m experiments.chec
 ## Estructura
 
 ```text
-webapp/        App web: servidor FastAPI, interfície i funcions de seguiment
-src/           Pipeline de dades, models, inferència i interpretabilitat
-experiments/   Un script per experiment (validació, robustesa, test, veu…)
-results/       Resultats agregats i figures; xifres_presentacio.md és la font oficial
-tests/         Tests automàtics del model, l’app i l’explicabilitat
-docs/          Metodologia, auditories, guies, el guió de la demo i les imatges
-examples/      Casos d’exemple de la interfície d’inferència
+webapp/             App web: servidor FastAPI, interfície i funcions de seguiment
+src/                Pipeline de dades, models, inferència i interpretabilitat
+experiments/        Un script per experiment (validació, robustesa, test, veu…); índex a experiments/README.md
+exploracio_bulbar/  Inici bulbar: vuit estratègies de mitigació
+validació/          Ablacions i corbes de decisió del model final
+results/            Resultats agregats i figures; xifres_presentacio.md és la font oficial
+tests/              Tests automàtics del model, l’app i l’explicabilitat
+docs/               Metodologia, auditories, guies, el guió de la demo i les imatges
+examples/           Casos d’exemple de la interfície d’inferència
 ```
 
 ## Limitacions
 
-- **Inici bulbar:** per a la deglució, 0,667 al test (60 casos), contra 0,863 en general. No és un biaix contra els bulbars: amb la mateixa deglució de partida (3), el model funciona igual (0,72 contra 0,69); passa que el 71% de les seves visites ja són en aquest pas, el més difícil de predir. S’han provat 9 estratègies de correcció (les 8 d’[`exploracio_bulbar/`](exploracio_bulbar/resultats/experts_bulbars/README.md) i afegir l’historial de la deglució, [`results/exp13_bulbar_q3/`](results/exp13_bulbar_q3/README.md)) i 5 famílies de models més ([`results/exp14_bulbar_families/`](results/exp14_bulbar_families/README.md)), i cap no millora de manera clara. La fitxa ho avisa en els pacients bulbars.
+- **Inici bulbar:** per a la deglució, 0,667 al test (60 casos), contra 0,863 en general. Sembla sobretot un efecte de composició: el 71% de les seves visites ja són a deglució 3, el pas més difícil de predir, i amb la mateixa deglució de partida el model funciona de manera semblant (0,72 contra 0,69, validació creuada; IC ample, no es pot descartar del tot un biaix). S’han provat 9 estratègies de correcció (les 8 d’[`exploracio_bulbar/`](exploracio_bulbar/resultats/experts_bulbars/README.md) i afegir l’historial de la deglució, [`results/exp13_bulbar_q3/`](results/exp13_bulbar_q3/README.md)) i 5 famílies de models més ([`results/exp14_bulbar_families/`](results/exp14_bulbar_families/README.md)), i cap no millora de manera clara. La fitxa ho avisa en els pacients bulbars.
 - **Pacients d’assaig:** més joves i menys bulbars que a la consulta; cal recalibrar el model a cada hospital.
 - **Dates deduïdes:** la gastrostomia i la VNI surten del qüestionari, i reflecteixen també decisions. Per això es prediu també la necessitat.
 - **Sense estudi prospectiu:** no s’ha demostrat que millori la salut dels pacients. És el pas següent, juntament amb la validació externa i un test-retest real de la veu.

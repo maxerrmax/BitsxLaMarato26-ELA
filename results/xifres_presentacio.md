@@ -49,7 +49,7 @@ Font: `results/sense_assaig/resum.txt`.
 - Es van provar 36 configuracions (profunditat 3–6, pes mínim de fulla 30–300, 250–800 arbres).
 - La configuració es tria amb els folds 0–2 i es confirma amb els folds 3–4, que no han intervingut en la tria.
 - La millor guanya +0,001 als folds de selecció. A la confirmació, totes les diferències són ≤0,003 i l'IC inclou el zero (o el toca); l'ECE no millora.
-- **Conclusió: el model és al sostre i es manté la configuració de l'app.** Coherent amb l'exp6: GRU-D i multitasca queden per sota (`results/experiments/exp6/summary.tsv`).
+- **Conclusió: cap configuració no millora i es manté la de l'app.** Coherent amb l'exp6: GRU-D i multitasca queden per sota (`results/experiments/exp6/summary.tsv`).
 
 **Lizio 2026 (AF-PM)** (`results/exp8_lizio/resum.txt`, script `experiments/exp8_lizio.py`):
 - Comparació sobre les mateixes visites de `joint_proc`, les que tenen FVC% dels últims 120 dies: 3.397 visites de 1.636 pacients, 292 pacients amb el cas.
@@ -102,7 +102,7 @@ Font: `results/exp9_robustesa/resum.txt`. Script: `python -m experiments.exp9_ro
 | Com Lizio 2026 | 0,899 [0,888–0,909] | 0,852 [0,837–0,865] | 10,1% / 10,4% | 9,9% / 9,5% |
 
 - **Necessitat, com PRECISION-ALS:** 0,866 i 0,902, amb ECE 0,012/0,012.
-- **Missatge:** amb més gent gran i més bulbars, el risc mitjà puja (de 7,7% a 9,7%) i **el model el segueix ben calibrat**; la discriminació baixa com a molt 0,012.
+- **Missatge:** amb més gent gran i més bulbars, el risc mitjà puja (de 7,7% a 9,7%) i **el calibratge mitjà es manté** (repesament simulat, no una cohort real); la discriminació baixa com a molt 0,012.
 - **Límit:** només es corregeixen l'edat i l'inici bulbar. Les diferències de pràctica entre centres (criteris de PEG o de VNI) no es poden simular: per això cal recalibrar a cada hospital.
 
 **Subgrups** (sense pesos; procediment, nutrició i respiració a 6 m):
@@ -131,7 +131,7 @@ Font: `results/test_app/resum.txt` i `metriques.csv`. Script: `experiments/exp10
 
 \* Entre parèntesis, amb el punt mig per als casos en què tots dos esdeveniments passen gairebé alhora (la xifra honesta del bloc B).
 
-- **Missatge:** amb 1.951 pacients nous, les xifres coincideixen amb la validació creuada (diferències ≤0,015, dins dels IC), i el risc predit continua ben calibrat (ECE 0,010–0,018). **Aquestes són les xifres principals per a la presentació.**
+- **Missatge:** amb 1.951 pacients nous, les xifres coincideixen amb la validació creuada (diferències ≤0,015, dins dels IC), i el calibratge mitjà continua sent bo en aquesta validació interna (ECE 0,010–0,018). **Aquestes són les xifres principals per a la presentació.**
 - **Q3 = 4 (deglució encara normal):** nutrició 0,837 (procediment) i 0,807 (necessitat).
 - **Limitació important, inici bulbar:** nutrició 0,805 [0,757–0,849] al procediment i **0,667 [0,541–0,779]** a la necessitat (60 casos), amb el risc infraestimat (35,6% predit contra 40,7% observat). En pacients bulbars, el model ordena pitjor qui arribarà abans a deglució ≤2. Cal dir-ho.
 - **Només FVC% (els camps de la demo):** el procediment es manté (0,918 i 0,827). A la necessitat la discriminació baixa (0,844 i 0,829) i **el risc queda infraestimat** (8,9% predit contra 12,6% observat; 10,2% contra 14,9%). Les xifres de l'objectiu de necessitat dels pacients de la demo són, doncs, conservadores.
@@ -149,7 +149,7 @@ Font: `results/exp11_marginal_r1r2/resum.txt`, `marginal.csv` i `sense_r1r2.csv`
 | CV <50% | 0,859 [0,841–0,876] | 31,7% / 31,3% | 0,033 | 1.993 (353) | 25,5% |
 
 - A 6 mesos: gastrostomia 0,886, VNI 0,831, deglució 0,864, CV 0,892 (ECE 0,008–0,018).
-- **Missatge:** està ben calibrat i respon la pregunta directa del metge. Si només mirem "primer", infraestimem la necessitat de gastrostomia (13,4% contra 17,3%) i sobretot la de deglució ≤2 (18,9% contra 28,5%), perquè entre un 11% i un 25% dels casos hi arriben després de l'altra fita.
+- **Missatge:** calibratge mitjà raonable en validació creuada, i respon la pregunta directa del metge. Si només mirem "primer", infraestimem la necessitat de gastrostomia (13,4% contra 17,3%) i sobretot la de deglució ≤2 (18,9% contra 28,5%), perquè entre un 11% i un 25% dels casos hi arriben després de l'altra fita.
 - Coherència: P(nutrició) + P(respiració) = P(nutrició primer) + P(respiració primer) + P(tots dos), amb un error de 10⁻¹⁶ (test `tests/test_states_coherence.py`).
 - **Límit:** el resultat observat requereix datar la segona fita al punt mig de l'interval; les visites censurades abans de l'any queden fora de l'AUC i es corregeixen amb IPCW al calibratge.
 
@@ -193,11 +193,11 @@ Font: `results/exp12_separats/resum.txt`, `mateixes_visites.csv` i `despres_prim
 
 ## N. Inici bulbar: exploració i mitigació (12/12, validació creuada, sense tocar el test)
 Font: `exploracio_bulbar/resultats/` (`q3.tsv`, `calibratge_demo/resum.tsv`, `bulbar_demo/`, `experts_bulbars/`). Camps de la demo; deglució ≤2 primer a 6 m.
-- **No és un biaix contra els bulbars, és composició.** Amb la mateixa deglució de partida (Q3 = 3): AUC 0,718 en bulbars contra 0,694 en no bulbars (diferència +0,024 [−0,060, +0,107]). El 71% de les visites bulbars ja són a Q3 = 3, contra el 25% de les no bulbars, i el mes exacte del pas de 3 a 2 és difícil de predir per a tothom. La caiguda global (0,754 contra 0,858; −0,104 [−0,169, −0,044]) ve d'aquí.
+- **Sembla sobretot composició, però no es pot descartar un biaix.** Amb la mateixa deglució de partida (Q3 = 3): AUC 0,718 en bulbars contra 0,694 en no bulbars (diferència +0,024 [−0,060, +0,107]; l'IC és ample i és compatible amb diferències en tots dos sentits). El 71% de les visites bulbars ja són a Q3 = 3, contra el 25% de les no bulbars, i el mes exacte del pas de 3 a 2 és difícil de predir per a tothom. Una bona part de la caiguda global (0,754 contra 0,858; −0,104 [−0,169, −0,044]) s'explica per això.
 - On sí que hi ha diferència: amb Q3 = 4, 0,691 contra 0,804 (−0,113 [−0,239, −0,001]; només 28 casos bulbars).
-- **Calibratge:** a la necessitat, el risc dels bulbars queda curt (28,8% predit contra 32,9% observat). A la gastrostomia, ben calibrat (22,4% contra 23,8%; AUC 0,811 contra 0,893 en no bulbars).
+- **Calibratge:** a la necessitat, el risc dels bulbars queda curt (28,8% predit contra 32,9% observat). A la gastrostomia, calibratge mitjà raonable en validació interna (22,4% contra 23,8%; AUC 0,811 contra 0,893 en no bulbars).
 - **8 estratègies provades** (recalibratge, especialista, duplicació, mescla; i quatre «experts» dins del model de cinc estats). Cap no millora de manera clara la discriminació. El recalibratge ajusta millor el risc mitjà (ECE 0,049 → 0,033, IC amb el zero) però només per a un horitzó. En procediments, dues correccions redueixen la pèrdua mensual en les cinc particions, sense guany en AUC. **Decisió: es manté el model**; la fitxa avisa en els pacients bulbars.
-- **9a estratègia: historial de la deglució** (exp13, `results/exp13_bulbar_q3/`, validació creuada, 45 + 6 variables: mesos al nivell actual de Q3, mesos des de Q3 ≤ 3, pendent de Q3 a 120 dies, pendents de parla i salivació, punts bulbars perduts). Cap canvi: bulbars, deglució ≤2 a 6 m 0,771 → 0,772 (+0,000 [−0,007, +0,008]); bulbars amb Q3 = 3, 0,727 → 0,728; gastrostomia en bulbars 0,817 → 0,818 (+0,001 [−0,001, +0,003]); global igual. **Lectura:** el model ja té tota la informació útil d'aquestes dades sobre el moment del pas de 3 a 2; el que falta és un senyal nou, i per això hi ha la veu.
+- **9a estratègia: historial de la deglució** (exp13, `results/exp13_bulbar_q3/`, validació creuada, 45 + 6 variables: mesos al nivell actual de Q3, mesos des de Q3 ≤ 3, pendent de Q3 a 120 dies, pendents de parla i salivació, punts bulbars perduts). Cap canvi: bulbars, deglució ≤2 a 6 m 0,771 → 0,772 (+0,000 [−0,007, +0,008]); bulbars amb Q3 = 3, 0,727 → 0,728; gastrostomia en bulbars 0,817 → 0,818 (+0,001 [−0,001, +0,003]); global igual. **Lectura:** amb aquestes dades, afegir l'historial no ha millorat la predicció del pas de 3 a 2. Hipòtesi (no demostrada): falta un senyal nou, i per això proposem la veu.
 - **5 famílies de models en bulbars** (exp14, `results/exp14_bulbar_families/`, validació creuada, mateixes visites; logística, bosc aleatori, HistGBM, LightGBM, MLP, cadascuna amb tots els pacients i només amb bulbars). Deglució ≤2 a 6 m en bulbars: l'app 0,771; la millor alternativa, LightGBM, 0,764 (−0,008 [−0,036, +0,017]); la xarxa neuronal 0,721 (−0,050). **Entrenar només amb bulbars és sempre pitjor** (−0,04 a −0,09, IC sense el zero): hi ha massa pocs pacients. Gastrostomia en bulbars: totes empatades (de −0,018 a +0,005, IC amb el zero; l'app 0,817).
 
 ## O. Utilitat clínica i ablació (company, 12/12, validació creuada, sense tocar el test)
@@ -207,6 +207,8 @@ Font: `validació/corbes_decisio/` i `validació/ablacions/`. Model de cinc esta
 
 ## H. Veu (VOC-ALS, 102 persones amb ELA, 18 amb Q3 ≤ 2)
 - V0: AUC 0,808, p = 0,0099 amb 100 permutacions que repeteixen tot el pipeline (`results/audit/voice.tsv`).
+- Mesures Praat de l'Excel de VOC-ALS: 0,670 (`results/voice/voice_ablation_cv.csv`, logística).
+- Prova d'estrès simulada (`results/audio_stress/comparison.tsv`), V0 / V5: sala amb ressò 0,630 / 0,826; soroll agut (banda) 0,625 / 0,802; mòbil 0,581 / 0,814.
 - V5 (el de l'app, entrenat amb soroll): 0,815 net; 0,814 amb so de mòbil simulat, on V0 cau a 0,581 (`results/audio_stress/comparison.tsv`). V5 es va triar entre 7 variants: l'AUC té un lleuger optimisme de selecció.
 - És transversal: estima la deglució d'avui, no prediu quan arribarà la gastrostomia. Ni VOC-ALS ni PRO-ACT es poden enllaçar.
 - **Alerta de veu:** regla hipotètica, no validada longitudinalment. Regla de l'app des del 12/12 al vespre, basada en dades: 2 gravacions de pràctica; referència = mitjana de la 3a–5a; límit = referència + **MDC95 (0,32)**; **canvi** = l'última per sobre del límit, **alerta** = les dues últimes per sobre; **no comparable** si baixa més d'un MDC95 o té mala qualitat; puntuació ≥**0,14** = zona de risc (informativa). Abans era: mitjana + 2 DE, ≥0,40 i salt >0,12.

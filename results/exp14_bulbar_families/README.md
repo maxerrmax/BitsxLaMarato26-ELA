@@ -28,6 +28,6 @@
 - Els especialistes (només bulbars) són sempre pitjors: amb ~400 pacients bulbars per partició no hi ha prou dades, i el model general aprèn coses útils de la resta.
 - A més, el model de l'app dona totes les preguntes coherents entre si (ordre, totes dues, horitzons), cosa que un classificador binari no fa.
 
-**Decisió.** Es manté el model de l'app. Juntament amb l'exp13 i `exploracio_bulbar/`: el límit és la informació que porten les dades clíniques, no l'algorisme.
+**Decisió.** Es manté el model de l'app. Juntament amb l'exp13 i `exploracio_bulbar/`, els resultats són compatibles amb la hipòtesi que el límit és la informació que porten les dades clíniques més que l'algorisme, tot i que no ho demostren.
 
 Ús: `python -m experiments.exp14_bulbar_families` (requereix l'exp13 fet).

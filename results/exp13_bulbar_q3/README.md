@@ -21,6 +21,6 @@ Validació creuada de 5 particions per pacient, només entrenament (el test no e
 | Global | deglució ≤2 | 0,878 | 0,879 | +0,001 [−0,001, +0,002] |
 | Global | gastrostomia | 0,905 | 0,906 | +0,001 [−0,000, +0,001] |
 
-**Decisió.** No es canvia el model. L'historial ja hi és de manera implícita (pendents, nombre de visites, temps des de l'inici). El moment del pas de 3 a 2 no és previsible amb aquestes dades: cal un senyal nou, com la veu.
+**Decisió.** No es canvia el model. Probablement l'historial ja hi és de manera implícita (pendents, nombre de visites, temps des de l'inici). Amb aquestes dades no hem aconseguit predir millor el moment del pas de 3 a 2; un senyal nou, com la veu, és el pas següent que proposem.
 
 Ús: `python -m experiments.exp13_bulbar_q3 fit` i després `summary`.
