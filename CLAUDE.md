@@ -50,7 +50,7 @@ Respon en **català**. Presentació al jurat: **13/12/2026**. L'equip vol guanya
 - **Model tancat.** No es toca més: només l'app.
 - **App nova** (`webapp/index.html` + `webapp/static/funcions.js` + endpoints nous a `webapp/server.py`; detalls a `webapp/README.md`):
   - Metge: safata **Entre visites**, **informe de visita** i **Com funciona** en format visual, amb els detalls plegats.
-  - Pacient: pestanyes **Com estàs** (check-in setmanal), **Veu**, **La meva veu** (banc de veu) i **Dubtes** (respostes revisades i citades, sense IA generativa).
+  - Pacient: pestanyes **Com estàs** (check-in setmanal), **Veu**, **La meva veu** (banc de veu) i **Dubtes** (respostes escrites a partir de fonts publicades i citades, sense IA generativa; prototip, sense revisió clínica).
 - **Check-in:** entra al model com una visita de casa sense espirometria. El canvi de risc es compara amb el mateix dia "si no hagués canviat res", perquè afegir una visita ja mou el risc per si sola (Jordi 68% → 65%). L'ortopnea sola gairebé no mou la VNI (quadra amb l'ablació R1/R2).
 - **Dades noves al servidor:** `data_proc/app_store/checkin/` i `data_proc/app_store/voicebank/`, ignorades pel git. Per al pas en net de la demo, cal buidar-les també.
 

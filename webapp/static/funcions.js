@@ -5,7 +5,7 @@
    2. Safata "Entre visites" del metge, ordenada per prioritat.
    3. Informe de visita en un clic (plantilles, sense IA generativa: cada frase surt de les dades).
    4. Banc de veu (message banking) per a un comunicador futur.
-   5. Dubtes: respostes revisades i citades, amb cerca per paraules clau (no és un model generatiu).
+   5. Dubtes: respostes escrites a partir de fonts publicades i citades (prototip), amb cerca per paraules clau (no és un model generatiu).
    Dades de la demo: sintètiques.
    =================================================================== */
 
@@ -337,7 +337,7 @@ function renderBankCard(p){
        ${STATE.bankProposed[p.id] ? '<b>Proposat al pacient ✓</b>' : `<button class="btn" style="margin-left:6px" onclick="STATE.bankProposed['${p.id}']=true;renderBankCard(byId('${p.id}'))">Proposar-ho al pacient</button>`}</div>` : '');
 }
 
-/* ---------- 5. Dubtes: respostes revisades i citades ---------- */
+/* ---------- 5. Dubtes: respostes escrites a partir de fonts publicades i citades ---------- */
 const EAN = {t:'Guia EAN 2024', doi:'10.1111/ene.16264'};
 const FAQ = [
   {q:'Què és la gastrostomia?', kw:['gastrostomia','sonda','tub','peg','panxa','estomac','alimentar'],
@@ -375,7 +375,7 @@ function faqScore(f, q){
 }
 function renderFaq(){
   const c = document.getElementById('chat');
-  if (!CHAT.length) CHAT.push({bot:true, html:'Hola! Pots preguntar-me sobre la gastrostomia, la VNI, què fer si t\'ennueges, el banc de veu o les ajudes. Respondré només amb textos revisats.'});
+  if (!CHAT.length) CHAT.push({bot:true, html:'Hola! Pots preguntar-me sobre la gastrostomia, la VNI, què fer si t\'ennueges, el banc de veu o les ajudes. Només responc amb textos preparats a partir de guies i estudis, i et dic d\'on surten.'});
   c.innerHTML = CHAT.map(m => `<div class="bub ${m.bot ? 'bot' : 'me'}">${m.html}</div>`).join('');
   const shown = new Set(CHAT.filter(m => m.fi != null).map(m => m.fi));
   document.getElementById('chat-sugg').innerHTML = FAQ.map((f, i) => [f, i]).filter(([, i]) => !shown.has(i)).slice(0, 5)
@@ -390,8 +390,8 @@ function askFaq(i){
   if (i == null) FAQ.forEach((f, j) => { const x = faqScore(f, q); if (x > sc){ sc = x; best = j; } });
   if (best >= 0 && (i != null || sc >= 1)){
     const f = FAQ[best];
-    CHAT.push({bot:true, fi:best, html:`<b>${f.q}</b><br>${f.a}<div class="src">${f.src.length ? 'Font: ' + f.src.map(s => `<a href="https://doi.org/${s.doi}" target="_blank" rel="noopener">${s.t}</a>`).join(' · ') + ' · ' : ''}Text revisat per l'equip</div>`});
-  } else CHAT.push({bot:true, html:'No tinc cap resposta revisada per a aquesta pregunta, i prefereixo no inventar-me-la. Pregunta-ho al teu equip: ho pots escriure al missatge del <b>Com estàs</b> i ho veuran.'});
+    CHAT.push({bot:true, fi:best, html:`<b>${f.q}</b><br>${f.a}<div class="src">${f.src.length ? 'Font: ' + f.src.map(s => `<a href="https://doi.org/${s.doi}" target="_blank" rel="noopener">${s.t}</a>`).join(' · ') : ''}</div>`});
+  } else CHAT.push({bot:true, html:'No tinc cap resposta preparada per a aquesta pregunta, i prefereixo no inventar-me-la. Pregunta-ho al teu equip: ho pots escriure al missatge del <b>Com estàs</b> i ho veuran.'});
   renderFaq();
 }
 
@@ -407,7 +407,7 @@ function renderTodo(p){
   document.getElementById('pt-todo').innerHTML = card(ck, 'checkin', 't-plum', 'Com estàs', 'Les preguntes de la consulta, des de casa · 2 min', 'checkin')
     + card(vo, 'mic', 't-resp', 'Gravació de veu', '8 sons curts · 3 min', 'voice')
     + `<button class="todo" onclick="ptab('bank')"><span class="ibox t-nut">${I('chat')}</span><span class="t"><b>La meva veu</b><div class="small muted">Grava frases teves per al futur</div></span><span class="badge b-info">${p.bank.length} frases</span></button>`
-    + `<button class="todo" onclick="ptab('faq')"><span class="ibox t-warn">${I('help')}</span><span class="t"><b>Tens dubtes?</b><div class="small muted">Gastrostomia, VNI, ajudes… respostes revisades</div></span></button>`
+    + `<button class="todo" onclick="ptab('faq')"><span class="ibox t-warn">${I('help')}</span><span class="t"><b>Tens dubtes?</b><div class="small muted">Gastrostomia, VNI, ajudes… respostes amb la font</div></span></button>`
     + (STATE.reminded[p.id] && !ck ? '<div class="notice info small">El teu equip et recorda que tens pendent el <b>Com estàs</b> d\'aquesta setmana.</div>' : '');
 }
 let CK = null;
