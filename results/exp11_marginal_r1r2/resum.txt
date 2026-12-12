@@ -1,0 +1,36 @@
+Model de l'app (cinc estats, 45 variables). Validació creuada de 5 folds per pacient, només entrenament. IC95% per bootstrap de pacients (1000 rèpliques). El test no s'ha fet servir.
+
+=== joint_proc: 24856 visites de 6875 pacients ===
+1. P(esdeveniment en h mesos, sigui el primer o el segon), del mateix model de cinc estats.
+   Resultat observat amb la segona fita de l'interval (punt mig); visites sense estat conegut per censura: fora de l'AUC i corregides amb IPCW al calibratge.
+     gastrostomia  6 m: AUC 0.886 [0.877-0.896] (només 'primer': 0.884); predit 8.7% vs observat (IPCW) 8.7%, ECE 0.008; 1814 casos, 191 com a segon esdeveniment; 'primer' sol prediu 7.7%
+     gastrostomia 12 m: AUC 0.861 [0.849-0.874] (només 'primer': 0.854); predit 16.9% vs observat (IPCW) 17.3%, ECE 0.013; 2792 casos, 472 com a segon esdeveniment; 'primer' sol prediu 13.4%
+              VNI  6 m: AUC 0.831 [0.819-0.842] (només 'primer': 0.830); predit 10.7% vs observat (IPCW) 10.6%, ECE 0.015; 2212 casos, 160 com a segon esdeveniment; 'primer' sol prediu 9.9%
+              VNI 12 m: AUC 0.803 [0.790-0.818] (només 'primer': 0.799); predit 20.4% vs observat (IPCW) 19.7%, ECE 0.024; 3271 casos, 367 com a segon esdeveniment; 'primer' sol prediu 18.0%
+   Coherència: P(nut)+P(resp) = P(nut primer)+P(resp primer)+P(tots dos), error màx. 2.2e-16
+2. Sense R1/R2 (disp, R_2_Orthopnea, pend_disp; 42 variables) contra el model de l'app:
+        app_45: gastrostomia 6 m 0.905 | VNI 6 m 0.853 [0.840-0.863] | ordre 0.878 | ECE resp 0.010
+    sense_R1R2: gastrostomia 6 m 0.906 | VNI 6 m 0.838 [0.825-0.849] | ordre 0.873 | ECE resp 0.010
+      Δ nut_6: +0.000 [-0.000, +0.001]
+      Δ resp_6: -0.015 [-0.019, -0.011]
+      Δ ordre: -0.005 [-0.008, -0.002]
+
+=== joint_nec: 11355 visites de 4108 pacients ===
+1. P(esdeveniment en h mesos, sigui el primer o el segon), del mateix model de cinc estats.
+   Resultat observat amb la segona fita de l'interval (punt mig); visites sense estat conegut per censura: fora de l'AUC i corregides amb IPCW al calibratge.
+    deglució Q3≤2  6 m: AUC 0.864 [0.851-0.877] (només 'primer': 0.859); predit 14.5% vs observat (IPCW) 14.8%, ECE 0.012; 1320 casos, 214 com a segon esdeveniment; 'primer' sol prediu 11.9%
+    deglució Q3≤2 12 m: AUC 0.831 [0.810-0.850] (només 'primer': 0.827); predit 27.6% vs observat (IPCW) 28.5%, ECE 0.020; 1856 casos, 468 com a segon esdeveniment; 'primer' sol prediu 18.9%
+           CV<50%  6 m: AUC 0.892 [0.881-0.901] (només 'primer': 0.890); predit 16.9% vs observat (IPCW) 16.1%, ECE 0.018; 1415 casos, 179 com a segon esdeveniment; 'primer' sol prediu 14.8%
+           CV<50% 12 m: AUC 0.859 [0.841-0.876] (només 'primer': 0.850); predit 31.7% vs observat (IPCW) 31.3%, ECE 0.033; 1993 casos, 353 com a segon esdeveniment; 'primer' sol prediu 25.5%
+   Coherència: P(nut)+P(resp) = P(nut primer)+P(resp primer)+P(tots dos), error màx. 4.4e-16
+2. Sense R1/R2 (disp, R_2_Orthopnea, pend_disp; 42 variables) contra el model de l'app:
+        app_45: deglució Q3≤2 6 m 0.878 | CV<50% 6 m 0.908 [0.897-0.919] | ordre 0.870 | ECE resp 0.011
+    sense_R1R2: deglució Q3≤2 6 m 0.877 | CV<50% 6 m 0.908 [0.897-0.919] | ordre 0.870 | ECE resp 0.011
+      Δ nut_6: -0.001 [-0.002, +0.000]
+      Δ resp_6: -0.000 [-0.001, +0.001]
+      Δ ordre: -0.001 [-0.003, +0.000]
+
+Limitacions:
+- La segona fita (sobretot la VNI inferida d'R3≤3 i la gastrostomia inferida de Q3/Q5b) es data al punt mig de l'interval entre visites, com a l'app.
+- IPCW suposa censura independent; les visites amb l'estat desconegut no entren a l'AUC.
+- Les prediccions de cada visita del mateix pacient no són independents: per això el bootstrap és per pacient.

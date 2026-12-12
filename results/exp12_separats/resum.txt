@@ -1,0 +1,46 @@
+Models separats (un XGBoost per esdeveniment, riscos competitius amb la mort) contra el model de cinc estats de l'app. Mateixes 45 variables i folds per pacient; només entrenament; IC95% per bootstrap de pacients (1000 rèpliques).
+
+=== joint_proc ===
+A. Mateixes visites (abans de cap esdeveniment), resultat 'en qualsevol ordre':
+    gastrostomia  6 m: 5 estats 0.886 [0.877-0.896] | separat 0.885 [0.876-0.894] | Δ separat−5 estats -0.002 [-0.003, +0.000] | observat 8.7%, predit 8.7% (5 estats) / 9.8% (separat), ECE 0.008 / 0.008 | separat < 'primer' del 5 estats en 19.0% visites
+    gastrostomia 12 m: 5 estats 0.861 [0.849-0.874] | separat 0.861 [0.849-0.874] | Δ separat−5 estats +0.000 [-0.002, +0.003] | observat 17.3%, predit 16.9% (5 estats) / 18.1% (separat), ECE 0.013 / 0.006 | separat < 'primer' del 5 estats en 13.4% visites
+             VNI  6 m: 5 estats 0.831 [0.819-0.842] | separat 0.830 [0.818-0.841] | Δ separat−5 estats -0.001 [-0.003, +0.002] | observat 10.6%, predit 10.7% (5 estats) / 11.6% (separat), ECE 0.015 / 0.010 | separat < 'primer' del 5 estats en 31.0% visites
+             VNI 12 m: 5 estats 0.803 [0.790-0.818] | separat 0.801 [0.787-0.817] | Δ separat−5 estats -0.002 [-0.005, +0.001] | observat 19.7%, predit 20.4% (5 estats) / 21.2% (separat), ECE 0.024 / 0.019 | separat < 'primer' del 5 estats en 29.8% visites
+B. Visites on l'altre esdeveniment ja consta (el model de cinc estats no hi prediu res):
+    gastrostomia | tots els landmarks |  6 m: 30091 visites, 2537 casos, AUC 0.891 [0.882-0.899], predit 10.8% / observat 10.7%, ECE 0.005
+    gastrostomia | tots els landmarks | 12 m: 30091 visites, 3755 casos, AUC 0.888 [0.877-0.898], predit 19.5% / observat 19.4%, ECE 0.007
+    gastrostomia | després de l'altre |  6 m: 1894 visites, 306 casos, AUC 0.827 [0.784-0.868], predit 21.2% / observat 25.6%, ECE 0.041
+    gastrostomia | després de l'altre | 12 m: 1894 visites, 365 casos, AUC 0.822 [0.745-0.888], predit 32.4% / observat 37.9%, ECE 0.055
+    gastrostomia |   abans de l'altre |  6 m: 28197 visites, 2231 casos, AUC 0.890 [0.881-0.898], predit 10.1% / observat 10.0%, ECE 0.005
+    gastrostomia |   abans de l'altre | 12 m: 28197 visites, 3390 casos, AUC 0.887 [0.875-0.897], predit 18.7% / observat 18.6%, ECE 0.008
+             VNI | tots els landmarks |  6 m: 29300 visites, 2774 casos, AUC 0.846 [0.837-0.856], predit 12.1% / observat 11.9%, ECE 0.012
+             VNI | tots els landmarks | 12 m: 29300 visites, 4015 casos, AUC 0.849 [0.837-0.861], predit 21.6% / observat 20.6%, ECE 0.014
+             VNI | després de l'altre |  6 m: 1517 visites, 201 casos, AUC 0.747 [0.694-0.799], predit 18.1% / observat 18.5%, ECE 0.035
+             VNI | després de l'altre | 12 m: 1517 visites, 221 casos, AUC 0.653 [0.562-0.748], predit 26.1% / observat 22.3%, ECE 0.057
+             VNI |   abans de l'altre |  6 m: 27783 visites, 2573 casos, AUC 0.848 [0.838-0.858], predit 11.8% / observat 11.6%, ECE 0.011
+             VNI |   abans de l'altre | 12 m: 27783 visites, 3794 casos, AUC 0.851 [0.839-0.863], predit 21.4% / observat 20.5%, ECE 0.013
+
+=== joint_nec ===
+A. Mateixes visites (abans de cap esdeveniment), resultat 'en qualsevol ordre':
+     deglució ≤2  6 m: 5 estats 0.864 [0.851-0.877] | separat 0.864 [0.851-0.876] | Δ separat−5 estats -0.001 [-0.004, +0.003] | observat 14.8%, predit 14.5% (5 estats) / 16.7% (separat), ECE 0.012 / 0.016 | separat < 'primer' del 5 estats en 22.8% visites
+     deglució ≤2 12 m: 5 estats 0.831 [0.810-0.850] | separat 0.831 [0.811-0.851] | Δ separat−5 estats +0.001 [-0.005, +0.007] | observat 28.5%, predit 27.6% (5 estats) / 30.5% (separat), ECE 0.020 / 0.029 | separat < 'primer' del 5 estats en 10.1% visites
+          CV<50%  6 m: 5 estats 0.892 [0.881-0.901] | separat 0.892 [0.880-0.902] | Δ separat−5 estats -0.000 [-0.003, +0.003] | observat 16.1%, predit 16.9% (5 estats) / 17.1% (separat), ECE 0.018 / 0.016 | separat < 'primer' del 5 estats en 27.2% visites
+          CV<50% 12 m: 5 estats 0.859 [0.841-0.876] | separat 0.866 [0.847-0.883] | Δ separat−5 estats +0.007 [+0.001, +0.012] | observat 31.3%, predit 31.7% (5 estats) / 31.1% (separat), ECE 0.033 / 0.035 | separat < 'primer' del 5 estats en 19.4% visites
+B. Visites on l'altre esdeveniment ja consta (el model de cinc estats no hi prediu res):
+     deglució ≤2 | tots els landmarks |  6 m: 25361 visites, 3734 casos, AUC 0.879 [0.872-0.886], predit 18.3% / observat 18.3%, ECE 0.008
+     deglució ≤2 | tots els landmarks | 12 m: 25361 visites, 5290 casos, AUC 0.882 [0.872-0.892], predit 30.8% / observat 31.0%, ECE 0.012
+     deglució ≤2 | després de l'altre |  6 m: 1257 visites, 339 casos, AUC 0.779 [0.729-0.828], predit 37.9% / observat 38.4%, ECE 0.053
+     deglució ≤2 | després de l'altre | 12 m: 1257 visites, 401 casos, AUC 0.834 [0.733-0.912], predit 52.2% / observat 54.8%, ECE 0.075
+     deglució ≤2 |   abans de l'altre |  6 m: 24104 visites, 3395 casos, AUC 0.878 [0.871-0.886], predit 17.2% / observat 17.4%, ECE 0.009
+     deglució ≤2 |   abans de l'altre | 12 m: 24104 visites, 4889 casos, AUC 0.879 [0.869-0.888], predit 29.7% / observat 30.1%, ECE 0.010
+          CV<50% | tots els landmarks |  6 m: 17174 visites, 2304 casos, AUC 0.886 [0.877-0.895], predit 19.3% / observat 20.0%, ECE 0.015
+          CV<50% | tots els landmarks | 12 m: 17174 visites, 3116 casos, AUC 0.883 [0.869-0.895], predit 32.5% / observat 33.9%, ECE 0.023
+          CV<50% | després de l'altre |  6 m: 1653 visites, 264 casos, AUC 0.871 [0.836-0.903], predit 27.9% / observat 31.0%, ECE 0.029
+          CV<50% | després de l'altre | 12 m: 1653 visites, 297 casos, AUC 0.924 [0.875-0.967], predit 38.8% / observat 39.8%, ECE 0.072
+          CV<50% |   abans de l'altre |  6 m: 15521 visites, 2040 casos, AUC 0.884 [0.874-0.893], predit 18.4% / observat 19.2%, ECE 0.017
+          CV<50% |   abans de l'altre | 12 m: 15521 visites, 2819 casos, AUC 0.878 [0.863-0.891], predit 31.8% / observat 33.4%, ECE 0.025
+
+Notes:
+- A: el resultat 'en qualsevol ordre' i l'IPCW són els de l'exp11; el model separat s'entrena amb els seus propis landmarks (inclou visites posteriors a l'altre esdeveniment) i s'avalua sobre les visites del conjunt.
+- 'separat < primer': visites on el model separat dona menys probabilitat de l'esdeveniment en qualsevol ordre que la del cinc estats de tenir-lo primer (incoherència si es mostressin junts).
+- B: AUC dependent del temps i ECE contra Aalen–Johansen, com al bloc A; 'després de l'altre' = el límit superior de l'interval de l'altre esdeveniment és anterior o igual al landmark.

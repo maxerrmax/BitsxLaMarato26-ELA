@@ -1,0 +1,39 @@
+Llindars de l'alerta de veu a partir de dades. VOC-ALS: 102 persones amb ELA, 18 amb Q3 ≤ 2.
+Model de l'app: voice_aug (V5). Prediccions fora de fold (5 particions estratificades per persona, random_state=42, com experiments.voice_local). El test clínic de PRO-ACT no hi intervé.
+AUC fora de fold (gravació original): 0.815 [0.679-0.924].
+
+1. Llindar d'alerta (sensibilitat objectiu ≥80%, bootstrap de persones, 2000 rèpliques vàlides de 2000)
+   Proposat: puntuació ≥ 0.14 → sensibilitat 83% (15/18) [65%-100%], especificitat 65% [55%-76%].
+   IC95% del propi llindar (tornant-lo a triar a cada rèplica): 0.12-0.26.
+   Actual 0,40 → sensibilitat 39% [17%-63%], especificitat 98% [94%-100%].
+   Amb 18 positius cada positiu val 5,6 punts de sensibilitat: l'IC és ample i el llindar és orientatiu.
+
+2. Variabilitat de la puntuació dins de cada persona (SEM) i canvi mínim detectable (MDC95 = 1,96·√2·SEM)
+   Condicions principals: clean, room, band, phone_matched (original; sala amb reflexió i soroll greu a 10 dB; soroll >4,2 kHz a 20 dB; canal de telèfon simulat amb l'ajust de banda de l'app).
+   ATENCIÓ: són re-gravacions SIMULADES (la mateixa veu amb soroll afegit), no gravacions repetides de la mateixa persona en dies diferents. No capturen la variabilitat biològica ni la de fer la prova; el SEM real serà més gran (Stegmann 2020: CV dins de la persona del 29–79% en eines de codi obert).
+            principal |  tots (n=102): SEM 0.114, MDC95 0.317, ICC 0.60, DE per persona mediana 0.063 (p90 0.198)
+            principal | Q3<=2 (n= 18): SEM 0.181, MDC95 0.501, ICC 0.52, DE per persona mediana 0.184 (p90 0.266)
+            principal |  Q3>2 (n= 84): SEM 0.094, MDC95 0.262, ICC 0.49, DE per persona mediana 0.055 (p90 0.166)
+      principal+phone |  tots (n=102): SEM 0.101, MDC95 0.281, ICC 0.68, DE per persona mediana 0.055 (p90 0.172)
+      principal+phone | Q3<=2 (n= 18): SEM 0.162, MDC95 0.448, ICC 0.62, DE per persona mediana 0.169 (p90 0.237)
+      principal+phone |  Q3>2 (n= 84): SEM 0.083, MDC95 0.229, ICC 0.59, DE per persona mediana 0.049 (p90 0.144)
+    principal+augment |  tots (n=102): SEM 0.101, MDC95 0.279, ICC 0.66, DE per persona mediana 0.056 (p90 0.177)
+    principal+augment | Q3<=2 (n= 18): SEM 0.159, MDC95 0.440, ICC 0.60, DE per persona mediana 0.162 (p90 0.232)
+    principal+augment |  Q3>2 (n= 84): SEM 0.083, MDC95 0.230, ICC 0.56, DE per persona mediana 0.048 (p90 0.145)
+   MDC95 principal: 0.317 [IC95% 0.273-0.361].
+
+3. Falses alarmes només per soroll (referència = 3 condicions, nova gravació = la 4a; sense canvi real)
+   Regla actual (límit = ref + 2·max(0,03; DE)): supera el límit 18.4% de les vegades; baixada > 0,12 (no comparable): 4.7%.
+   Regla MDC (límit = ref + MDC95 = ref + 0.32; baixada > MDC95): supera el límit 3.9%; baixada: 1.0%.
+   (L'alerta real demana 2 gravacions seguides per sobre del límit i la darrera ≥ llindar d'alerta, així que la taxa de falses alertes és més baixa que aquestes xifres per gravació.)
+
+Referències:
+- Stipancic KL et al. 2018, doi:10.1044/2018_JSLHR-S-17-0366 (MDC = 1,96·√2·SEM en parla d'ELA).
+- Stegmann GM et al. 2024, doi:10.1080/21678421.2024.2371986 (MDC contra MCID d'una mesura automàtica).
+- Stegmann GM et al. 2020, doi:10.1159/000511671 (fiabilitat baixa de les variables acústiques de codi obert).
+- Tabor Gray L et al. 2023, doi:10.1044/2022_JSLHR-22-00522 (temps màxim de fonació).
+- Motta 2026, doi:10.1007/s10072-026-09076-3 (triatge, no diagnòstic).
+- Burke 2026, doi:10.2196/85142 (efecte d'aprenentatge en proves repetides).
+(DOIs facilitats per l'equip a partir de PubMed; no verificats en aquest script.)
+
+Limitacions: VOC-ALS no té gravacions repetides; 18 positius; Q3 ≤ 2 autoinformat el mateix dia; les condicions acústiques són sintètiques (una realització per fitxer i condició); el model és el de l'app però les prediccions fora de fold vénen de models reentrenats sense cada persona.

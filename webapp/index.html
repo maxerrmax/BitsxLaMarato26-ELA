@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
         <div class="card"><h3>Veu</h3><p class="small">El model de veu V5 estima si la puntuació de deglució actual és de 2 o menys. A VOC-ALS va assolir una AUC de 0,815 en validació interna (18 casos entre 102 participants). A casa, la referència és el canvi respecte al mateix pacient.</p></div>
       </div>
       <div class="grid g2" style="margin-top:16px">
-        <div class="card"><h3>Validació interna</h3><ul class="small"><li><b>Test reservat (1.951 pacients que el model no havia vist, una sola avaluació declarada).</b> AUC a 6 mesos: gastrostomia primer 0,917 i VNI primer 0,858; deglució ≤2 primer 0,863 i CV&lt;50% primer 0,911. Risc predit 7,5% contra 7,9% observat (gastrostomia).</li><li>Validació creuada per pacient (7.800 pacients, 5 folds): 0,905, 0,853, 0,878 i 0,908, coherent amb el test.</li><li>Quin arriba abans (12 mesos): AUC ≈0,85, la xifra conservadora després de no censurar els casos en què tots dos passen gairebé alhora.</li><li>Calibratge contra Aalen–Johansen per decils: error mitjà ≤1,1 punts a 6 mesos.</li><li>Lizio 2026 sobre les mateixes visites: discriminació semblant (0,879 contra 0,887), però la seva fórmula duplica el risc a PRO-ACT (ECE 0,093 contra 0,010).</li><li>Contra el model estadístic clàssic (Cox per causa amb riscos competitius), millor en totes les mètriques; per exemple, VNI primer 0,853 contra 0,798.</li><li>Repesant PRO-ACT perquè s'assembli a una unitat clínica europea (PRECISION-ALS: més gent gran i més inici bulbar), la discriminació es manté (0,901 i 0,858) i el risc predit continua ben calibrat (9,7% predit contra 9,9% observat).</li><li>36 configuracions d'hiperparàmetres i deu famílies de models (incloent-hi xarxes seqüencials) no milloren el model: és al sostre.</li><li>En una prova amb el model de primer esdeveniment, retirar Q3 i els seus derivats va reduir l’AUC de gastrostomia de 0,906 a 0,898. La fita continua sent deduïda.</li></ul></div>
+        <div class="card"><h3>Validació interna</h3><ul class="small"><li><b>Test reservat (1.951 pacients que el model no havia vist, una sola avaluació declarada).</b> AUC a 6 mesos: gastrostomia primer 0,917 i VNI primer 0,858; deglució ≤2 primer 0,863 i CV&lt;50% primer 0,911. Risc predit 7,5% contra 7,9% observat (gastrostomia).</li><li>Validació creuada per pacient (7.800 pacients, 5 folds): 0,905, 0,853, 0,878 i 0,908, coherent amb el test.</li><li>Quin arriba abans (12 mesos): AUC ≈0,85, la xifra conservadora després de no censurar els casos en què tots dos passen gairebé alhora.</li><li>Calibratge contra Aalen–Johansen per decils: error mitjà ≤1,1 punts a 6 mesos.</li><li>Lizio 2026 sobre les mateixes visites: discriminació semblant (0,879 contra 0,887), però la seva fórmula duplica el risc a PRO-ACT (ECE 0,093 contra 0,010).</li><li>Contra el model estadístic clàssic (Cox per causa amb riscos competitius), millor en totes les mètriques; per exemple, VNI primer 0,853 contra 0,798.</li><li>Repesant PRO-ACT perquè s'assembli a una unitat clínica europea (PRECISION-ALS: més gent gran i més inici bulbar), la discriminació es manté (0,901 i 0,858) i el risc predit continua ben calibrat (9,7% predit contra 9,9% observat).</li><li>36 configuracions d'hiperparàmetres i deu famílies de models (incloent-hi xarxes seqüencials) no milloren el model: és al sostre.</li><li>"En qualsevol ordre" (gastrostomia o VNI en 12 mesos, sigui la primera o la segona fita, del mateix model): AUC 0,861 i 0,803, ben calibrat (16,9% predit contra 17,3% observat a la gastrostomia). Si només es mirés "primer", s'infraestimaria (13,4%).</li><li>Models separats (un per fita) contra el de cinc estats, mateixes visites: empat en totes les xifres "en qualsevol ordre" (Δ ≤ 0,007), però mostrats junts es contradirien en un 10–31% de les visites; per això la fitxa fa servir només el de cinc estats. Els separats s'usen quan ja consta una fita: gastrostomia després de VNI 0,83, VNI després de gastrostomia 0,75, deglució ≤2 després de CV&lt;50% 0,78, CV&lt;50% després de deglució ≤2 0,87 (AUC a 6 mesos).</li><li>Sense les preguntes de dispnea i ortopnea (R1/R2), la VNI primer passa de 0,853 a 0,838 i la resta no canvia: el model no en depèn.</li><li>En una prova amb el model de primer esdeveniment, retirar Q3 i els seus derivats va reduir l’AUC de gastrostomia de 0,906 a 0,898. La fita continua sent deduïda.</li></ul></div>
         <div class="card"><h3>Limitacions</h3><ul class="small"><li>Pacients d'assaig (més joves, menys bulbars, seguiment curt). Sense validació externa ni temporal (PRO-ACT no té dates de calendari): cal recalibrar a cada hospital.</li><li>Rendiment més baix en inici bulbar (AUC de nutrició al test: 0,805 per a gastrostomia i 0,667 per a deglució ≤2, contra 0,917 i 0,863 en global).</li><li>Les dates de gastrostomia i VNI es dedueixen de l'ALSFRS-R i reflecteixen també decisions i preferències; per això mostrem també l'objectiu de necessitat.</li><li>La mort abans dels altres esdeveniments depèn del seguiment i no és identificable: no es mostra a la família.</li><li>Les alertes de veu són una hipòtesi de treball: no s'han validat longitudinalment, i no està demostrat que una alerta de veu millori cap resultat clínic.</li></ul></div>
       </div>
       <div class="grid g2" style="margin-top:16px">
@@ -232,8 +232,10 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
         <div class="card"><h3>Com decideix l'alerta</h3><ul class="small">
           <li>Compara el pacient amb ell mateix, no amb la població.</li>
           <li>Les 2 primeres gravacions són de pràctica: en proves de parla repetides hi ha efecte d'aprenentatge (<a href="https://doi.org/10.2196/85142" target="_blank" rel="noopener">Burke 2026</a>). La referència és la 3a–5a.</li>
-          <li>Alerta si les dues últimes gravacions vàlides superen la referència + 2 DE i la darrera puntuació és ≥0,40. Es manté fins que el metge la revisa.</li>
-          <li>Una baixada brusca o una gravació amb mala qualitat es marca com a no comparable: l'ELA no millora d'una setmana a l'altra. El metge la pot escoltar.</li></ul></div>
+          <li>Límit = referència + <b>canvi mínim detectable</b> (MDC95 = 1,96·√2·SEM = 0,32), el mètode estàndard per saber si el canvi d'una persona és real (<a href="https://doi.org/10.1044/2018_JSLHR-S-17-0366" target="_blank" rel="noopener">Stipancic 2018</a>; <a href="https://doi.org/10.1080/21678421.2024.2371986" target="_blank" rel="noopener">Stegmann 2024</a>). El SEM surt de re-gravacions simulades de VOC-ALS (sala, soroll i telèfon): és un mínim, la variabilitat real entre dies serà més gran. Amb la regla antiga (referència + 2 DE), el soroll sol ja superava el límit en el 18% de les gravacions; ara, en el 4%.</li>
+          <li>Una gravació per sobre del límit és un <b>canvi</b>; dues de seguides, una <b>alerta</b> confirmada. Es manté fins que el metge la revisa.</li>
+          <li>Una baixada de més d'un MDC o una gravació amb mala qualitat es marca com a no comparable: l'ELA no millora d'una setmana a l'altra. El metge la pot escoltar.</li>
+          <li>A part, una puntuació ≥0,14 es mostra com a zona de risc: és el punt de tall amb sensibilitat del 80% per a deglució ≤2 (especificitat 65%, validació creuada a VOC-ALS). Serveix per al triatge, no per diagnosticar (<a href="https://doi.org/10.1007/s10072-026-09076-3" target="_blank" rel="noopener">Motta 2026</a>).</li></ul></div>
       </div>
     </div>
   </main>
@@ -290,7 +292,7 @@ function V(day, q, vc, w, extra={}) { // q = [q1,q2,q3,q4,q6,q7,q8,q9,r1,r2,r3]
 const PATIENTS = [
   {id:'p1', name:'Montse R.', age:64, sex:'Female', bulbar:true, onset_day:-420, start:'2026-03-02',
    visits:[V(0,[4,4,4,4,4,4,4,4,4,4,4],88,66), V(91,[3,3,3,4,4,4,4,4,4,4,4],84,64), V(189,[3,3,3,4,4,4,3,3,4,4,4],80,62), V(273,[2,3,3,4,3,4,3,3,4,4,4],78,60)],
-   next:'2026-12-22', voice:[.18,.21,.19,.22,.24,.31,.38,.44]},
+   next:'2026-12-22', voice:[.14,.17,.12,.15,.13,.24,.49,.56]},
   {id:'p2', name:'Jordi P.', age:58, sex:'Male', bulbar:false, onset_day:-540, start:'2026-02-16',
    visits:[V(0,[4,4,4,3,3,4,3,3,4,4,4],82,81), V(98,[4,4,4,3,3,3,3,2,3,4,4],71,80), V(196,[4,4,4,2,2,3,2,2,3,3,4],62,79), V(287,[4,4,4,2,2,3,2,1,3,3,4],56,78)],
    next:'2027-01-11', voice:[.08,.07,.09,.08,.10,.09,.08,.09]},
@@ -330,6 +332,9 @@ function demoPredict(p, target, uptoIdx) {
 /* ---------- API ---------- */
 async function apiHealth(){ try{ const r = await fetch('/api/health'); const j = r.ok ? await r.json() : {}; SERVER = r.ok && 'models' in j; API = j.models === true; VAPI = j.voice === true; }catch(e){ API = VAPI = SERVER = false; } }
 function caseOf(p, uptoIdx){ return {age_at_first:p.age, sex:p.sex, bulbar_onset:p.bulbar, onset_day:p.onset_day, visits:p.visits.slice(0,uptoIdx+1)}; }
+// AUC a 6 mesos del model d'un sol esdeveniment en visites on l'altra fita ja consta (exp12, validació creuada).
+const SINGLE_NOTE = {joint_proc:{nutrition:'AUC 0,83 a 6 mesos; tendeix a infraestimar (21% predit contra 26% observat)', respiration:'AUC 0,75 a 6 mesos i 0,65 a 12: orientatiu'},
+                     joint_nec:{nutrition:'AUC 0,78 a 6 mesos', respiration:'AUC 0,87 a 6 mesos'}};
 const riskStatus = {
   already_observed: 'Fita ja observada en aquesta visita o en una d’anterior',
   missing_vc_pct: 'Falta una capacitat vital en % per valorar la fita funcional',
@@ -425,13 +430,19 @@ function renderVoiceAudio(p){
 /* Regla d'alerta de veu (hipòtesi de treball, no validada longitudinalment):
    1. Les 2 primeres gravacions són de pràctica: en tasques de parla repetides hi ha efecte d'aprenentatge
       (els resultats milloren les primeres setmanes fins i tot en controls), així que no entren a la referència.
-   2. Referència personal = 3a–5a gravació vàlida; límit = mitjana + 2 DE (DE mínima 0,03).
-   3. Una gravació no és comparable si té avisos de qualitat en ≥2 tasques o si baixa >0,12 respecte a la mediana de
-      les 3 anteriors (l'ELA no millora d'una setmana a l'altra: sol ser una altra persona, soroll o la prova mal feta).
+   2. Referència personal = mitjana de la 3a–5a gravació vàlida (una referència de diverses gravacions, perquè les
+      variables acústiques de codi obert repeteixen malament entre sessions; Stegmann 2020, doi:10.1159/000511671).
+   3. Límit = referència + MDC95. MDC95 = 1,96·√2·SEM (Stipancic 2018, doi:10.1044/2018_JSLHR-S-17-0366) = 0,32,
+      amb el SEM de la puntuació entre re-gravacions simulades de VOC-ALS (results/veu_llindars/). Un canvi més petit
+      pot ser soroll de mesura.
+   4. Una gravació no és comparable si té avisos de qualitat en ≥2 tasques o si baixa més d'un MDC95 respecte a la
+      mediana de les 3 anteriors (l'ELA no millora: sol ser una altra persona, soroll o la prova mal feta).
       No compta per a la regla i el metge la pot escoltar.
-   4. Alerta: les dues últimes gravacions vàlides per sobre del límit i la darrera ≥0,40.
-   5. L'alerta es manté fins que el metge la revisa, encara que després arribi una gravació més baixa. */
-const PRACTICE = 2, NBASE = 3, DROP = .12, f2 = x => x.toFixed(2).replace('.', ',');
+   5. Canvi: l'última gravació vàlida supera el límit. Alerta: les dues últimes el superen (canvi confirmat).
+   6. A part, la puntuació absoluta ≥0,14 és el punt de tall amb sensibilitat del 80% per a deglució ≤2 a VOC-ALS
+      (especificitat 65%): s'informa, però no dispara l'alerta (és triatge, no diagnòstic; Motta 2026).
+   7. L'alerta es manté fins que el metge la revisa, encara que després arribi una gravació més baixa. */
+const PRACTICE = 2, NBASE = 3, MDC = .32, DROP = MDC, ZONE = .14, f2 = x => x.toFixed(2).replace('.', ',');
 function voiceFlags(p){
   const s = p.voice, out = [], valid = [];
   s.forEach((x,i)=>{
@@ -445,23 +456,24 @@ function voiceFlags(p){
 function voiceStatus(p){
   const s = p.voice || [], {flags, valid} = voiceFlags(p), need = PRACTICE + NBASE;
   if (valid.length < need) return {level:'none', flags, valid, text:`Construint la referència personal (${valid.length} de ${need} gravacions vàlides; les ${PRACTICE} primeres són de pràctica).`};
-  const base = valid.slice(PRACTICE, need).map(i=>s[i]), mu = base.reduce((a,b)=>a+b)/NBASE;
-  const sd = Math.max(.03, Math.sqrt(base.reduce((a,b)=>a+(b-mu)**2,0)/(NBASE-1))), lim = mu + 2*sd;
-  const ruleAt = k => { const v = valid.slice(0, k+1).slice(-2); return v.length===2 && valid.indexOf(v[0]) >= need && v.every(i=>s[i]>lim) ? (s[v[1]] >= .40 ? 'alert' : 'warn') : null; };
+  const base = valid.slice(PRACTICE, need).map(i=>s[i]), mu = base.reduce((a,b)=>a+b)/NBASE, lim = mu + MDC;
+  const ruleAt = k => { if (k < need || s[valid[k]] <= lim) return null; return k-1 >= need && s[valid[k-1]] > lim ? 'alert' : 'warn'; };
   const reviewed = p.reviewedN || 0;
   const alertAt = valid.findIndex((i,k)=>i >= reviewed && k >= need && ruleAt(k)==='alert');
   const lastK = valid.length-1, lastRule = ruleAt(lastK), lastFlag = flags[s.length-1];
-  const base_txt = `referència personal ${pct(mu)} ± ${pct(sd)}`;
+  const base_txt = `referència personal ${f2(mu)} + canvi mínim detectable ${f2(MDC)}`;
   const flagTxt = lastFlag ? ` L'última gravació no és comparable (${lastFlag}): escolta-la abans de treure conclusions.` : '';
+  const lastV = s[valid[valid.length-1]];
+  const zoneTxt = lastV >= ZONE ? ` La puntuació actual (${f2(lastV)}) és a la zona de risc (≥${f2(ZONE)}: hi cauen 8 de cada 10 persones amb deglució ≤2 a VOC-ALS i 1 de cada 3 sense).` : '';
   if (alertAt >= 0){
     const i = valid[alertAt], still = lastRule==='alert';
-    return {level:'alert', mu, sd, lim, flags, valid, since:i, text: still
-      ? `Les dues últimes gravacions vàlides superen la ${base_txt} i la puntuació actual és alta.${flagTxt}`
+    return {level:'alert', mu, lim, flags, valid, since:i, text: still
+      ? `Les dues últimes gravacions vàlides superen la ${base_txt}: canvi més gran que l'error de mesura, confirmat.${zoneTxt}${flagTxt}`
       : `Alerta pendent de revisar des del ${fmt(p.vdates[i])} (puntuació ${f2(s[i])}). Les gravacions posteriors no l'anul·len soles.${flagTxt}`};
   }
-  if (lastRule) return {level:'warn', mu, sd, lim, flags, valid, text:`Canvi sostingut respecte a la ${base_txt}.${flagTxt}`};
-  if (lastFlag) return {level:'check', mu, sd, lim, flags, valid, text:flagTxt.trim()};
-  return {level:'ok', mu, sd, lim, flags, valid, text:`Estable respecte a la ${base_txt}.`};
+  if (lastRule) return {level:'warn', mu, lim, flags, valid, text:`L'última gravació supera la ${base_txt}. Cal una segona gravació per confirmar-ho.${zoneTxt}${flagTxt}`};
+  if (lastFlag) return {level:'check', mu, lim, flags, valid, text:flagTxt.trim()};
+  return {level:'ok', mu, lim, flags, valid, text:`Estable respecte a la ${base_txt}.${zoneTxt}`};
 }
 async function markReviewed(id, rerender=true){
   const p = byId(id); p.reviewedN = p.voice.length;
@@ -530,15 +542,18 @@ async function renderList(){
   const rows = [];
   for (const p of PATIENTS){
     const pr = await predict(p, STATE.target, p.visits.length-1), c6 = pr.cif?.[6], s = voiceStatus(p);
-    rows.push({p, n:c6?.[0], r:c6?.[1], c12:pr.cif?.[12], status:pr.status, s,
-      prio:(s.level==='alert'?3:s.level==='warn'?2:s.level==='check'?1:0)*10 + (c6 ? c6[0]+c6[1] : 0)});
+    const nx = pr.next?.status==='ok' ? pr.next : null, nx6 = nx ? nx.risk['6'] : 0;
+    rows.push({p, n:c6?.[0], r:c6?.[1], c12:pr.cif?.[12], status:pr.status, s, nx,
+      prio:(s.level==='alert'?3:s.level==='warn'?2:s.level==='check'?1:0)*10 + (c6 ? c6[0]+c6[1] : nx6)});
   }
   rows.sort((a,b)=>b.prio-a.prio);
   const bar = (x,c)=>`<div class="row" style="gap:8px"><div class="bar"><span style="width:${Math.min(100,100*x/0.6)}%;background:${c}"></span></div>${pct(x)}</div>`;
   document.getElementById('ptable').innerHTML = rows.map(r=>{
     const last = r.p.visits[r.p.visits.length-1], d = new Date(+new Date(r.p.start) + last.day*DAY);
     return `<tr class="click" onclick="openPatient('${r.p.id}')"><td><b>${r.p.name}</b><div class="small muted">${r.p.age} anys</div></td><td>${r.p.bulbar?'Bulbar':'Espinal'}</td><td>${fmt(d)}</td>
-      <td>${r.c12?bar(r.n,'var(--nut)'):'—'}</td><td>${r.c12?bar(r.r,'var(--resp)'):'—'}</td><td>${r.c12?orderText(r.c12).short:riskStatus[r.status]}</td><td>${VBADGE[r.s.level]}</td></tr>`;
+      <td>${r.c12?bar(r.n,'var(--nut)'):r.nx?.event==='nutrition'?bar(r.nx.risk['6'],'var(--nut)'):r.nx?'<span class="small muted">ja consta</span>':'—'}</td>
+      <td>${r.c12?bar(r.r,'var(--resp)'):r.nx?.event==='respiration'?bar(r.nx.risk['6'],'var(--resp)'):r.nx?'<span class="small muted">ja consta</span>':'—'}</td>
+      <td>${r.c12?orderText(r.c12).short:r.nx?'<span class="small">Queda '+(r.nx.event==='nutrition'?'la nutrició':'la respiració')+'</span>':riskStatus[r.status]}</td><td>${VBADGE[r.s.level]}</td></tr>`;
   }).join('');
 }
 function orderText(c12){
@@ -573,8 +588,15 @@ async function renderDetail(){
   document.getElementById('btn-fam').classList.toggle('hidden', !pr.cif);
   for (const id of ['risk-kpis','risk-charts','risk-factors']) document.getElementById(id).classList.toggle('hidden', !pr.cif);
   if (!pr.cif){
-    document.getElementById('d-headline').textContent = riskStatus[pr.status];
-    document.getElementById('d-headline-sub').textContent = '';
+    const nx = pr.next, name = e => e==='nutrition' ? nn.toLowerCase() : (nec ? 'capacitat vital <50%' : 'VNI');
+    if (nx && nx.status==='ok'){
+      // Ja consta una fita: risc de l'altra amb el model d'un sol esdeveniment (el de cinc estats no cobreix aquestes visites).
+      document.getElementById('d-headline').innerHTML = `Ja consta ${name(nx.observed)}. Risc de <span class="${nx.event==='nutrition'?'nut':'resp'}">${name(nx.event)}</span> en 6 mesos: <b>${pct(nx.risk['6'])}</b> <span class="muted" style="font-size:16px">(${pct(nx.risk['12'])} en 12 mesos)</span>.`;
+      document.getElementById('d-headline-sub').textContent = `Model d'un sol esdeveniment, per als pacients que ja han tingut la primera fita (el de cinc estats no els cobreix). Validació interna en aquests pacients: ${SINGLE_NOTE[t][nx.event]}. Menys precís que abans de la primera fita.`;
+    } else {
+      document.getElementById('d-headline').textContent = nx && nx.status==='missing_vc_pct' ? `Ja consta ${name(nx.observed)}. ${riskStatus.missing_vc_pct}.` : riskStatus[pr.status];
+      document.getElementById('d-headline-sub').textContent = '';
+    }
   } else {
     const c12 = pr.cif[12], c6 = pr.cif[6];
     const o = orderText(c12);
@@ -582,7 +604,8 @@ async function renderDetail(){
     document.getElementById('d-headline-sub').textContent = nec ? 'Objectiu de necessitat: quan es creuarà el llindar funcional (deglució ≤2 o capacitat vital <50%).' : 'Objectiu de procediment: gastrostomia o ús de VNI deduïts de l\'ALSFRS-R (reflecteixen també decisions).';
     document.getElementById('k-nut-l').textContent = nn + ' primer · 12 m'; document.getElementById('k-resp-l').textContent = rn + ' primer · 12 m';
     document.getElementById('k-nut').textContent = pct(c12[0]); document.getElementById('k-resp').textContent = pct(c12[1]);
-    document.getElementById('k-nut6').textContent = pct(c6[0]) + ' a 6 mesos'; document.getElementById('k-resp6').textContent = pct(c6[1]) + ' a 6 mesos';
+    const anyTxt = k => pr.any ? ` · <b>${pct(pr.any['12'][k])}</b> en qualsevol ordre (12 m)` : '';
+    document.getElementById('k-nut6').innerHTML = pct(c6[0]) + ' a 6 mesos' + anyTxt(0); document.getElementById('k-resp6').innerHTML = pct(c6[1]) + ' a 6 mesos' + anyTxt(1);
     document.getElementById('k-both').textContent = pct(pr.both);
     document.getElementById('k-order').innerHTML = o.short; document.getElementById('k-order-sub').textContent = o.p ? 'condicionat a que n\'arribi alguna' : 'risc absolut baix';
     document.getElementById('calib-note').textContent = pr.demo ? 'Mode demostració: corbes il·lustratives.' :

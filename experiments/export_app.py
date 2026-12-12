@@ -15,7 +15,11 @@ from experiments.audit_voice import DEST
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sense-analitiques', action='store_true')
+    parser.add_argument('--separats', action='store_true',
+                        help='Models d\'un sol esdeveniment (45 variables) per als pacients que ja han tingut l\'altre')
     args = parser.parse_args()
+    if args.separats:
+        return export_separats()
     features, version, filename = BASE, 1, 'clinical.joblib'
     if args.sense_analitiques:
         from experiments.anticipacio_app import FORM
@@ -37,6 +41,30 @@ def main():
     try:
         joblib.dump(dict(version=version,features=features,models=models), path,compress=3)
         os.replace(path, DEST/filename)
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def export_separats():
+    """single_form.joblib: un XGBoost per esdeveniment (contra la mort), 45 variables, tots els landmarks
+    d'entrenament. Validació: experiments/exp12_separats.py."""
+    from experiments.anticipacio_app import FORM
+    from src.train_final import make_xgb
+    DEST.mkdir(parents=True, exist_ok=True)
+    bundle = fp.load_split_bundle('data_proc/train')
+    models = {}
+    for ev in ('gastro_proc', 'vni_proc', 'deglucio2', 'vc50'):
+        lm = fp.build_landmarks(bundle, ev, censor_mode='mid')
+        assert set(lm.fold) == set(range(5))
+        x, y = fp.expandeix(lm, FORM)
+        models[ev] = make_xgb(ev, n_jobs=8).fit(x, y)
+        print(ev, lm.subject_id.nunique(), len(lm), flush=True)
+    with NamedTemporaryFile(dir=DEST, delete=False) as tmp:
+        path = tmp.name
+    try:
+        joblib.dump(dict(version=1, features=FORM, models=models), path, compress=3)
+        os.replace(path, DEST/'single_form.joblib')
     finally:
         if os.path.exists(path):
             os.unlink(path)

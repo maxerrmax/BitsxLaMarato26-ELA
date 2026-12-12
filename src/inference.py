@@ -23,6 +23,8 @@ MEASURES = {'weight_kg':(25,250),'fvc_l':(.2,8),'svc_l':(.2,8),'fvc_pct':(5,200)
 def _load(name):
     if name == 'clinical' and (MODELS/'clinical_form.joblib').is_file():
         return joblib.load(MODELS/'clinical_form.joblib')
+    if name == 'single':
+        return joblib.load(MODELS/'single_form.joblib')
     return joblib.load(MODELS/(name+'.joblib'))
 
 
@@ -90,17 +92,42 @@ def visit_features(case):
     return fp.build_landmarks(b,None)
 
 
-def target_status(visits, target):
+SINGLE = {'joint_proc': ('gastro_proc', 'vni_proc'), 'joint_nec': ('deglucio2', 'vc50')}
+
+
+def observed_events(visits, target):
+    """(nutrició ja observada, respiració ja observada, hi ha alguna CV en %)."""
+    # L'etiquetatge agrupa FVC i SVC del mateix dia pel màxim disponible.
+    vc = [max(pcts) for v in visits
+          if (pcts := [v[k] for k in ('fvc_pct', 'svc_pct') if v.get(k) is not None])]
     if target == 'joint_proc':
-        reached = any(v['tube'] or v['q3'] <= 1 or v['r3'] <= 3 for v in visits)
-    else:
-        # L'etiquetatge agrupa FVC i SVC del mateix dia pel màxim disponible.
-        vc = [max(pcts) for v in visits
-              if (pcts := [v[k] for k in ('fvc_pct', 'svc_pct') if v.get(k) is not None])]
-        reached = any(v['q3'] <= 2 for v in visits) or any(t < 50 for t in vc)
-        if not reached and not vc:
-            return 'missing_vc_pct'
-    return 'already_observed' if reached else 'ok'
+        return any(v['tube'] or v['q3'] <= 1 for v in visits), any(v['r3'] <= 3 for v in visits), bool(vc)
+    return any(v['q3'] <= 2 for v in visits), any(t < 50 for t in vc), bool(vc)
+
+
+def target_status(visits, target):
+    nut, resp, has_vc = observed_events(visits, target)
+    if nut or resp:
+        return 'already_observed'
+    return 'missing_vc_pct' if target == 'joint_nec' and not has_vc else 'ok'
+
+
+def remaining_event(x, visits, target):
+    """Si ja consta una sola de les dues fites, risc de l'altra amb el model d'un sol esdeveniment (contra la
+    mort). El model de cinc estats no cobreix aquestes visites. Validació: experiments/exp12_separats.py."""
+    nut, resp, has_vc = observed_events(visits, target)
+    if nut == resp or not (MODELS/'single_form.joblib').is_file():
+        return None
+    k = 0 if resp else 1                      # l'esdeveniment que encara no ha passat
+    out = dict(observed='respiration' if resp else 'nutrition', event='nutrition' if resp else 'respiration',
+               model='single')
+    if target == 'joint_nec' and k == 1 and not has_vc:
+        return dict(out, status='missing_vc_pct')
+    bundle = _load('single')
+    c = fp.cif(bundle['models'][SINGLE[target][k]], x, bundle['features'], n_classes=3)[0]
+    out.update(status='ok', risk={str(h): float(c[h-1, 1]) for h in (3, 6, 12)},
+               death_first={str(h): float(c[h-1, 2]) for h in (3, 6, 12)})
+    return out
 
 
 def predict(case):
@@ -112,16 +139,22 @@ def predict(case):
         status = target_status(visits, target)
         if status != 'ok':
             result[target] = {'status': status}
+            if status == 'already_observed' and (rest := remaining_event(x, visits, target)):
+                result[target]['next'] = rest
             continue
         # Totes les xifres surten del mateix model de cinc estats: així P(tots dos) <= P(algun primer esdeveniment).
-        p, both, _ = predict_states(models['states'],x,bundle['features'])
-        p, both = p[0], both[0]
-        horizons = {}
+        p, both, _, ever = predict_states(models['states'],x,bundle['features'],ever=True)
+        p, both, ever = p[0], both[0], ever[0]
+        horizons, any_order = {}, {}
         for h in (3,6,12):
             _,n,r,m = p[h-1]
             horizons[str(h)] = dict(nutrition_first=float(n),respiration_first=float(r),
                                    death_first=float(m),event_free=float(1-n-r-m))
-        result[target] = dict(status='ok',model='states',clinical=horizons,states_both_12m=float(both[-1]))
+            # Cada esdeveniment abans de h mesos, sigui el primer o el segon (exp11_marginal_r1r2). No sumen 1:
+            # nutrition + respiration = nutrition_first + respiration_first + tots dos.
+            any_order[str(h)] = dict(nutrition=float(ever[h-1,0]),respiration=float(ever[h-1,1]))
+        result[target] = dict(status='ok',model='states',clinical=horizons,any_order=any_order,
+                              states_both_12m=float(both[-1]))
     return result
 
 

@@ -136,11 +136,71 @@ Font: `results/test_app/resum.txt` i `metriques.csv`. Script: `experiments/exp10
 - **Limitació important, inici bulbar:** nutrició 0,805 [0,757–0,849] al procediment i **0,667 [0,541–0,779]** a la necessitat (60 casos), amb el risc infraestimat (35,6% predit contra 40,7% observat). En pacients bulbars, el model ordena pitjor qui arribarà abans a deglució ≤2. Cal dir-ho.
 - **Només FVC% (els camps de la demo):** el procediment es manté (0,918 i 0,827). A la necessitat la discriminació baixa (0,844 i 0,829) i **el risc queda infraestimat** (8,9% predit contra 12,6% observat; 10,2% contra 14,9%). Les xifres de l'objectiu de necessitat dels pacients de la demo són, doncs, conservadores.
 
+## L. Gastrostomia o VNI "en qualsevol ordre" i prova sense R1/R2 (12/12, validació creuada, sense tocar el test)
+Font: `results/exp11_marginal_r1r2/resum.txt`, `marginal.csv` i `sense_r1r2.csv`. Script: `python -m experiments.exp11_marginal_r1r2 fit` i `summary`. Mateixos folds i visites que als blocs A i J (el model complet reprodueix exactament 0,905 / 0,853 / 0,878 i 0,878 / 0,908 / 0,870).
+
+**1. P(esdeveniment en 12 mesos, sigui el primer o el segon).** Surt del mateix model de cinc estats (`predict_states(..., ever=True)`), sense entrenar res. Ara és a la fitxa ("en qualsevol ordre") i a `predict` (bloc `any_order`).
+
+| Esdeveniment, 12 m | AUC [IC95%] | Predit / observat (IPCW) | ECE | Casos (dels quals, com a 2n) | "Primer" sol prediria |
+|---|---|---|---|---|---|
+| Gastrostomia | 0,861 [0,849–0,874] | 16,9% / 17,3% | 0,013 | 2.792 (472) | 13,4% |
+| VNI | 0,803 [0,790–0,818] | 20,4% / 19,7% | 0,024 | 3.271 (367) | 18,0% |
+| Deglució ≤2 | 0,831 [0,810–0,850] | 27,6% / 28,5% | 0,020 | 1.856 (468) | 18,9% |
+| CV <50% | 0,859 [0,841–0,876] | 31,7% / 31,3% | 0,033 | 1.993 (353) | 25,5% |
+
+- A 6 mesos: gastrostomia 0,886, VNI 0,831, deglució 0,864, CV 0,892 (ECE 0,008–0,018).
+- **Missatge:** està ben calibrat i respon la pregunta directa del metge. Si només mirem "primer", infraestimem la necessitat de gastrostomia (13,4% contra 17,3%) i sobretot la de deglució ≤2 (18,9% contra 28,5%), perquè entre un 11% i un 25% dels casos hi arriben després de l'altra fita.
+- Coherència: P(nutrició) + P(respiració) = P(nutrició primer) + P(respiració primer) + P(tots dos), amb un error de 10⁻¹⁶ (test `tests/test_states_coherence.py`).
+- **Límit:** el resultat observat requereix datar la segona fita al punt mig de l'interval; les visites censurades abans de l'any queden fora de l'AUC i es corregeixen amb IPCW al calibratge.
+
+**2. Possible fuga per R1/R2** (dispnea i ortopnea, que podrien estar influïdes per la VNI). Es reentrena el model sense `disp`, `R_2_Orthopnea` ni `pend_disp` (42 variables):
+
+| Objectiu | Nutrició 6 m | Respiració 6 m | Ordre 12 m |
+|---|---|---|---|
+| Procediment: app → sense R1/R2 | 0,905 → 0,906 | 0,853 → **0,838** (−0,015 [−0,019, −0,011]) | 0,878 → 0,873 |
+| Necessitat: app → sense R1/R2 | 0,878 → 0,877 | 0,908 → 0,908 | 0,870 → 0,870 |
+
+- **Missatge:** el model no depèn de R1/R2. Sense aquestes preguntes, la VNI perd 0,015 i continua per sobre del Cox complet (0,798). A la necessitat (CV <50%, que no depèn de la VNI) no canvien res. La dispnea i l'ortopnea són símptomes reals que anticipen la VNI; si hi hagués una fuga, la caiguda seria molt més gran.
+
+## M. Models separats (un per fita) contra el model de cinc estats (12/12, validació creuada, sense tocar el test)
+Font: `results/exp12_separats/resum.txt`, `mateixes_visites.csv` i `despres_primer.csv`. Script: `python -m experiments.exp12_separats fit` i `summary`. Mateixes 45 variables i folds; el model separat és l'XGBoost de riscos competitius (fita contra mort) amb els paràmetres congelats de `src/train_final.py`.
+
+**1. Mateixes visites i mateix resultat ("en qualsevol ordre", bloc L).** Diferència separat − cinc estats:
+
+| Fita | 6 m | 12 m |
+|---|---|---|
+| Gastrostomia | 0,885 contra 0,886 (−0,002 [−0,003, +0,000]) | 0,861 contra 0,861 (+0,000) |
+| VNI | 0,830 contra 0,831 (−0,001) | 0,801 contra 0,803 (−0,002) |
+| Deglució ≤2 | 0,864 contra 0,864 (−0,001) | 0,831 contra 0,831 (+0,001) |
+| CV <50% | 0,892 contra 0,892 (−0,000) | 0,866 contra 0,859 (+0,007 [+0,001, +0,012]) |
+
+- **Empat.** L'antic "els separats són millors" (0,892 i 0,850 a l'exp2) venia de comparar visites diferents: els separats inclouen visites posteriors a l'altra fita.
+- El model separat sobreestima lleugerament (gastrostomia: 18,1% predit contra 17,3% observat; el de cinc estats, 16,9%).
+- **Si es mostressin junts, es contradirien:** en un 10–31% de les visites, el separat dona menys probabilitat "en qualsevol ordre" que la del cinc estats "primer", cosa impossible.
+- **Decisió:** a la fitxa, totes les xifres abans de la primera fita surten del model de cinc estats.
+
+**2. Quan ja consta una fita** (el model de cinc estats no hi prediu res). Ara l'app fa servir el model separat de l'altra fita (`single_form.joblib`, `next` a `predict` i a `/api/predict`):
+
+| Ja consta… | Risc de… | Visites (casos a 6 m) | AUC 6 m [IC95%] | AUC 12 m | Predit / observat 6 m |
+|---|---|---|---|---|---|
+| VNI | gastrostomia | 1.894 (306) | 0,827 [0,784–0,868] | 0,822 | 21,2% / 25,6% |
+| gastrostomia | VNI | 1.517 (201) | 0,747 [0,694–0,799] | 0,653 | 18,1% / 18,5% |
+| CV <50% | deglució ≤2 | 1.257 (339) | 0,779 [0,729–0,828] | 0,834 | 37,9% / 38,4% |
+| deglució ≤2 | CV <50% | 1.653 (264) | 0,871 [0,836–0,903] | 0,924 | 27,9% / 31,0% |
+
+- **Missatge:** dona una xifra útil just quan la guia EAN demana plantejar la gastrostomia amb la VNI ja posada (0,83). En aquests pacients és menys precís que abans de la primera fita, i la gastrostomia després de VNI queda infraestimada (21% contra 26%).
+- La VNI després de la gastrostomia és la més feble (0,75 a 6 m; 0,65 a 12 m): la fitxa ho diu i hi posa el 12 m només com a orientació.
+
 ## H. Veu (VOC-ALS, 102 persones amb ELA, 18 amb Q3 ≤ 2)
 - V0: AUC 0,808, p = 0,0099 amb 100 permutacions que repeteixen tot el pipeline (`results/audit/voice.tsv`).
 - V5 (el de l'app, entrenat amb soroll): 0,815 net; 0,814 amb so de mòbil simulat, on V0 cau a 0,581 (`results/audio_stress/comparison.tsv`). V5 es va triar entre 7 variants: l'AUC té un lleuger optimisme de selecció.
 - És transversal: estima la deglució d'avui, no prediu quan arribarà la gastrostomia. Ni VOC-ALS ni PRO-ACT es poden enllaçar.
-- **Alerta de veu:** regla hipotètica, no validada longitudinalment. Els llindars (2 de pràctica, referència la 3a–5a, mitjana + 2 DE, ≥0,40, salt >0,12) són decisió de l'equip.
+- **Alerta de veu:** regla hipotètica, no validada longitudinalment. Regla de l'app des del 12/12 al vespre, basada en dades: 2 gravacions de pràctica; referència = mitjana de la 3a–5a; límit = referència + **MDC95 (0,32)**; **canvi** = l'última per sobre del límit, **alerta** = les dues últimes per sobre; **no comparable** si baixa més d'un MDC95 o té mala qualitat; puntuació ≥**0,14** = zona de risc (informativa). Abans era: mitjana + 2 DE, ≥0,40 i salt >0,12.
+- **Llindars a partir de dades (12/12, APLICATS a l'app).** Font: `results/veu_llindars/resum.txt`, `llindars.csv`, `mdc.csv`. Script: `python -m experiments.veu_llindars`.
+  - Prediccions fora de fold del model de l'app (V5): AUC 0,815 [0,679–0,924]. Per a una sensibilitat ≥80%, el llindar és **0,14**: sensibilitat 83% (15/18) [65–100%], especificitat 65% [55–76%]. L'IC del llindar és 0,12–0,26. El 0,40 actual té sensibilitat 39% [17–63%] i especificitat 98% [94–100%].
+  - Variabilitat dins de la persona entre 4 re-gravacions **simulades** (original, sala, soroll >4,2 kHz i telèfon amb l'ajust de banda de l'app): SEM 0,114, **MDC95 = 1,96·√2·SEM = 0,32** [0,27–0,36], ICC 0,60. És més gran amb Q3 ≤2 (SEM 0,18) que amb Q3 >2 (0,09). No és test-retest real: la variabilitat entre dies serà més gran.
+  - Només per soroll, sense cap canvi real, la regla actual (ref + 2·DE) supera el límit en el 18,4% de les gravacions, i la baixada >0,12 marca com a no comparables el 4,7%. Amb límit = ref + MDC95 i baixada > MDC95: 3,9% i 1,0%.
+  - Referències (DOI facilitats per l'equip): Stipancic 2018 (10.1044/2018_JSLHR-S-17-0366), Stegmann 2024 (10.1080/21678421.2024.2371986), Stegmann 2020 (10.1159/000511671), Tabor Gray 2023 (10.1044/2022_JSLHR-22-00522), Motta 2026 (10.1007/s10072-026-09076-3), Burke 2026 (10.2196/85142).
 
 ## I. Criteris clínics: com citar-los
 - **Guia EAN 2024 (Van Damme):** parlar de la gastrostomia aviat i periòdicament; si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta; VNI per a tothom amb símptomes, signes o proves d'insuficiència respiratòria. **No dona cap llindar numèric** (ni de CV ni de pes).

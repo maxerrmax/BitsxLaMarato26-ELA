@@ -108,12 +108,15 @@ def predict(body: dict):
         raise HTTPException(400, str(e))
     status = inf.target_status(case['visits'], target)
     if status != 'ok':
-        return {'status': status}
+        rest = inf.remaining_event(x, case['visits'], target) if status == 'already_observed' else None
+        return {'status': status, 'next': rest} if rest else {'status': status}
     feats = b['features']
     model = b['models'][target]['states']
-    first, both, _ = predict_states(model, x, feats)   # un sol model: coherent per construcció
+    first, both, _, ever = predict_states(model, x, feats, ever=True)   # un sol model: coherent per construcció
     cif = [[0.0, 0.0, 0.0]] + [[float(first[0, m, k]) for k in (1, 2, 3)] for m in range(12)]
-    return {'status': 'ok', 'cif': cif, 'both': float(both[0, -1]), 'factors': _factors(model, x, feats),
+    # 'any': cada esdeveniment en 6 i 12 mesos, sigui el primer o el segon ([nutrició, respiració]).
+    any_ = {str(h): [float(ever[0, h - 1, 0]), float(ever[0, h - 1, 1])] for h in (6, 12)}
+    return {'status': 'ok', 'cif': cif, 'both': float(both[0, -1]), 'any': any_, 'factors': _factors(model, x, feats),
             'calib': _calibration(target, cif[12][:2], b['version'], case['visits']),
             'model': 'states', 'features': len(feats)}
 

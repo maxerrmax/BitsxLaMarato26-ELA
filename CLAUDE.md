@@ -20,7 +20,7 @@ Respon en **català**. Presentació al jurat: **13/12/2026**. L'equip vol guanya
   - **Metge:** agenda, llista prioritzada, fitxa amb les corbes de risc, l'ordre, el risc de tots dos esdeveniments, la trajectòria, l'explicació d'Owen del company (per què aquest risc i què ha canviat; "associacions, no causes") i el seguiment de veu amb els àudios.
   - **Pacient:** gravació guiada de 8 tasques, amb compte enrere fins al mínim (5 s per a les vocals, 3 s per al pa-ta-ka). No s'atura sola al mínim, perquè la durada de la vocal és una variable del model.
   - **Àudios:** el servidor els guarda a `data_proc/app_store/voice/<pacient>/<sessió>/`, una carpeta que el git ignora.
-  - **Alerta de veu:** les 2 primeres gravacions són de pràctica; la referència és la 3a–5a; les gravacions no comparables (baixada brusca >0,12 o mala qualitat) queden fora; l'alerta es manté fins que el metge la revisa. Els detalls i les referències són a `webapp/README.md` i a la pestanya "Com funciona el model".
+  - **Alerta de veu:** les 2 primeres gravacions són de pràctica; la referència és la 3a–5a; límit = referència + MDC95 (0,32); les gravacions no comparables (baixada > MDC95 o mala qualitat) queden fora; l'alerta es manté fins que el metge la revisa. Els detalls i les referències són a `webapp/README.md` i a la pestanya "Com funciona el model".
   - **Provada amb els models reals (12/12 a la tarda):** les 30 prediccions de l'API són monòtones, P(tots dos) ≤ suma, no hi ha errors a la consola i el circuit de veu (pujar, historial, escoltar) funciona.
 
 ## Estat a 12/12 (tarda, després de la sessió de Claude)
@@ -40,12 +40,17 @@ Respon en **català**. Presentació al jurat: **13/12/2026**. L'equip vol guanya
 - **Explicabilitat del company integrada** (push `bfe8de1`, `9c1de42`): `src/interpretabilitat.py` explica ara el model de cinc estats (paritat exacta amb `predict`). A l'app, `POST /api/explain` i a la fitxa, "Per què aquest risc" i "Què ha canviat des de la visita anterior". Els exemples, figures i PDF s'han regenerat. La comparació de mètodes de `results/interpretabilitat/*.csv` es manté amb el model de primer esdeveniment, com la va fer el company.
 - **Robustesa (exp9, local):** l'app guanya el Cox per causa en totes les mètriques (IC sense el zero); aguanta una població com PRECISION-ALS; sense espirometria, la necessitat respiratòria cau a 0,678 (l'app ja no la prediu sense CV). Xifres al bloc J de `results/xifres_presentacio.md`.
 - **Test del model de l'app (exp10): FET el 12/12, una sola vegada, autoritzat per en Marcel.** No es torna a executar (el fitxer de declaració ho impedeix). Procediment 0,917/0,858, necessitat 0,863/0,911, ben calibrat; punt feble: inici bulbar a necessitat (0,667). Bloc K de `results/xifres_presentacio.md`.
-- 38 tests (`python -m unittest discover -s tests`).
+- **"En qualsevol ordre" i R1/R2 (exp11, local, CV):** P(gastrostomia/VNI en 12 m, primer o segon) surt del model de 5 estats (`predict_states(..., ever=True)`; `any_order` a `predict`, `any` a `/api/predict`, a la fitxa). Ben calibrat (gastrostomia 16,9% contra 17,3%). Sense R1/R2, la VNI perd 0,015 i la resta igual: no hi ha fuga. Bloc L.
+- **Alerta de veu basada en dades (APLICADA, `webapp/index.html`):** límit = referència + MDC95 0,32 (Stipancic 2018; SEM entre re-gravacions simulades, `experiments/veu_llindars.py`). Canvi = 1 gravació per sobre; alerta = 2 seguides. No comparable = baixada > MDC95. Zona de risc ≥0,14 (sensibilitat 80%), només informativa. Les dades sintètiques de la Montse R. s'han ajustat perquè l'alerta es vegi. Bloc H.
+- **Models separats contra 5 estats (exp12, local, CV):** empat a les mateixes visites (Δ ≤ 0,007), però es contradirien un 10–31% de les visites, així que abans de la primera fita només hi ha el de 5 estats. Quan ja consta una fita, l'app fa servir el model separat de l'altra (`single_form.joblib`, creat amb `python -m experiments.export_app --separats`; `next` a `predict` i a l'API). Gastrostomia després de la VNI 0,83, VNI després de la gastrostomia 0,75. Bloc M.
+- **Guia fàcil:** `docs/Guia_facil_ELA.pdf` (`python -m experiments.guia_facil_pdf`). Correccions al resum del company: `docs/correccions_resum.md`.
+- 40 tests (`python -m unittest discover -s tests`).
 
 ## Engegar l'app (PowerShell, des de l'arrel)
 ```powershell
 pip install fastapi uvicorn python-multipart
 python -m experiments.export_app --sense-analitiques   # crea data_proc\models\app\clinical_form.joblib (45 variables) si no hi és
+python -m experiments.export_app --separats   # single_form.joblib: risc de la segona fita quan la primera ja consta
 python -m experiments.voice_local     # model de veu (voice_aug.joblib) si no hi és
 uvicorn webapp.server:app --reload    # http://127.0.0.1:8000
 ```

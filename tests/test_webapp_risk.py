@@ -20,7 +20,23 @@ class WebRiskTest(unittest.TestCase):
         return self.endpoint({'case': self.case, 'target': target})
 
     def test_api_already_observed_in_history(self):
+        from src.inference import MODELS
         self.case['visits'][0]['tube'] = True
+        out = self.predict('joint_proc')
+        self.assertEqual(out['status'], 'already_observed')
+        if not (MODELS/'single_form.joblib').is_file():
+            self.assertEqual(out, {'status': 'already_observed'})
+            return
+        # Ja porta sonda: el risc que queda és el de la VNI, amb el model d'un sol esdeveniment.
+        nx = out['next']
+        self.assertEqual((nx['status'], nx['observed'], nx['event']), ('ok', 'nutrition', 'respiration'))
+        r = [nx['risk'][h] for h in ('3', '6', '12')]
+        self.assertTrue(0 <= r[0] <= r[1] <= r[2] <= 1)
+        self.assertTrue(all(nx['risk'][h] + nx['death_first'][h] <= 1 + 1e-9 for h in ('3', '6', '12')))
+
+    def test_api_both_observed_has_no_next(self):
+        self.case['visits'][0]['tube'] = True
+        self.case['visits'][-1]['r3'] = 2
         self.assertEqual(self.predict('joint_proc'), {'status': 'already_observed'})
 
     def test_api_missing_vc(self):
