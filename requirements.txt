@@ -7,3 +7,6 @@ openpyxl
 lifelines
 scikit-learn
 joblib
+xgboost
+streamlit
+praat-parselmouth

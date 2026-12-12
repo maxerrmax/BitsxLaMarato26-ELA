@@ -26,3 +26,20 @@ venv/
 # MareNostrum 5
 /.ssh
 marenostrum5.md
+!results/experiments/exp4_fuites/*.csv
+!results/veu/*.csv
+
+# Auditoria 1–5. Exclusivament taules agregades.
+*.wav
+!results/audit_veu/dsp.csv
+!results/audit_veu/praat.csv
+!results/audit_veu/durada.csv
+!results/pont/metriques.csv
+!results/sense_assaig/final_*metrics.csv
+!results/sense_assaig/final_test_subgroups.csv
+!results/sense_assaig/final_test_calibration.csv
+!results/sense_assaig/alert_timing_test.csv
+!results/sense_assaig/app.csv
+!results/mort/metriques.csv
+!results/bulbar/metriques.csv
+!results/bulbar/coeficients.csv

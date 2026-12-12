@@ -7,7 +7,8 @@ Inclou avaluacio de discrimacio, calibracio (Aalen-Johansen), baselines publicat
 Respiracio abans que Nutricio) i finestra clinica d'alerta (Lead-Time).
 
 Us:
-    python src/train_final.py --data-proc data_proc --out-dir results/final --models-out data_proc/models/final_models.joblib --n-jobs 8
+    python -m src.train_final --app-only
+    Només per a l'avaluació declarada a MN5, --avaluacio-final en lloc de --app-only.
 """
 from __future__ import annotations
 
@@ -59,7 +60,10 @@ from src.features_pipeline import (  # noqa: E402
 warnings.filterwarnings("ignore")
 
 # ------------------------------------------------------------------ Configuracio congelada
-FEATS: list[str] = list(FEATURE_SETS["v5_full"])
+FEATURE_SET = "v5_sense_assaig"
+EXCLUDED = {"branca_activa", "mesos_estudi", "n_visites"}
+FEATS = [c for c in FEATURE_SETS["v5_full"] if c not in EXCLUDED]
+assert len(FEATS) == 58
 INDIVIDUAL_TARGETS = ("gastro_proc", "deglucio2", "pes5", "vni_proc", "vc50")
 JOINT_TARGETS = ("joint_proc", "joint_nec")
 ALERT_TAUS = (0.10, 0.15, 0.20, 0.25, 0.30, 0.40)
@@ -597,10 +601,34 @@ def plot_alert_timing(alert_df: pd.DataFrame, plots_dir: str) -> None:
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Entrenament final congelat (100% train) i avaluacio unica sobre test.")
     ap.add_argument("--data-proc", default="data_proc")
-    ap.add_argument("--out-dir", default="results/final")
+    ap.add_argument("--out-dir", default="results/sense_assaig")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--app-only", action="store_true", help="Només train, refà els models del tauler")
+    mode.add_argument("--avaluacio-final", action="store_true", help="Única avaluació de la versió congelada")
     ap.add_argument("--models-out", default="data_proc/models/final_models.joblib")
     ap.add_argument("--n-jobs", type=int, default=8)
     return ap.parse_args()
+
+
+def train_app(train_bundle, path, jobs):
+    """Reajust local, sense transportar paquets de MN5 ni obrir test."""
+    bundle = dict(feature_set=FEATURE_SET, features=FEATS, H=H, individual={}, joint={})
+    for target in ("gastro_proc", "vni_proc", "deglucio2", "vc50", *JOINT_TARGETS):
+        print(f"App · {target}", flush=True)
+        lm = build_landmarks(train_bundle, target=target, censor_mode="mid")
+        x, y = expandeix(lm, FEATS, H=H)
+        if target in JOINT_TARGETS:
+            sp = FROZEN_JOINT_PARAMS["spline_gam"]
+            bundle["joint"][target] = {
+                "hgb": make_hgb_joint().fit(x,y),
+                "xgb": make_xgb_joint(n_jobs=jobs).fit(x,y),
+                "spline_gam": make_spline_gam(int(sp["n_knots"]),float(sp["C"]),FEATS).fit(x,y),
+            }
+        else:
+            bundle["individual"][target] = {"hgb_mono":make_hgb_mono(target,FEATS).fit(x,y)}
+        del x, y, lm
+    joblib.dump(bundle, path+".tmp")
+    os.replace(path+".tmp", path)
 
 
 def main() -> None:
@@ -617,9 +645,19 @@ def main() -> None:
     if models_dir:
         os.makedirs(models_dir, exist_ok=True)
 
-    print(f"Carregant train ({train_dir}) i test ({test_dir})...", flush=True)
+    print(f"Carregant train ({train_dir})...", flush=True)
     train_bundle = load_split_bundle(train_dir)
+    train_pac = train_bundle["pac"]
+    assert len(train_pac)==7800 and train_pac.index.is_unique and set(train_pac.fold)==set(range(5))
+    if args.app_only:
+        train_app(train_bundle, args.models_out, args.n_jobs)
+        return
+    with open(os.path.join(args.out_dir, "avaluacio_declarada.txt"), "x", encoding="utf8") as fh:
+        fh.write("Simplificació prèvia segons exp4, sense branca_activa, mesos_estudi ni n_visites.\n"
+                 "Mateixos paràmetres congelats. Una avaluació en el test històric, sense selecció posterior.\n")
     test_bundle = load_split_bundle(test_dir)
+    test_pac = test_bundle["pac"]
+    assert len(test_pac)==1951 and test_pac.index.is_unique and train_pac.index.intersection(test_pac.index).empty
 
     test_metrics_rows: list[dict] = []
     joint_metrics_rows: list[dict] = []
@@ -817,7 +855,7 @@ def main() -> None:
             for k in (1, 2, 3):
                 row = {
                     "target": target,
-                    "feature_set": "v5_full",
+                    "feature_set": FEATURE_SET,
                     "model": mod_name,
                     "cause": k,
                     "cause_name": cause_names[k],
@@ -866,7 +904,7 @@ def main() -> None:
     plot_alert_timing(df_alert_timing, plots_dir)
 
     bundle_out = {
-        "feature_set": "v5_full",
+        "feature_set": FEATURE_SET,
         "features": FEATS,
         "ackrivo_features": ACKRIVO_FEATS,
         "H": H,
@@ -881,6 +919,11 @@ def main() -> None:
         "train_medians": train_medians,
     }
     joblib.dump(bundle_out, args.models_out)
+    with open(os.path.join(args.out_dir,"resum.txt"),"w",encoding="utf8") as fh:
+        fh.write(f"{FEATURE_SET} · {len(FEATS)} variables · train 7800 · test històric 1951.\n")
+        fh.write("Procediments inferits. Els models de necessitat tenen objectius diferents.\n")
+        fh.write(df_test_metrics.query("horizon_m == 6 and subset == 'all'").drop(columns="params_json").round(5).to_string(index=False))
+        fh.write("\n"+df_joint_metrics.round(5).to_string(index=False)+"\n")
 
     print("\n=== Resum Test Hold-Out (6m, subset=all) ===", flush=True)
     m6 = df_test_metrics[(df_test_metrics["horizon_m"] == 6) & (df_test_metrics["subset"] == "all")]

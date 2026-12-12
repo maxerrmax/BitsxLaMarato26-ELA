@@ -6,9 +6,9 @@ from src.inference import MODELS, predict_voice, vf
 
 
 class VoiceSmoke(unittest.TestCase):
-    @unittest.skipUnless((MODELS/'voice_aug.joblib').exists() and Path('data/ELA').exists(),'àudio i models locals')
+    @unittest.skipUnless((MODELS/'voice_aug.joblib').exists() and Path('data').exists(),'àudio i models locals')
     def test_inference_agrees_with_training_extractor(self):
-        directory, = Path('data/ELA').glob('*VOC-ALS*')
+        directory = next(Path('data').rglob('PZ*_phonationA.wav')).parent
         sid = sorted(directory.glob('PZ*_phonationA.wav'))[0].stem.split('_')[0]
         paths = {task:directory/f'{sid}_{task}.wav' for task in vf.VOWEL_TASKS+vf.DDK_TASKS}
         for robust,mode in [(False,'V0'),(True,'V5')]:

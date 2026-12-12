@@ -1,0 +1,29 @@
+PRO-ACT. CV per pacient, només entrenament. AUC amb controls lliures a l'horitzó.
+XGBoost reajustat per política i fold. Mateixos pacients i visites.
+Només si la mort guanya i és posterior a l'última ALSFRS, es censura en aquella visita.
+Incidència AJ i ECE per decils sobre visites. AUC buida si hi ha menys de 10 casos o controls.
+     model   versio      causa  mesos  n_pac  n_lm  pac_afectats  lm_afectats     auc     ece    pred      aj  events
+joint_proc original   nutricio      6   7136 27418          1028         3445 0.89633 0.00462 0.08674 0.08633    1903
+joint_proc original   nutricio     12   7136 27418          1028         3445 0.88816 0.00575 0.14482 0.14814    2736
+joint_proc original respiracio      6   7136 27418          1028         3445 0.85231 0.00761 0.09528 0.09362    2065
+joint_proc original respiracio     12   7136 27418          1028         3445 0.85960 0.01430 0.16591 0.15725    2923
+joint_proc original       mort      6   7136 27418          1028         3445 0.91076 0.00908 0.06512 0.06172    1329
+joint_proc original       mort     12   7136 27418          1028         3445 0.87605 0.01245 0.14531 0.15154    2512
+joint_proc  censura   nutricio      6   7136 27418          1028         3445 0.90341 0.00448 0.09892 0.09229    1903
+joint_proc  censura   nutricio     12   7136 27418          1028         3445 0.89983 0.00898 0.17693 0.16872    2736
+joint_proc  censura respiracio      6   7136 27418          1028         3445 0.85750 0.00951 0.10554 0.10006    2065
+joint_proc  censura respiracio     12   7136 27418          1028         3445 0.87100 0.01736 0.19247 0.17876    2923
+joint_proc  censura       mort      6   7136 27418          1028         3445     NaN 0.00221 0.00248 0.00025       5
+joint_proc  censura       mort     12   7136 27418          1028         3445     NaN 0.00425 0.00467 0.00040       7
+ joint_nec original   nutricio      6   4455 13991           266          788 0.87479 0.00794 0.16777 0.16857    1702
+ joint_nec original   nutricio     12   4455 13991           266          788 0.86528 0.01504 0.26647 0.27409    2249
+ joint_nec original respiracio      6   4455 13991           266          788 0.88991 0.00792 0.13077 0.13407    1341
+ joint_nec original respiracio     12   4455 13991           266          788 0.87408 0.01602 0.21398 0.22134    1793
+ joint_nec original       mort      6   4455 13991           266          788 0.90308 0.00642 0.03196 0.02885     275
+ joint_nec original       mort     12   4455 13991           266          788 0.84253 0.01475 0.07317 0.07750     514
+ joint_nec  censura   nutricio      6   4455 13991           266          788 0.87835 0.00684 0.17823 0.17476    1702
+ joint_nec  censura   nutricio     12   4455 13991           266          788 0.87040 0.01369 0.29140 0.29640    2249
+ joint_nec  censura respiracio      6   4455 13991           266          788 0.89491 0.00880 0.14089 0.13920    1341
+ joint_nec  censura respiracio     12   4455 13991           266          788 0.88122 0.02132 0.23871 0.23956    1793
+ joint_nec  censura       mort      6   4455 13991           266          788     NaN 0.00000 0.00000 0.00000       0
+ joint_nec  censura       mort     12   4455 13991           266          788     NaN 0.00000 0.00000 0.00000       0

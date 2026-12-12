@@ -1,0 +1,7 @@
+Sensibilitat addicional, no selecciona el model.
+També s'exclouen taxa DDK, PA/KA, fraccions de silenci i veu i pendents d'energia.
+IC95% condicionals a prediccions OOF, 2000 remostreigs per persona.
+                     prova  variables metrica   valor   ic025   ic975   n
+  sense derivats MPT Q3<=3         44     auc 0.79392 0.70515 0.86906 102
+ sense derivats MPT FVC<70         44     auc 0.63891 0.53256 0.73850 102
+sense derivats MPT bulbar3         44     rho 0.51786 0.35344 0.66033 102

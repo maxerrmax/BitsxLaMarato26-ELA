@@ -1,0 +1,95 @@
+=== EXP4: pes de Q3 / informació bulbar i de les variables de registre (5-fold CV, train) ===
+
+gastro_proc · logistic
+           variant        causa  mesos    auc  delta_auc  auc_bulbar  auc_espinal    ece   pred  obs_aj
+           v5_full gastrostomia      6 0.8815     0.0000      0.7958       0.8738 0.0134 0.1066  0.1073
+           v5_full gastrostomia     12 0.8765     0.0000      0.7877       0.8649 0.0256 0.1866  0.1941
+          sense_Q3 gastrostomia      6 0.8815     0.0000      0.7948       0.8742 0.0138 0.1067  0.1073
+          sense_Q3 gastrostomia     12 0.8766     0.0001      0.7866       0.8655 0.0260 0.1866  0.1941
+sense_bulbar_deriv gastrostomia      6 0.8717    -0.0098      0.7702       0.8673 0.0188 0.1051  0.1073
+sense_bulbar_deriv gastrostomia     12 0.8684    -0.0081      0.7622       0.8588 0.0309 0.1862  0.1941
+  sense_bulbar_tot gastrostomia      6 0.8350    -0.0465      0.7250       0.8238 0.0149 0.1052  0.1073
+  sense_bulbar_tot gastrostomia     12 0.8328    -0.0437      0.7250       0.8138 0.0252 0.1870  0.1941
+    sense_registre gastrostomia      6 0.8827     0.0012      0.8008       0.8753 0.0142 0.1081  0.1073
+    sense_registre gastrostomia     12 0.8790     0.0025      0.7964       0.8680 0.0267 0.1906  0.1941
+
+gastro_proc · hgb_small
+           variant        causa  mesos    auc  delta_auc  auc_bulbar  auc_espinal    ece   pred  obs_aj
+           v5_full gastrostomia      6 0.8887     0.0000      0.8056       0.8860 0.0048 0.1083  0.1073
+           v5_full gastrostomia     12 0.8847     0.0000      0.7939       0.8793 0.0120 0.1945  0.1941
+          sense_Q3 gastrostomia      6 0.8875    -0.0012      0.8032       0.8854 0.0043 0.1080  0.1073
+          sense_Q3 gastrostomia     12 0.8850     0.0002      0.7931       0.8800 0.0117 0.1939  0.1941
+sense_bulbar_deriv gastrostomia      6 0.8826    -0.0061      0.7906       0.8823 0.0075 0.1076  0.1073
+sense_bulbar_deriv gastrostomia     12 0.8810    -0.0037      0.7784       0.8791 0.0125 0.1939  0.1941
+  sense_bulbar_tot gastrostomia      6 0.8498    -0.0389      0.7495       0.8449 0.0111 0.1065  0.1073
+  sense_bulbar_tot gastrostomia     12 0.8498    -0.0349      0.7408       0.8405 0.0169 0.1930  0.1941
+    sense_registre gastrostomia      6 0.8887     0.0000      0.8048       0.8864 0.0056 0.1089  0.1073
+    sense_registre gastrostomia     12 0.8849     0.0001      0.7970       0.8794 0.0147 0.1958  0.1941
+
+joint_proc · logistic
+           variant      causa  mesos    auc  delta_auc  auc_bulbar  auc_espinal    ece   pred  obs_aj
+           v5_full   nutricio      6 0.8830     0.0000      0.7915       0.8657 0.0079 0.0839  0.0863
+           v5_full   nutricio     12 0.8744     0.0000      0.7743       0.8518 0.0178 0.1393  0.1481
+           v5_full respiracio      6 0.8375     0.0000      0.8333       0.8432 0.0090 0.0937  0.0936
+           v5_full respiracio     12 0.8454     0.0000      0.8624       0.8457 0.0166 0.1594  0.1573
+           v5_full       mort      6 0.9021     0.0000      0.9051       0.9058 0.0037 0.0655  0.0617
+           v5_full       mort     12 0.8691     0.0000      0.8521       0.8778 0.0102 0.1471  0.1515
+          sense_Q3   nutricio      6 0.8830     0.0001      0.7908       0.8665 0.0082 0.0840  0.0863
+          sense_Q3   nutricio     12 0.8745     0.0001      0.7739       0.8524 0.0161 0.1399  0.1481
+          sense_Q3 respiracio      6 0.8377     0.0002      0.8334       0.8434 0.0088 0.0934  0.0936
+          sense_Q3 respiracio     12 0.8459     0.0006      0.8638       0.8461 0.0165 0.1594  0.1573
+          sense_Q3       mort      6 0.9024     0.0003      0.9044       0.9062 0.0040 0.0651  0.0617
+          sense_Q3       mort     12 0.8695     0.0004      0.8520       0.8784 0.0099 0.1474  0.1515
+sense_bulbar_deriv   nutricio      6 0.8746    -0.0084      0.7674       0.8610 0.0132 0.0832  0.0863
+sense_bulbar_deriv   nutricio     12 0.8677    -0.0067      0.7517       0.8473 0.0237 0.1387  0.1481
+sense_bulbar_deriv respiracio      6 0.8358    -0.0017      0.8300       0.8416 0.0088 0.0935  0.0936
+sense_bulbar_deriv respiracio     12 0.8435    -0.0019      0.8599       0.8435 0.0139 0.1590  0.1573
+sense_bulbar_deriv       mort      6 0.9014    -0.0007      0.9030       0.9059 0.0044 0.0652  0.0617
+sense_bulbar_deriv       mort     12 0.8679    -0.0011      0.8473       0.8778 0.0096 0.1475  0.1515
+  sense_bulbar_tot   nutricio      6 0.8394    -0.0435      0.7315       0.8130 0.0081 0.0835  0.0863
+  sense_bulbar_tot   nutricio     12 0.8310    -0.0434      0.7259       0.7948 0.0141 0.1400  0.1481
+  sense_bulbar_tot respiracio      6 0.8358    -0.0017      0.8276       0.8411 0.0088 0.0933  0.0936
+  sense_bulbar_tot respiracio     12 0.8430    -0.0024      0.8632       0.8425 0.0140 0.1591  0.1573
+  sense_bulbar_tot       mort      6 0.9020    -0.0002      0.9069       0.9060 0.0044 0.0649  0.0617
+  sense_bulbar_tot       mort     12 0.8698     0.0008      0.8544       0.8792 0.0086 0.1469  0.1515
+    sense_registre   nutricio      6 0.8840     0.0010      0.7970       0.8669 0.0071 0.0848  0.0863
+    sense_registre   nutricio     12 0.8765     0.0021      0.7824       0.8547 0.0177 0.1418  0.1481
+    sense_registre respiracio      6 0.8395     0.0019      0.8364       0.8455 0.0106 0.0941  0.0936
+    sense_registre respiracio     12 0.8479     0.0026      0.8666       0.8488 0.0183 0.1614  0.1573
+    sense_registre       mort      6 0.9003    -0.0019      0.9017       0.9042 0.0037 0.0644  0.0617
+    sense_registre       mort     12 0.8662    -0.0029      0.8487       0.8749 0.0103 0.1450  0.1515
+
+joint_proc · hgb_small
+           variant      causa  mesos    auc  delta_auc  auc_bulbar  auc_espinal    ece   pred  obs_aj
+           v5_full   nutricio      6 0.8925     0.0000      0.8018       0.8825 0.0044 0.0864  0.0863
+           v5_full   nutricio     12 0.8833     0.0000      0.7784       0.8705 0.0079 0.1460  0.1481
+           v5_full respiracio      6 0.8465     0.0000      0.8271       0.8531 0.0087 0.0950  0.0936
+           v5_full respiracio     12 0.8529     0.0000      0.8599       0.8539 0.0140 0.1660  0.1573
+           v5_full       mort      6 0.9105     0.0000      0.9033       0.9125 0.0034 0.0635  0.0617
+           v5_full       mort     12 0.8740     0.0000      0.8468       0.8801 0.0057 0.1470  0.1515
+          sense_Q3   nutricio      6 0.8912    -0.0014      0.7965       0.8820 0.0049 0.0862  0.0863
+          sense_Q3   nutricio     12 0.8829    -0.0004      0.7728       0.8713 0.0080 0.1462  0.1481
+          sense_Q3 respiracio      6 0.8455    -0.0011      0.8261       0.8521 0.0082 0.0950  0.0936
+          sense_Q3 respiracio     12 0.8516    -0.0013      0.8577       0.8528 0.0146 0.1658  0.1573
+          sense_Q3       mort      6 0.9114     0.0008      0.9058       0.9127 0.0032 0.0634  0.0617
+          sense_Q3       mort     12 0.8755     0.0015      0.8516       0.8811 0.0095 0.1470  0.1515
+sense_bulbar_deriv   nutricio      6 0.8851    -0.0075      0.7829       0.8766 0.0043 0.0861  0.0863
+sense_bulbar_deriv   nutricio     12 0.8777    -0.0056      0.7614       0.8670 0.0091 0.1460  0.1481
+sense_bulbar_deriv respiracio      6 0.8468     0.0002      0.8311       0.8528 0.0081 0.0948  0.0936
+sense_bulbar_deriv respiracio     12 0.8520    -0.0009      0.8619       0.8527 0.0137 0.1653  0.1573
+sense_bulbar_deriv       mort      6 0.9094    -0.0011      0.9048       0.9110 0.0037 0.0630  0.0617
+sense_bulbar_deriv       mort     12 0.8742     0.0002      0.8529       0.8803 0.0085 0.1465  0.1515
+  sense_bulbar_tot   nutricio      6 0.8538    -0.0388      0.7460       0.8373 0.0069 0.0849  0.0863
+  sense_bulbar_tot   nutricio     12 0.8457    -0.0376      0.7302       0.8231 0.0071 0.1451  0.1481
+  sense_bulbar_tot respiracio      6 0.8452    -0.0013      0.8360       0.8499 0.0070 0.0948  0.0936
+  sense_bulbar_tot respiracio     12 0.8512    -0.0017      0.8694       0.8499 0.0101 0.1648  0.1573
+  sense_bulbar_tot       mort      6 0.9084    -0.0021      0.9032       0.9099 0.0036 0.0631  0.0617
+  sense_bulbar_tot       mort     12 0.8733    -0.0007      0.8543       0.8802 0.0113 0.1467  0.1515
+    sense_registre   nutricio      6 0.8918    -0.0007      0.8001       0.8823 0.0040 0.0864  0.0863
+    sense_registre   nutricio     12 0.8822    -0.0010      0.7778       0.8699 0.0095 0.1464  0.1481
+    sense_registre respiracio      6 0.8457    -0.0008      0.8245       0.8525 0.0079 0.0951  0.0936
+    sense_registre respiracio     12 0.8524    -0.0005      0.8578       0.8538 0.0142 0.1661  0.1573
+    sense_registre       mort      6 0.9081    -0.0024      0.8996       0.9098 0.0027 0.0631  0.0617
+    sense_registre       mort     12 0.8732    -0.0008      0.8438       0.8794 0.0092 0.1457  0.1515
+
+Lectura: si sense_Q3 perd poc (<0,02), el model no viu de la proximitat al llindar Q3<=1. auc_bulbar és l'AUC dins dels pacients d'inici bulbar: la xifra clínicament més exigent.

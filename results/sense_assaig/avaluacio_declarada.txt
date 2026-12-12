@@ -1,0 +1,2 @@
+Simplificació prèvia segons exp4, sense branca_activa, mesos_estudi ni n_visites.
+Mateixos paràmetres congelats. Una avaluació en el test històric, sense selecció posterior.

@@ -18,7 +18,7 @@ def select(x, y):
     cv = list(StratifiedKFold(3, shuffle=True, random_state=21).split(x,y))
     def fit(alpha):
         return make_pipeline(SimpleImputer(strategy='median'), StandardScaler(),
-                             LogisticRegression(alpha=alpha, max_iter=500))
+                             LogisticRegression(C=1./alpha, max_iter=500))
     def score(alpha):
         p = np.zeros(len(y))
         for tr, va in cv:

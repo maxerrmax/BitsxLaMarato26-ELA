@@ -2,7 +2,7 @@
 import joblib
 import pandas as pd
 from src import features_pipeline as fp
-from experiments.exp6_data import CACHE
+from experiments.exp6_data import transition_data, joint_landmarks
 from experiments.exp6_states import fit_states
 from experiments.exp5_bulbar import BASE, make_xgb_joint
 from experiments.audit_voice import DEST
@@ -10,10 +10,13 @@ from experiments.audit_voice import DEST
 
 def main():
     DEST.mkdir(parents=True,exist_ok=True)
-    ids = pd.read_csv('data_proc/pilot/data_proc/train/esdeveniments_pacient.csv').set_index('subject_id').fold
+    bundle = fp.load_split_bundle('data_proc/train')
+    ids = bundle['pac'].fold
+    assert ids.index.is_unique and len(ids)==7800 and set(ids)==set(range(5))
     models = {}
     for target in ['joint_nec','joint_proc']:
-        d = pd.read_pickle(CACHE/(target+'.pkl'))
+        d = joint_landmarks(bundle,target).sort_values(['subject_id','L']).reset_index(drop=True)
+        transition_data(bundle,d,target)
         assert set(d.fold)==set(range(5)) and d.subject_id.map(ids).eq(d.fold).all()
         x,y = fp.expandeix(d,BASE)
         models[target] = {'clinical':make_xgb_joint(4).fit(x,y),'states':fit_states(d)}

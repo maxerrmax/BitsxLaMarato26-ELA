@@ -1,0 +1,43 @@
+=== MÒDUL DE VEU (VOC-ALS) ===
+Persones amb àudio i fitxa: 153 (102 ELA, 51 sans)
+
+Control de la detecció (medianes): síl·labes/s, irregularitat, temps sonor de les vocals
+      v_ddk_rate  v_ddk_cv  v_temps_sonor_s
+ela
+sans       2.784     0.199            14.43
+ELA        2.551     0.268            10.10
+
+AUC (CV estratificada 5x10, només ELA llevat del control; IC95% bootstrap de la predicció mitjana)
+             objectiu                        conjunt   auc  ic_lo  ic_hi  sd_repeticions   n  casos
+          deglucio<=3     clinic (edat, sexe, inici) 0.656  0.549  0.767           0.022 102     45
+          deglucio<=3                 veu propia (9) 0.744  0.646  0.838           0.009 102     45
+          deglucio<=3                 veu excel (40) 0.547  0.435  0.671           0.057 102     45
+          deglucio<=3            clinic + veu propia 0.781  0.696  0.873           0.015 102     45
+          deglucio<=3 veu sense temps de fonació (8) 0.736  0.638  0.829           0.012 102     45
+          deglucio<=3       només diadococinèsia (3) 0.741  0.644  0.834           0.007 102     45
+             parla<=3     clinic (edat, sexe, inici) 0.713  0.611  0.824           0.025 102     49
+             parla<=3                 veu propia (9) 0.757  0.668  0.849           0.012 102     49
+             parla<=3                 veu excel (40) 0.605  0.512  0.728           0.026 102     49
+             parla<=3            clinic + veu propia 0.823  0.742  0.899           0.014 102     49
+             parla<=3 veu sense temps de fonació (8) 0.699  0.598  0.802           0.011 102     49
+             parla<=3       només diadococinèsia (3) 0.710  0.606  0.809           0.005 102     49
+FVC%<50 (exploratori)     clinic (edat, sexe, inici) 0.634  0.480  0.779           0.030 102     16
+FVC%<50 (exploratori)                 veu propia (9) 0.762  0.646  0.881           0.032 102     16
+FVC%<50 (exploratori)                 veu excel (40) 0.668  0.515  0.808           0.022 102     16
+FVC%<50 (exploratori)            clinic + veu propia 0.735  0.626  0.852           0.036 102     16
+FVC%<50 (exploratori) veu sense temps de fonació (8) 0.693  0.536  0.829           0.034 102     16
+FVC%<50 (exploratori)       només diadococinèsia (3) 0.599  0.421  0.774           0.034 102     16
+ELA vs sans (control)                 veu propia (9) 0.679  0.588  0.766           0.006 153    102
+ELA vs sans (control)                 veu excel (40) 0.611  0.525  0.704           0.022 153    102
+
+Correlació de Spearman amb l'ítem de deglució (ELA)
+ caracteristica  rho_deglucio      p   n
+     v_f0_sd_st       -0.1615 0.1049 102
+       v_jitter       -0.2183 0.0275 102
+      v_shimmer       -0.2071 0.0368 102
+          v_hnr        0.1438 0.1493 102
+         v_cpps        0.2368 0.0166 102
+v_temps_sonor_s        0.4456 0.0000 102
+     v_ddk_rate        0.4370 0.0000 101
+       v_ddk_cv       -0.3136 0.0014 101
+  v_ddk_rate_KA        0.4159 0.0000 100

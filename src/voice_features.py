@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,8 @@ from scipy.io import wavfile
 from scipy.signal import find_peaks, resample_poly
 
 try:
+    if os.getenv("VOCALS_BACKEND", "scipy") != "librosa":
+        raise ImportError("SciPy")
     import librosa
 
     _HAS_LIBROSA = True

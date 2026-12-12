@@ -1,0 +1,24 @@
+PRO-ACT. CV per pacient, només entrenament. AUC amb controls lliures a l'horitzó.
+Inici bulbar, gastrostomia a 6 mesos. HistGBM monotònic global o específic.
+Recalibratge logístic amb intercept i pendent sobre OOF internes dels quatre folds restants.
+IPCW marginal dins del calibratge, supòsit de censura independent. Mort competitiva com a no cas.
+IC95% bootstrap aparellat per pacient (1000), OOF fixes. Canvi respecte al global.
+ fold  intercept  pendent  n_cal
+    0    0.06355  0.97813   1091
+    1    0.05763  0.97819   1091
+    2    0.05573  0.97394   1103
+    3    0.06355  1.00573   1089
+    4    0.09847  1.01929   1098
+     model metrica   valor   ic025   ic975    canvi  canvi025  canvi975  pacients  visites
+    global     auc 0.80541 0.78606 0.82625  0.00000   0.00000   0.00000      1368     4834
+    global     ece 0.01513 0.01351 0.03574  0.00000   0.00000   0.00000      1368     4834
+    global    pred 0.26481 0.25494 0.27472  0.00000   0.00000   0.00000      1368     4834
+    global      aj 0.27261 0.25232 0.29212  0.00000   0.00000   0.00000      1368     4834
+recalibrat     auc 0.80483 0.78524 0.82544 -0.00058  -0.00095  -0.00024      1368     4834
+recalibrat     ece 0.01592 0.01277 0.03308  0.00079  -0.00945   0.00643      1368     4834
+recalibrat    pred 0.27654 0.26648 0.28673  0.01173   0.01142   0.01204      1368     4834
+recalibrat      aj 0.27261 0.25232 0.29212  0.00000   0.00000   0.00000      1368     4834
+ especific     auc 0.79769 0.77804 0.81711 -0.00772  -0.01503   0.00039      1368     4834
+ especific     ece 0.02216 0.01534 0.03897  0.00703  -0.00914   0.01625      1368     4834
+ especific    pred 0.27936 0.26920 0.28942  0.01455   0.01139   0.01728      1368     4834
+ especific      aj 0.27261 0.25232 0.29212  0.00000   0.00000   0.00000      1368     4834

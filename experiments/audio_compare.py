@@ -18,7 +18,7 @@ def fit(x, y, ids, aug, alpha):
     if aug is not None:
         a,b = np.vstack([a,aug[ids]]),np.tile(b,2)
     return make_pipeline(SimpleImputer(strategy='median'),StandardScaler(),
-                         LogisticRegression(alpha=alpha,max_iter=500)).fit(a,b)
+                         LogisticRegression(C=1./alpha,max_iter=500)).fit(a,b)
 
 
 def select(x,y,ids,aug):

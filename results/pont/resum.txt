@@ -1,0 +1,11 @@
+PRO-ACT. CV per pacient, només entrenament. AUC amb controls lliures a l'horitzó.
+Simulació XGBoost de gastrostomia a 6 mesos. No hi ha àudios vinculats a PRO-ACT.
+Es reentrena sense ítems ni derivats bulbars i es compara amb afegir només bulbar3.
+Si la veu estimés bulbar3 amb aquest error, recuperaríem la fracció indicada del guany d'AUC.
+Soroll normal additiu per persona, truncat a [0,12]. Es conserven els buits. SD Monte Carlo, no IC.
+       escenari  n_reps  rmse_oof   sd_mc     auc     ece    pred      aj  events  guany_auc  fraccio
+   sense_bulbar       1   1.71033 0.00000 0.85319 0.01087 0.10752 0.10726  2537.0    0.00000  0.00000
+bulbar3_mesurat       1   1.71033 0.00000 0.89061 0.00648 0.10895 0.10726  2537.0    0.03742  1.00000
+             x1      20   1.71033 0.00147 0.86301 0.02058 0.12909 0.10726  2537.0    0.00982  0.26244
+           x1.5      20   1.71033 0.00257 0.83853 0.02837 0.13426 0.10726  2537.0   -0.01466 -0.39170
+             x2      20   1.71033 0.00330 0.81357 0.04034 0.13974 0.10726  2537.0   -0.03961 -1.05853

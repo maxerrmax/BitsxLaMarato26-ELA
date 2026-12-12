@@ -1,0 +1,7 @@
+objectiu,model,variables,indicadors,taules
+Procediment: gastrostomia vs VNI,hgb,58,4,2
+Procediment: gastrostomia vs VNI,xgb,58,4,2
+Procediment: gastrostomia vs VNI,spline_gam,58,4,2
+Necessitat: deglució ≤2 vs capacitat vital <50%,hgb,58,4,2
+Necessitat: deglució ≤2 vs capacitat vital <50%,xgb,58,4,2
+Necessitat: deglució ≤2 vs capacitat vital <50%,spline_gam,58,4,2

@@ -207,6 +207,8 @@ def main() -> None:
             df_tr.to_csv(os.path.join(train_dir, nom), index=False)
             df_te.to_csv(os.path.join(test_dir, nom), index=False)
 
+    if "--nomes-taules" in sys.argv:
+        return
     print("=== RESUM SPLIT PACIENTS")
     print(_resum_grup(pac, "TOTAL"))
     print(_resum_grup(pac_tr, "train"))

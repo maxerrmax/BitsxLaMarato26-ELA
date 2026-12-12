@@ -2,7 +2,25 @@
 
 [Guia de l’equip (PDF)](docs/Guia_equip_ELA.pdf) · [Inferència](docs/inferencia.md) · [Auditoria](docs/auditoria_entrega.md) · [Assaig acústic](results/audio_stress/README.md)
 
-## Scripts (executar en aquest ordre, des de la carpeta del projecte)
+## Tauler integrat de recerca
+
+Amb els models privats preparats, executeu `python -m streamlit run src/app.py --server.address localhost` des de l'arrel. Feu la demostració amb entrades sintètiques. No pengeu enregistraments de pacients en servidors externs.
+
+El model per defecte és XGBoost clínic amb 53 variables. La probabilitat de tots dos esdeveniments prové del multiestat i es mostra a part. Els [resultats del pilot](results/experiments/exp6/summary.tsv) corresponen als cinc folds d'entrenament amb seguiment comú, intervals solapats censurats i marge exploratori de 60 dies per a la mort. Les [mètriques de test històriques](results/sense_assaig/resum.txt) pertanyen als comparadors de 58 variables. No s'han de combinar.
+
+La pestanya de veu fa cribratge transversal de Q3 ≤ 2 amb V5. El [model DSP54 per a Q3 ≤ 3](results/audit_veu/dsp.txt) queda com a anàlisi separada. No hi ha vinculació entre participants de VOC-ALS i PRO-ACT ni validació externa.
+
+Per regenerar els paquets locals, prepareu primer la partició i la memòria cau SciPy [segons el protocol](docs/auditoria_1_5.md). Amb `data_proc/train`, `data_proc/vocals_wav_features.csv` i els WAV descomprimits a `data/`, executeu els passos següents. El reajust dels comparadors només cal si no existeixen i es vol reproduir la prova completa.
+
+```bash
+python -m pip install -r requirements.txt
+python -m experiments.export_app
+python -m experiments.voice_local
+python -m src.train_final --app-only
+python -m experiments.check_app
+```
+
+## Scripts històrics
 
 | Script | Què fa | Surt |
 |---|---|---|

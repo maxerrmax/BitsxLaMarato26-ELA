@@ -5,8 +5,6 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
-from catboost import CatBoostClassifier
-from lightgbm import LGBMClassifier
 from sklearn.metrics import roc_auc_score
 
 from src import features_pipeline as fp
@@ -44,6 +42,8 @@ def evaluate(df, pred):
 
 
 def run(df, fold, jobs, calibrate=False, audit=False):
+    from catboost import CatBoostClassifier
+    from lightgbm import LGBMClassifier
     df, extra = add_history(df)
     tr, va = df[df.fold != fold], df[df.fold == fold]
     assert set(df.fold) == set(range(5)) and not set(tr.subject_id) & set(va.subject_id)

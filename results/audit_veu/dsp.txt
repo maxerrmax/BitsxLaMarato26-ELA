@@ -1,0 +1,22 @@
+VOC-ALS transversal. La cerca original compara 4 blocs × (30 logístiques + 16 boscos) per objectiu.
+Imputació i escalat dins del fold. Selecció i puntuació originals comparteixen folds.
+La permutació original fixa el guanyador. train_voice també selecciona amb les mateixes OOF.
+Principal DSP54 amb logística L2, sis C interns, CV 5×5 externa i 4 interna.
+Cada permutació del principal refà particions, preprocessament, tria de C i ajust.
+FVC <70 fix al codi, origen del tall desconegut. Cap optimització del tall aquí.
+Bulbar3 amb ridge niuada 5×4. El RMSE OOF de DSP54 alimenta la simulació.
+IC95% condicionals a prediccions OOF, 2000 remostreigs per persona.
+                                                prova metrica   valor   ic025   ic975   n  casos  permutacions  p_perm  mitjana_nul
+                   original DSP 60 C=.1 mitjana folds     auc 0.82542 0.73873 0.89590 102    NaN           NaN     NaN          NaN
+                                  DSP 60 C=.1 OOF 5x5     auc 0.81708 0.72804 0.88913 102    NaN           NaN     NaN          NaN
+                                 DSP 60 C=.3 OOF 5x10     auc 0.79411 0.70713 0.86833 102    NaN           NaN     NaN          NaN
+           original RF combinat + demo, mitjana folds     rho 0.64630     NaN     NaN 102    NaN           NaN     NaN          NaN
+                            DDK MPT vs FVC descriptiu     rho 0.56720 0.41101 0.69833 102    NaN           NaN     NaN          NaN
+                                   DSP60 niuada Q3<=3     auc 0.81014 0.72346 0.88297 102   45.0           NaN     NaN          NaN
+                      DSP60 niuada FVC<70 exploratori     auc 0.72455 0.61478 0.82362 102   33.0           NaN     NaN          NaN
+                                 DSP60 niuada bulbar3     rho 0.60162 0.45616 0.72820 102    NaN           NaN     NaN          NaN
+                                 DSP60 niuada bulbar3    rmse 1.68214 1.45176 1.90427 102    NaN           NaN     NaN          NaN
+             DSP54 sense MPT ni recompte niuada Q3<=3     auc 0.80476 0.72053 0.87959 102   45.0         100.0  0.0099      0.49491
+DSP54 sense MPT ni recompte niuada FVC<70 exploratori     auc 0.66289 0.54700 0.76514 102   33.0           NaN     NaN          NaN
+           DSP54 sense MPT ni recompte niuada bulbar3     rho 0.58610 0.43499 0.71376 102    NaN           NaN     NaN          NaN
+           DSP54 sense MPT ni recompte niuada bulbar3    rmse 1.71033 1.45331 1.96595 102    NaN           NaN     NaN          NaN

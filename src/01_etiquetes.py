@@ -52,8 +52,7 @@ def num(df, cols, taula):
         dolents = orig[conv.isna() & orig.notna()].astype(str).str.strip()
         dolents = dolents[dolents != ""]
         if len(dolents):
-            p(f"  [{taula}] {c}: {len(dolents)} valors no numerics -> buits. Exemples: "
-              f"{dolents.value_counts().head(5).to_dict()}")
+            p(f"  [{taula}] {c}: {len(dolents)} valors no numerics -> buits.")
         df[c] = conv
     return df
 
@@ -238,6 +237,8 @@ p("morts amb data:", int((pac.mort & pac.t_mort.notna()).sum()), "de", len(pac))
 
 pac.to_csv(os.path.join(OUT, "esdeveniments_pacient.csv"), index=False)
 fr.to_csv(os.path.join(OUT, "visites_alsfrs.csv"), index=False)
+if "--nomes-taules" in sys.argv:
+    sys.exit(0)
 with open("resum_etiquetes.txt", "w", encoding="utf-8") as fh:
     fh.write("\n".join(LOG))
 

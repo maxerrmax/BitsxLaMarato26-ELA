@@ -1,0 +1,7 @@
+Referència històrica 04_veu.py. Es refà l'IC sobre la mitjana d'AUC de les repeticions.
+IC95% condicionals a prediccions OOF, 2000 remostreigs per persona.
+                        prova  casos metrica   valor   ic025   ic975   n
+         Praat9 C=.3 OOF 5x10   45.0     auc 0.74390 0.64673 0.83517 102
+Praat9 C=.3 mitjana folds 5x5    NaN     auc 0.75121 0.65892 0.83971 102
+         Praat8 C=.3 OOF 5x10   45.0     auc 0.73587 0.63854 0.82727 102
+Praat8 C=.3 mitjana folds 5x5    NaN     auc 0.75232 0.66329 0.84000 102
