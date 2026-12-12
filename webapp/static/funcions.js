@@ -485,13 +485,23 @@ function askFaq(i){
 }
 
 /* ---------- accessibilitat per a l'ELA: sense llegir, sense escriure i sense tocar amb precisió ---------- */
-// Lectura en veu alta amb la veu del mateix navegador (cap servei extern). Prefereix una veu catalana; si no n'hi ha, la castellana.
+// Lectura en veu alta amb la veu del mateix navegador (cap servei extern). Ordre: catalana «Natural» (Edge: Joana, Enric),
+// qualsevol catalana, castellana «Natural», qualsevol castellana.
 const TTS = 'speechSynthesis' in window;
-function speak(text, done){
-  if (!TTS || !speechSynthesis.getVoices().length){ if (done) setTimeout(done, 2000); return; }  // sense veus: 2 s per opció
+if (TTS) speechSynthesis.getVoices();  // els navegadors carreguen les veus més tard que la pàgina: es demanen ja d'entrada
+function pickVoice(){
+  const rank = x => (/^ca/i.test(x.lang) ? 0 : 2) - (/natural|online|neural/i.test(x.name) ? 1 : 0);
+  return speechSynthesis.getVoices().filter(x => /^(ca|es)/i.test(x.lang)).sort((a, b) => rank(a) - rank(b))[0];
+}
+function speak(text, done, retry = true){
+  if (!TTS){ if (done) setTimeout(done, 2000); return; }
+  if (!speechSynthesis.getVoices().length){
+    if (retry){ setTimeout(() => speak(text, done, false), 700); return; }  // les veus encara s'estan carregant: un segon intent
+    if (done) setTimeout(done, 2000); return;  // sense veus: 2 s per opció
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-  const vs = speechSynthesis.getVoices(), v = vs.find(x => /^ca/i.test(x.lang)) || vs.find(x => /^es/i.test(x.lang));
+  const v = pickVoice();
   u.lang = v ? v.lang : 'ca-ES'; if (v) u.voice = v; u.rate = .95;
   // mínim 1,5 s per opció: si el navegador no té veus, no ha d'avançar massa de pressa per al polsador
   if (done){ const t0 = Date.now(); let fired = false; const go = () => { if (!fired){ fired = true; setTimeout(done, Math.max(0, 1500 - (Date.now() - t0))); } }; u.onend = u.onerror = go; setTimeout(go, 1500 + 120*u.text.length); }

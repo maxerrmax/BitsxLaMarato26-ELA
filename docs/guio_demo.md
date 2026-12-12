@@ -36,5 +36,5 @@ Les xifres de la cita de la Montse (53%) i d'en Jordi (VNI 65% → 75%) són les
 ## Si alguna cosa falla
 - **No surt «Models reals connectats»:** l'app funciona igual en mode demostració, amb xifres il·lustratives. Dir-ho i continuar.
 - **El micròfon no funciona al mòbil:** cal HTTPS (el túnel). Fer la part del pacient al portàtil.
-- **La veu en veu alta sona amb accent castellà:** el navegador no té veu catalana instal·lada; el funcionament és el mateix.
+- **La veu en veu alta sona amb accent castellà:** el navegador no té veu catalana. Obriu l'app amb **Microsoft Edge** (amb internet porta les veus catalanes Joana i Enric, i l'app les tria soles). Si no hi ha internet, el funcionament és el mateix.
 - **Hi ha dades estranyes d'altres proves:** **Reiniciar la demo**.
