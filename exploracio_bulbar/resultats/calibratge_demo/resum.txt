@@ -1,0 +1,7 @@
+Validació creuada local del paquet de 45 variables amb cinc particions per pacient i només entrenament. Python 3.12, pandas 2.3.3 i XGBoost 3.4.1.
+Reproducció des de l’arrel amb python -m exploracio_bulbar.codi.calibratge_demo --train data_proc/pilot/data_proc/train
+resum.tsv recull el primer esdeveniment a sis mesos. La causa 1 és nutrició i la 2 és respiració. Les visites sense inici conegut només entren al global.
+Amb els camps de demostració, l’AUC de deglució és 0,754 en inici bulbar i 0,858 en inici no bulbar. En inici bulbar es prediu un 28,8 % davant del 32,9 % observat per Aalen–Johansen.
+L’anàlisi és descriptiva. L’escenari funcional de demostració requereix FVC percentual disponible i té una mostra més petita que el de l’API. Per aïllar l’efecte dels camps cal comparar exactament les mateixes visites.
+calibratge_estats.csv conté els decils a dotze mesos per a la versió 2. Copieu-lo a results/anticipacio_app/ per a una instal·lació local que encara no tingui la taula. Aquests rangs descriuen grups de visites.
+La versió original avaluada al test històric es va ajustar amb XGBoost 3.1.2. L’equivalència exacta dels artefactes locals regenerats queda pendent de contrast amb els originals.

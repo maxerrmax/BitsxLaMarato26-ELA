@@ -1,0 +1,1 @@
+Cas sintètic de dues visites, joint_nec, partició 0. Paritat i additivitat verificades als dotze mesos per separat per a les cinc variants. Error absolut màxim de la suma: 1.11e-16.
