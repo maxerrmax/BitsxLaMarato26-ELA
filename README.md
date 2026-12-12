@@ -85,10 +85,10 @@ Avaluació **única i declarada** sobre **1.951 pacients que el model no havia v
 | **Necessitat** (deglució ≤2 · CV <50%) | **0,863** [0,835–0,889] | **0,911** [0,890–0,931] | 0,865 | 12,3% / 12,6% · 15,7% / 14,9% |
 
 - **Ben calibrat:** quan diu un 8%, en passa un 8% (ECE 0,010–0,018). Coincideix amb la validació creuada (diferències ≤0,015).
-- **Contra el mètode clàssic** (Cox per causa amb riscos competitius): millor en les 12 comparacions, amb IC que exclouen el zero; a la VNI, 0,853 contra 0,798.
-- **Contra el model publicat** (Lizio 2026), sobre les mateixes visites: ordena igual (0,887 contra 0,879), però la fórmula publicada duplica el risc (ECE 0,093 contra 0,010).
+- **Contra el mètode clàssic** (Cox per causa amb riscos competitius; validació creuada): millor en les 12 comparacions, amb IC que exclouen el zero; a la VNI, 0,853 contra 0,798.
+- **Contra el model publicat** (Lizio 2026), sobre les mateixes visites (validació creuada): ordena igual (0,887 contra 0,879), però la fórmula publicada duplica el risc (ECE 0,093 contra 0,010).
 - **Al sostre:** 10 famílies de models (xarxes neuronals incloses) i 36 configuracions no milloren més de ±0,005.
-- **En una població clínica europea** (repesant com PRECISION-ALS): 0,901 i 0,858, i continua calibrat (9,7% predit contra 9,9% observat).
+- **En una població clínica europea** (repesant com PRECISION-ALS; validació creuada): 0,901 i 0,858, i continua calibrat (9,7% predit contra 9,9% observat).
 
 Totes les xifres, amb el fitxer que les genera: [`results/xifres_presentacio.md`](results/xifres_presentacio.md).
 
@@ -169,7 +169,7 @@ examples/      Casos d’exemple de la interfície d’inferència
 
 ## Limitacions
 
-- **Inici bulbar:** per a la deglució, 0,667 al test (60 casos), contra 0,863 en general.
+- **Inici bulbar:** per a la deglució, 0,667 al test (60 casos), contra 0,863 en general. No és un biaix contra els bulbars: amb la mateixa deglució de partida (3), el model funciona igual (0,72 contra 0,69); passa que el 71% de les seves visites ja són en aquest pas, el més difícil de predir. S’han provat 9 estratègies de correcció (les 8 d’[`exploracio_bulbar/`](exploracio_bulbar/resultats/experts_bulbars/README.md) i afegir l’historial de la deglució, [`results/exp13_bulbar_q3/`](results/exp13_bulbar_q3/README.md)) i cap no millora de manera clara. La fitxa ho avisa en els pacients bulbars.
 - **Pacients d’assaig:** més joves i menys bulbars que a la consulta; cal recalibrar el model a cada hospital.
 - **Dates deduïdes:** la gastrostomia i la VNI surten del qüestionari, i reflecteixen també decisions. Per això es prediu també la necessitat.
 - **Sense estudi prospectiu:** no s’ha demostrat que millori la salut dels pacients. És el pas següent, juntament amb la validació externa i un test-retest real de la veu.

@@ -191,6 +191,14 @@ Font: `results/exp12_separats/resum.txt`, `mateixes_visites.csv` i `despres_prim
 - **Missatge:** dona una xifra útil just quan la guia EAN demana plantejar la gastrostomia amb la VNI ja posada (0,83). En aquests pacients és menys precís que abans de la primera fita, i la gastrostomia després de VNI queda infraestimada (21% contra 26%).
 - La VNI després de la gastrostomia és la més feble (0,75 a 6 m; 0,65 a 12 m): la fitxa ho diu i hi posa el 12 m només com a orientació.
 
+## N. Inici bulbar: exploració i mitigació (12/12, validació creuada, sense tocar el test)
+Font: `exploracio_bulbar/resultats/` (`q3.tsv`, `calibratge_demo/resum.tsv`, `bulbar_demo/`, `experts_bulbars/`). Camps de la demo; deglució ≤2 primer a 6 m.
+- **No és un biaix contra els bulbars, és composició.** Amb la mateixa deglució de partida (Q3 = 3): AUC 0,718 en bulbars contra 0,694 en no bulbars (diferència +0,024 [−0,060, +0,107]). El 71% de les visites bulbars ja són a Q3 = 3, contra el 25% de les no bulbars, i el mes exacte del pas de 3 a 2 és difícil de predir per a tothom. La caiguda global (0,754 contra 0,858; −0,104 [−0,169, −0,044]) ve d'aquí.
+- On sí que hi ha diferència: amb Q3 = 4, 0,691 contra 0,804 (−0,113 [−0,239, −0,001]; només 28 casos bulbars).
+- **Calibratge:** a la necessitat, el risc dels bulbars queda curt (28,8% predit contra 32,9% observat). A la gastrostomia, ben calibrat (22,4% contra 23,8%; AUC 0,811 contra 0,893 en no bulbars).
+- **8 estratègies provades** (recalibratge, especialista, duplicació, mescla; i quatre «experts» dins del model de cinc estats). Cap no millora de manera clara la discriminació. El recalibratge ajusta millor el risc mitjà (ECE 0,049 → 0,033, IC amb el zero) però només per a un horitzó. En procediments, dues correccions redueixen la pèrdua mensual en les cinc particions, sense guany en AUC. **Decisió: es manté el model**; la fitxa avisa en els pacients bulbars.
+- **9a estratègia: historial de la deglució** (exp13, `results/exp13_bulbar_q3/`, validació creuada, 45 + 6 variables: mesos al nivell actual de Q3, mesos des de Q3 ≤ 3, pendent de Q3 a 120 dies, pendents de parla i salivació, punts bulbars perduts). Cap canvi: bulbars, deglució ≤2 a 6 m 0,771 → 0,772 (+0,000 [−0,007, +0,008]); bulbars amb Q3 = 3, 0,727 → 0,728; gastrostomia en bulbars 0,817 → 0,818 (+0,001 [−0,001, +0,003]); global igual. **Lectura:** el model ja té tota la informació útil d'aquestes dades sobre el moment del pas de 3 a 2; el que falta és un senyal nou, i per això hi ha la veu.
+
 ## H. Veu (VOC-ALS, 102 persones amb ELA, 18 amb Q3 ≤ 2)
 - V0: AUC 0,808, p = 0,0099 amb 100 permutacions que repeteixen tot el pipeline (`results/audit/voice.tsv`).
 - V5 (el de l'app, entrenat amb soroll): 0,815 net; 0,814 amb so de mòbil simulat, on V0 cau a 0,581 (`results/audio_stress/comparison.tsv`). V5 es va triar entre 7 variants: l'AUC té un lleuger optimisme de selecció.
