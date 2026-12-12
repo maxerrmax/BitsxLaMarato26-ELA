@@ -1,0 +1,23 @@
+objectiu	model	entrenament	auc	delta	delta_inf	delta_sup	pacients	visites	casos
+joint_nec	cinc estats (app)	tots	0.7713	0.0000	0.0000	0.0000	498	1077	300
+joint_nec	logistica	tots	0.7349	-0.0363	-0.0692	-0.0037	498	1077	300
+joint_nec	logistica	nomes_bulbars	0.7138	-0.0574	-0.0905	-0.0254	498	1077	300
+joint_nec	bosc	tots	0.7509	-0.0203	-0.0462	0.0066	498	1077	300
+joint_nec	bosc	nomes_bulbars	0.7243	-0.0470	-0.0741	-0.0207	498	1077	300
+joint_nec	histgbm	tots	0.7493	-0.0219	-0.0501	0.0030	498	1077	300
+joint_nec	histgbm	nomes_bulbars	0.7229	-0.0484	-0.0844	-0.0137	498	1077	300
+joint_nec	lightgbm	tots	0.7637	-0.0076	-0.0359	0.0167	498	1077	300
+joint_nec	lightgbm	nomes_bulbars	0.7304	-0.0408	-0.0761	-0.0070	498	1077	300
+joint_nec	mlp	tots	0.7211	-0.0501	-0.0833	-0.0153	498	1077	300
+joint_nec	mlp	nomes_bulbars	0.6845	-0.0868	-0.1312	-0.0412	498	1077	300
+joint_proc	cinc estats (app)	tots	0.8165	0.0000	0.0000	0.0000	1268	4121	856
+joint_proc	logistica	tots	0.8209	0.0044	-0.0069	0.0150	1268	4121	856
+joint_proc	logistica	nomes_bulbars	0.8168	0.0003	-0.0105	0.0112	1268	4121	856
+joint_proc	bosc	tots	0.8148	-0.0017	-0.0097	0.0062	1268	4121	856
+joint_proc	bosc	nomes_bulbars	0.8135	-0.0030	-0.0123	0.0056	1268	4121	856
+joint_proc	histgbm	tots	0.8141	-0.0024	-0.0107	0.0053	1268	4121	856
+joint_proc	histgbm	nomes_bulbars	0.8047	-0.0118	-0.0232	0.0003	1268	4121	856
+joint_proc	lightgbm	tots	0.8217	0.0052	-0.0037	0.0131	1268	4121	856
+joint_proc	lightgbm	nomes_bulbars	0.8073	-0.0092	-0.0214	0.0017	1268	4121	856
+joint_proc	mlp	tots	0.8108	-0.0057	-0.0176	0.0054	1268	4121	856
+joint_proc	mlp	nomes_bulbars	0.7985	-0.0180	-0.0319	-0.0042	1268	4121	856
