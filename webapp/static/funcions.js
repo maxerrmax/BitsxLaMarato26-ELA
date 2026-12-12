@@ -159,7 +159,7 @@ async function reviewCheckin(id){
   const p = byId(id), h = lastHome(p); if (!h) return;
   h.reviewed = true;
   if (SERVER && !h.synthetic) try{ await fetch('/api/checkin/review', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({patient:id, id:h.id})}); }catch(e){}
-  renderInbox(); if (!document.getElementById('v-detail').classList.contains('hidden')) renderHomeCard(p);
+  renderInbox(); if (!document.getElementById('v-detail').classList.contains('hidden')){ renderHomeCard(p); renderStrip(p); }
 }
 function renderHomeCard(p){
   const h = recentHome(p), box = document.getElementById('d-home');
@@ -686,6 +686,7 @@ const TOURS = {
     {sel:'.nav[data-v="agenda"]', t:'Agenda: visites, gravacions de veu i check-ins de casa.'},
     {sel:'.nav[data-v="patients"]', t:'Pacients: tots, ordenats per alertes i risc.'},
     {sel:'.card:has(#d-headline)', t:'La fitxa: què arribarà abans (menjar o respirar), quan i per què.', before:() => openPatient('p1'), wait:1500},
+    {sel:'#dtabs', t:'La fitxa té quatre pestanyes: el resum en una pantalla, per què aquest risc, el que ha arribat de casa i les dades de les visites.'},
     {sel:'button[onclick="visitReport()"]', t:'Informe de visita en un clic: per enganxar a la història clínica i per compartir els propers passos amb el pacient.'},
     {sel:'.nav[data-v="model"]', t:'Com funciona: el model en un minut, què encerta i on cal anar amb compte.'},
     {sel:'#tour-btn-doctor', t:'Aquesta guia la pots tornar a veure quan vulguis des d\'aquí.'},
@@ -730,4 +731,31 @@ function tourEnd(){
   ['tour-block', 'tour-hole', 'tour-tip'].forEach(id => document.getElementById(id)?.remove());
   window.removeEventListener('resize', tourPos); window.removeEventListener('scroll', tourPos, true); document.removeEventListener('keydown', tourKey, true);
   if (TTS) speechSynthesis.cancel();
+}
+
+/* ---------- Fitxa amb pestanyes: Resum · Per què · Entre visites · Visites ---------- */
+function dtab(t){
+  STATE.dtab = t;
+  document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('on', b.dataset.d === t));
+  document.querySelectorAll('.dpane').forEach(x => x.classList.toggle('off', x.id !== 'dp-' + t));
+  // Chart.js no pot mesurar un gràfic amagat: en ensenyar la pestanya, que es redimensionin
+  requestAnimationFrame(() => Object.values(charts).forEach(c => { try{ c.resize(); }catch(e){} }));
+}
+// Franja d'avisos del Resum: una línia per cosa que ha arribat de casa; en clicar, porta a «Entre visites».
+function renderStrip(p){
+  const items = [], s = voiceStatus(p), h = recentHome(p);
+  if (s.level === 'warn' || s.level === 'check' || s.level === 'ceiling')
+    items.push({cls:s.level === 'warn' ? 'mid' : '', html:`${I('wave')} <b>Veu:</b> ${s.level === 'warn' ? 'canvi pendent de confirmar' : s.level === 'ceiling' ? 'canvi no avaluable (referència alta)' : 'gravació a revisar'}`});
+  if (h){
+    const al = CK_ALARMS.filter(([k]) => h.alarms?.[k]).length, ch = itemChanges(p.visits[lastClinicIdx(p)], p.visits[p.visits.length-1]).filter(c => c.worse).length;
+    items.push({cls:h.reviewed ? '' : al ? 'hot' : ch ? 'mid' : '', html:`${I('checkin')} <b>Check-in de casa</b> (${fmt(new Date(h.date))}): ${al ? `${al} alarma${al > 1 ? 'es' : ''}` : 'sense alarmes'}${ch ? `, ${ch} ítem${ch > 1 ? 's' : ''} pitjor` : ''}${h.message || h.voice_note ? ', amb missatge' : ''}${h.reviewed ? ' · revisat' : ''}`});
+  }
+  if (p.topics.items.length) items.push({cls:'', html:`${I('chat')} <b>Vol parlar de</b> ${p.topics.items.length} tema${p.topics.items.length > 1 ? 's' : ''}`});
+  document.getElementById('d-strip').innerHTML = items.length ? `<div class="strip">${items.map(x => `<button class="${x.cls}" onclick="dtab('home')">${x.html} <span class="muted">›</span></button>`).join('')}</div>` : '';
+  const n = (s.level === 'alert' || s.level === 'warn' ? 1 : 0) + (h && !h.reviewed ? 1 : 0) + (p.topics.items.length ? 1 : 0);
+  document.getElementById('dtab-home-n').textContent = n || '';
+}
+// Les explicacions llargues van darrere d'una ⓘ: copia el text calculat al tooltip i amaga la icona si no n'hi ha.
+function syncTips(){
+  document.querySelectorAll('[data-tip-from]').forEach(i => { const t = document.getElementById(i.dataset.tipFrom)?.textContent.trim() || ''; i.dataset.tip = t; i.classList.toggle('hidden', !t); });
 }

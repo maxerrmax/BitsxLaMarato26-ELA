@@ -3,6 +3,7 @@
 Prototip amb dos rols:
 - **Professional:**
   - **Entre visites:** safata amb el que han enviat els pacients des de casa aquesta setmana, ordenada per prioritat (símptomes d'alarma, alerta de veu, ítems que empitjoren i canvi de risc), amb el motiu i les accions (obrir la fitxa, avançar la visita, marcar revisat, recordar el check-in).
+  - **Fitxa amb pestanyes:** **Resum** (avisos d'una línia, titular, les 4 xifres i la corba; cap en una pantalla), **Per què** (explicació i trajectòria), **Entre visites** (check-in, veu, àudios i banc de veu) i **Visites** (taula). Les explicacions llargues són darrere d'una icona *i*.
   - Agenda, pacients ordenats per prioritat i fitxa amb el risc de nutrició i respiració, l'ordre més probable, la probabilitat de tots dos esdeveniments, la trajectòria a cada visita, l'explicació del risc (per què aquest risc i què ha canviat des de la visita anterior) i les alertes de veu.
   - **Informe de visita** (📄 a la fitxa): evolució, dades de casa, risc i punts per tractar, per copiar a la història clínica o imprimir.
   - **Com funciona:** resum visual per al metge; els detalls tècnics queden plegats.

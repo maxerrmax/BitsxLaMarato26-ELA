@@ -41,6 +41,16 @@ PIN = os.environ.get('ALE_PIN') or None
 
 
 @app.middleware('http')
+async def no_stale_app(request, call_next):
+    # La pàgina i els seus scripts canvien sovint: el navegador ha de comprovar si hi ha versió nova
+    # (amb ETag) en lloc de fer servir una còpia antiga de la memòria cau després d'un git pull.
+    response = await call_next(request)
+    if request.url.path == '/' or request.url.path.endswith(('.js', '.html', '.css')):
+        response.headers['Cache-Control'] = 'no-cache'
+    return response
+
+
+@app.middleware('http')
 async def pin_gate(request, call_next):
     path = request.url.path
     if PIN and path.startswith('/api/') and path != '/api/health':

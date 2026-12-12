@@ -164,6 +164,17 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .todo{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:8px 0;width:100%;text-align:left}
 .todo .t{flex:1}
 .ok-i{color:var(--nut)} .todo-i{color:#c9c3b6}
+#v-detail{position:relative}
+.dpane.off{position:absolute;left:0;right:0;top:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
+.dtab{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.dtab.on{color:var(--ink);border-bottom-color:var(--ink)} .dtab:hover{color:var(--ink)}
+.strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.strip button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;font-size:13.5px;text-align:left}
+.strip button:hover{border-color:#bdb7aa} .strip .hot{border-color:#e7b9b3;background:var(--alert-soft)} .strip .mid{border-color:#efd3b0;background:var(--warn-soft)}
+.tip{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e6e9f0;color:#3c4a66;font:italic 700 12px Georgia,serif;cursor:help;position:relative;margin-left:6px;vertical-align:2px;flex:none}
+.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;left:50%;top:24px;transform:translateX(-50%);width:300px;background:#1d2433;color:#fff;font:400 12.5px/1.45 -apple-system,Segoe UI,Arial,sans-serif;padding:10px 12px;border-radius:10px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2);text-align:left;white-space:normal}
+.kpi .tip:hover::after,.kpi .tip:focus::after{left:auto;right:-8px;transform:none}
 .a11y{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 14px}.a11y .btn{font-size:13px;padding:6px 10px}#a11y-scan[aria-pressed="true"],.a11y .btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .say{border:0;background:none;color:var(--resp);padding:2px 4px;border-radius:8px;vertical-align:middle}.say:hover{background:var(--resp-soft)}
 #patient.big{font-size:18px}#patient.big .opt{font-size:17px;padding:12px 16px;border-radius:12px}#patient.big .item .lab{font-size:19px}#patient.big .small{font-size:15px}#patient.big .ptab{font-size:16px;padding:10px 16px}#patient.big .bub{font-size:17px}#patient.big .btn{font-size:16px;padding:10px 16px}
@@ -299,35 +310,51 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
         <div class="row"><button class="btn primary" onclick="visitReport()" title="Resum de la visita per enganxar a la història clínica"><svg class="i "><use href="#i-file"/></svg> Informe de visita</button><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família"><svg class="i "><use href="#i-heart"/></svg> Conversa amb la família</button><span class="small muted">Objectiu</span>
           <div class="tabs" style="margin:0"><button class="tab on" data-t="joint_proc" onclick="setTarget('joint_proc')">Procediment (gastrostomia · VNI)</button><button class="tab" data-t="joint_nec" onclick="setTarget('joint_nec')">Necessitat (deglució ≤2 · CV&lt;50%)</button></div></div>
       </div>
-      <div id="d-voice-alert"></div>
-      <div id="d-topics"></div>
-      <div id="d-home"></div>
-      <div class="card" style="margin-bottom:16px"><div class="headline" id="d-headline"></div><div class="muted small" id="d-headline-sub" style="margin-top:6px"></div></div>
-      <div id="risk-kpis" class="grid g4" style="margin-bottom:16px">
-        <div class="card kpi nut"><div class="l" id="k-nut-l"></div><div class="v" id="k-nut"></div><div class="small muted" id="k-nut6"></div></div>
-        <div class="card kpi resp"><div class="l" id="k-resp-l"></div><div class="v" id="k-resp"></div><div class="small muted" id="k-resp6"></div></div>
-        <div class="card kpi"><div class="l">Probabilitat de les dues fites en 12 m</div><div class="v" id="k-both"></div><div class="small muted">model de cinc estats</div></div>
-        <div class="card kpi"><div class="l">Ordre més probable</div><div class="v" style="font-size:22px" id="k-order"></div><div class="small muted" id="k-order-sub"></div></div>
+      <div class="dtabs" id="dtabs">
+        <button class="dtab on" data-d="sum" onclick="dtab('sum')">Resum</button>
+        <button class="dtab" data-d="why" onclick="dtab('why')">Per què</button>
+        <button class="dtab" data-d="home" onclick="dtab('home')">Entre visites <span class="badge b-alert" id="dtab-home-n"></span></button>
+        <button class="dtab" data-d="visits" onclick="dtab('visits')">Visites</button>
       </div>
-      <div id="risk-charts" class="grid g2" style="margin-bottom:16px">
-        <div class="card"><div class="row"><h3>Risc acumulat del primer esdeveniment</h3><span class="spacer"></span><label class="small muted"><input type="checkbox" id="show-death" onchange="renderDetail()"> mostrar mort</label></div>
-          <canvas id="c-cif" height="210"></canvas>
-          <div class="small muted" id="calib-note" style="margin-top:6px"></div></div>
-        <div class="card"><h3>Trajectòria a cada visita</h3><canvas id="c-traj" height="210"></canvas>
-          <div class="small muted" style="margin-top:6px">Punts: risc predit a 12 mesos recalculat amb les dades disponibles fins a cada visita. «casa» = check-in des de casa (sense espirometria nova).</div></div>
+      <!-- Resum: el que importa, en una pantalla -->
+      <div id="dp-sum" class="dpane">
+        <div id="d-voice-alert"></div>
+        <div id="d-strip"></div>
+        <div class="card" style="margin-bottom:16px"><div class="headline" id="d-headline"></div><div class="muted small" id="d-headline-sub" style="margin-top:6px"></div></div>
+        <div id="risk-kpis" class="grid g4" style="margin-bottom:16px">
+          <div class="card kpi nut"><div class="l"><span id="k-nut-l"></span><span class="tip" tabindex="0" data-tip="Probabilitat que sigui la primera de les dues fites en els propers 12 mesos. «En qualsevol ordre» compta també si arriba en segon lloc.">i</span></div><div class="v" id="k-nut"></div><div class="small muted" id="k-nut6"></div></div>
+          <div class="card kpi resp"><div class="l"><span id="k-resp-l"></span><span class="tip" tabindex="0" data-tip="Probabilitat que sigui la primera de les dues fites en els propers 12 mesos. «En qualsevol ordre» compta també si arriba en segon lloc.">i</span></div><div class="v" id="k-resp"></div><div class="small muted" id="k-resp6"></div></div>
+          <div class="card kpi"><div class="l">Les dues fites en 12 m<span class="tip" tabindex="0" data-tip="Probabilitat de necessitar totes dues coses el proper any. Surt del mateix model que la resta: mai supera la probabilitat d’alguna.">i</span></div><div class="v" id="k-both"></div><div class="small muted">model de cinc estats</div></div>
+          <div class="card kpi"><div class="l">Ordre més probable<span class="tip" tabindex="0" data-tip="Quina fita és més probable que arribi primer, si n’arriba alguna. Si el risc total a 12 mesos és menor del 10%, diu «cap probable». Entre el 40% i el 60%, «incert».">i</span></div><div class="v" style="font-size:22px" id="k-order"></div><div class="small muted" id="k-order-sub"></div></div>
+        </div>
+        <div id="risk-charts" class="card" style="margin-bottom:16px"><div class="row"><h3>Risc acumulat del primer esdeveniment</h3><span class="tip hidden" tabindex="0" data-tip-from="calib-note">i</span><span class="spacer"></span><label class="small muted"><input type="checkbox" id="show-death" onchange="renderDetail()"> mostrar mort</label></div>
+          <canvas id="c-cif" height="64"></canvas>
+          <div class="hidden" id="calib-note"></div></div>
       </div>
-      <div class="grid g2" style="margin-bottom:16px">
-        <div id="risk-factors" class="card"><div class="row"><h3>Per què aquest risc?</h3><span class="spacer"></span><span class="tag">associacions del model, no causes</span></div>
-          <div class="tabs" id="exp-tabs"></div>
-          <div class="tabs" id="exp-modes"></div>
-          <div id="exp-head" class="small" style="margin:4px 0 8px"></div>
-          <div id="factors"></div>
-          <div class="small muted" id="exp-note" style="margin-top:8px"></div></div>
-        <div class="card"><h3>Seguiment de la veu des de casa</h3><canvas id="c-voice" height="190"></canvas>
-          <div class="small muted" id="voice-note" style="margin-top:6px"></div><div id="voice-audio"></div><div id="d-bank"></div></div>
+      <!-- Per què: explicació i trajectòria -->
+      <div id="dp-why" class="dpane off">
+        <div class="grid g2" style="margin-bottom:16px">
+          <div id="risk-factors" class="card"><div class="row"><h3>Per què aquest risc?</h3><span class="tip hidden" tabindex="0" data-tip-from="exp-note">i</span><span class="spacer"></span><span class="tag">associacions del model, no causes</span></div>
+            <div class="tabs" id="exp-tabs"></div>
+            <div class="tabs" id="exp-modes"></div>
+            <div id="exp-head" class="small" style="margin:4px 0 8px"></div>
+            <div id="factors"></div>
+            <div class="hidden" id="exp-note"></div></div>
+          <div id="risk-traj" class="card"><div class="row"><h3>Trajectòria a cada visita</h3><span class="tip" tabindex="0" data-tip="Risc predit a 12 mesos, recalculat amb les dades disponibles fins a cada visita. «casa» = check-in des de casa, sense espirometria nova. Les línies discontínues són la subescala bulbar i la capacitat vital.">i</span></div><canvas id="c-traj" height="210"></canvas></div>
+        </div>
       </div>
-      <div class="card"><h3>Dades de les visites</h3><div style="overflow:auto"><table id="visit-table"></table></div>
-        <div class="small muted" style="margin-top:8px">Guia EAN 2024: parlar de la gastrostomia aviat i tornar-hi periòdicament (deglució, pes, respiració i preferències). Si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta. La guia no fixa cap llindar numèric; una FVC del 50–60% és un criteri clàssic de la literatura.</div></div>
+      <!-- Entre visites: el que arriba de casa -->
+      <div id="dp-home" class="dpane off">
+        <div id="d-topics"></div>
+        <div id="d-home"></div>
+        <div class="card"><div class="row"><h3>Seguiment de la veu des de casa</h3><span class="tip" tabindex="0" data-tip="Punts clars: gravacions de pràctica (no compten). Punts daurats: referència personal. Punts buits: gravació no comparable, fora de la regla. El pacient no veu aquesta puntuació. Cribratge experimental (VOC-ALS), no validat al llarg del temps.">i</span></div><canvas id="c-voice" height="75"></canvas>
+          <div class="small" id="voice-note" style="margin-top:8px"></div><div id="voice-audio"></div><div id="d-bank"></div></div>
+      </div>
+      <!-- Visites: les dades -->
+      <div id="dp-visits" class="dpane off">
+        <div class="card"><h3>Dades de les visites</h3><div style="overflow:auto"><table id="visit-table"></table></div>
+          <div class="small muted" style="margin-top:8px">Guia EAN 2024: parlar de la gastrostomia aviat i tornar-hi periòdicament (deglució, pes, respiració i preferències). Si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta. La guia no fixa cap llindar numèric; una FVC del 50–60% és un criteri clàssic de la literatura.</div></div>
+      </div>
     </div>
     <!-- model -->
     <div id="v-model" class="hidden">
@@ -744,7 +771,7 @@ function setMode(){ document.getElementById('demo-since').innerHTML = SINCE ? `D
 function dview(v){ ['inbox','agenda','patients','detail','model'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden', x!==v));
   document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.v===v || (v==='detail' && n.dataset.v==='patients')));
   syncVoice().then(()=>{ if (v==='inbox') renderInbox(); if (v==='agenda') renderAgenda(); if (v==='patients') renderList(); if (v==='detail') renderDetail(); }); }
-function openPatient(id){ STATE.patient=id; dview('detail'); }
+function openPatient(id){ STATE.patient=id; dview('detail'); dtab('sum'); }
 function setTarget(t){ STATE.target=t; document.querySelectorAll('.tab[data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); renderDetail(); }
 function moveMonth(k){ STATE.month = new Date(STATE.month.getFullYear(), STATE.month.getMonth()+k, 1); renderAgenda(); }
 const byId = id => PATIENTS.find(p=>p.id===id);
@@ -835,11 +862,11 @@ async function renderDetail(){
   document.getElementById('d-voice-alert').innerHTML = s.level==='alert' ?
     `<div class="notice warn"><div class="row"><div><b>Alerta de la veu</b> · ${s.text}</div><span class="spacer"></span>
        <button class="btn danger" onclick="schedule('${p.id}')">Avançar visita</button><button class="btn" onclick="markReviewed('${p.id}')">Revisada, sense canvis</button></div>
-       <div class="small" style="margin-top:6px">Abans de decidir, escolta les gravacions (a sota). Si es confirma: valoració de la deglució per logopèdia, pes i capacitat vital a la visita, i parlar de la gastrostomia (guia EAN 2024: aviat i periòdicament; si hi ha insuficiència respiratòria, primer la VNI).</div></div>` : '';
+       <div class="small" style="margin-top:6px">Abans de decidir, escolta les gravacions (<a href="#" onclick="dtab('home');return false">Entre visites</a>). Si es confirma: valoració de la deglució per logopèdia, pes i capacitat vital a la visita, i parlar de la gastrostomia (guia EAN 2024: aviat i periòdicament; si hi ha insuficiència respiratòria, primer la VNI).</div></div>` : '';
   // titular
   STATE.lastPred = {id:p.id, target:t, pr};
   document.getElementById('btn-fam').classList.toggle('hidden', !pr.cif);
-  for (const id of ['risk-kpis','risk-charts','risk-factors']) document.getElementById(id).classList.toggle('hidden', !pr.cif);
+  for (const id of ['risk-kpis','risk-charts','risk-factors','risk-traj']) document.getElementById(id).classList.toggle('hidden', !pr.cif);
   if (!pr.cif){
     const nx = pr.next, name = e => e==='nutrition' ? nn.toLowerCase() : (nec ? 'capacitat vital <50%' : 'VNI');
     if (nx && nx.status==='ok'){
@@ -917,8 +944,8 @@ async function renderDetail(){
      options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}, tooltip:{callbacks:{afterLabel:ctx=>ctx.datasetIndex ? '' :
         st.flags[ctx.dataIndex] ? 'No comparable: '+st.flags[ctx.dataIndex] : practice.has(ctx.dataIndex) ? 'Pràctica (no compta)' : basel.has(ctx.dataIndex) ? 'Referència personal' : ''}}},
       scales:{y:{min:0, max:1}}}});
-  document.getElementById('voice-note').innerHTML = `${VBADGE[st.level]} ${st.text} <br>Punts clars: pràctica (no compten). Punts daurats: referència personal. Punts buits: gravació no comparable, fora de la regla. El pacient no veu aquesta puntuació. Cribratge experimental (VOC-ALS), no validat longitudinalment.`;
-  renderVoiceAudio(p); renderTopicsCard(p); renderHomeCard(p); renderBankCard(p);
+  document.getElementById('voice-note').innerHTML = `${VBADGE[st.level]} ${st.text}`;
+  renderVoiceAudio(p); renderTopicsCard(p); renderHomeCard(p); renderBankCard(p); renderStrip(p); syncTips();
   // taula de visites
   const cols = [['Data',v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home?' <span class="chip">casa</span>':'')],['Parla',v=>v.q1],['Saliv.',v=>v.q2],['Deglució',v=>v.q3],['Dispnea',v=>v.r1],['Ortopnea',v=>v.r2],['CV %',v=>Number.isFinite(v.fvc_pct)?v.fvc_pct:'—'],['Pes',v=>Number.isFinite(v.weight_kg)?v.weight_kg+' kg':'—']];
   document.getElementById('visit-table').innerHTML = '<tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>' + p.visits.map(v=>'<tr>'+cols.map(c=>`<td>${c[1](v)}</td>`).join('')+'</tr>').join('');
