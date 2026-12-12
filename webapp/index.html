@@ -164,6 +164,9 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .todo{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:8px 0;width:100%;text-align:left}
 .todo .t{flex:1}
 .ok-i{color:var(--nut)} .todo-i{color:#c9c3b6}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 10px}.tile{background:#f7f5f0;border-radius:12px;padding:12px;text-align:center}.tile b{display:block;font-size:26px;letter-spacing:-.02em}
+.steps-pt{list-style:none;padding:0;margin:6px 0}.steps-pt li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #f0ede6}.steps-pt li .i{color:var(--nut);margin-top:3px}
+.topic{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f0ede6}.topic span{flex:1}
 .hello{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
 .hello svg{width:130px;height:74px;flex:none}
 .nav .i,.ptab .i{margin-right:2px}
@@ -280,6 +283,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
           <div class="tabs" style="margin:0"><button class="tab on" data-t="joint_proc" onclick="setTarget('joint_proc')">Procediment (gastrostomia · VNI)</button><button class="tab" data-t="joint_nec" onclick="setTarget('joint_nec')">Necessitat (deglució ≤2 · CV&lt;50%)</button></div></div>
       </div>
       <div id="d-voice-alert"></div>
+      <div id="d-topics"></div>
       <div id="d-home"></div>
       <div class="card" style="margin-bottom:16px"><div class="headline" id="d-headline"></div><div class="muted small" id="d-headline-sub" style="margin-top:6px"></div></div>
       <div id="risk-kpis" class="grid g4" style="margin-bottom:16px">
@@ -388,6 +392,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       <select id="pt-select" class="btn" onchange="renderPatient()"></select><button class="btn" onclick="leave()">Sortir</button></div>
     <div class="ptabs" id="ptabs">
       <button class="ptab on" data-p="home" onclick="ptab('home')"><svg class="i "><use href="#i-home"/></svg> Inici</button>
+      <button class="ptab" data-p="me" onclick="ptab('me')"><svg class="i "><use href="#i-heart"/></svg> El meu espai</button>
       <button class="ptab" data-p="checkin" onclick="ptab('checkin')"><svg class="i "><use href="#i-checkin"/></svg> Com estàs</button>
       <button class="ptab" data-p="voice" onclick="ptab('voice')"><svg class="i "><use href="#i-mic"/></svg> Veu</button>
       <button class="ptab" data-p="bank" onclick="ptab('bank')"><svg class="i "><use href="#i-chat"/></svg> La meva veu</button>
@@ -423,6 +428,14 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       <div class="card" style="margin-top:16px"><h3>Gravacions anteriors</h3><div id="pt-history" class="small"></div></div>
     </div>
     <!-- banc de veu -->
+    <div id="pt-me" class="ptpane hidden">
+      <div class="card"><h3>Per a la propera visita</h3>
+        <p class="small muted" style="margin:4px 0 8px">Apunta el que vols parlar amb el teu equip: dubtes, coses que et preocupen o que t'agradaria fer. Ho veuran abans de la visita.</p>
+        <div id="me-topics"></div>
+        <div class="row" style="margin-top:10px"><input class="in" id="me-new" placeholder="Per exemple: «Vull saber com és la mascareta de nit»" style="flex:1" onkeydown="if(event.key==='Enter')addTopic()"><button class="btn" onclick="addTopic()">Afegir</button></div></div>
+      <div class="card" style="margin-top:16px"><h3>El que vam acordar</h3><div id="me-plan"></div></div>
+      <div class="card" style="margin-top:16px"><h3>El que has fet</h3><div id="me-done"></div></div>
+    </div>
     <div id="pt-bank" class="ptpane hidden">
       <div class="card"><h2>La meva veu, per al futur</h2>
         <p class="small" style="margin:8px 0">Amb l'ELA, la parla pot canviar. Si grava ara les teves frases, amb la teva veu, més endavant les podràs fer sonar des d'un comunicador. Les persones que ho han fet diuen que és una manera de continuar sent tu (<a href="https://doi.org/10.1080/07434618.2021.2021554" target="_blank" rel="noopener">Costello 2021</a>). El millor moment és ara, mentre la veu és clara.</p>
@@ -445,7 +458,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
 </section>
 
 <dialog id="dlg-fam" style="max-width:640px"><div id="fam-b"></div><div class="row" style="margin-top:14px"><span class="small muted">Per mostrar a la consulta, amb el professional al costat.</span><span class="spacer"></span><button class="btn primary" onclick="document.getElementById('dlg-fam').close()">Tancar</button></div></dialog>
-<dialog id="dlg-rep" style="max-width:760px;width:92vw"><div id="rep-b" class="rep"></div><div class="row" style="margin-top:14px"><span class="small muted" id="rep-ok"></span><span class="spacer"></span><button class="btn" onclick="copyReport()"><svg class="i "><use href="#i-copy"/></svg> Copiar el text</button><button class="btn" onclick="printReport()"><svg class="i "><use href="#i-print"/></svg> Imprimir</button><button class="btn primary" onclick="document.getElementById('dlg-rep').close()">Tancar</button></div></dialog>
+<dialog id="dlg-rep" style="max-width:760px;width:92vw"><div id="rep-b" class="rep"></div><div class="row" style="margin-top:14px"><span class="small muted" id="rep-ok"></span><span class="spacer"></span><button class="btn" id="btn-share" onclick="sharePlan()"><svg class="i "><use href="#i-heart"/></svg> Compartir els propers passos amb el pacient</button><button class="btn" onclick="copyReport()"><svg class="i "><use href="#i-copy"/></svg> Copiar el text</button><button class="btn" onclick="printReport()"><svg class="i "><use href="#i-print"/></svg> Imprimir</button><button class="btn primary" onclick="document.getElementById('dlg-rep').close()">Tancar</button></div></dialog>
 <dialog id="dlg"><h2 id="dlg-t"></h2><div id="dlg-b" style="margin:12px 0"></div><div class="row"><span class="spacer"></span><button class="btn" onclick="dlg.close()">Cancel·la</button><button class="btn primary" id="dlg-ok">D'acord</button></div></dialog>
 
 <script>
@@ -853,7 +866,7 @@ async function renderDetail(){
         st.flags[ctx.dataIndex] ? 'No comparable: '+st.flags[ctx.dataIndex] : practice.has(ctx.dataIndex) ? 'Pràctica (no compta)' : basel.has(ctx.dataIndex) ? 'Referència personal' : ''}}},
       scales:{y:{min:0, max:1}}}});
   document.getElementById('voice-note').innerHTML = `${VBADGE[st.level]} ${st.text} <br>Punts clars: pràctica (no compten). Punts daurats: referència personal. Punts buits: gravació no comparable, fora de la regla. El pacient no veu aquesta puntuació. Cribratge experimental (VOC-ALS), no validat longitudinalment.`;
-  renderVoiceAudio(p); renderHomeCard(p); renderBankCard(p);
+  renderVoiceAudio(p); renderTopicsCard(p); renderHomeCard(p); renderBankCard(p);
   // taula de visites
   const cols = [['Data',v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home?' <span class="chip">casa</span>':'')],['Parla',v=>v.q1],['Saliv.',v=>v.q2],['Deglució',v=>v.q3],['Dispnea',v=>v.r1],['Ortopnea',v=>v.r2],['CV %',v=>Number.isFinite(v.fvc_pct)?v.fvc_pct:'—'],['Pes',v=>Number.isFinite(v.weight_kg)?v.weight_kg+' kg':'—']];
   document.getElementById('visit-table').innerHTML = '<tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>' + p.visits.map(v=>'<tr>'+cols.map(c=>`<td>${c[1](v)}</td>`).join('')+'</tr>').join('');
@@ -914,7 +927,7 @@ function renderPatient(){
      <div class="muted small">Unitat d'ELA · consulta multidisciplinària</div>`;
   document.getElementById('pt-week').textContent = `Setmana ${((p.voice||[]).length)+1}`;
   document.getElementById('pt-history').innerHTML = (p.voice||[]).map((_,i)=>`<div class="row" style="padding:4px 0;border-bottom:1px solid #f0ede6"><span>${fmt(p.vdates[i])}</span><span class="spacer"></span><span class="badge b-ok">rebuda per l'equip</span></div>`).reverse().join('');
-  renderTodo(p); renderCheckinForm(p); renderBank(p); renderFaq();
+  renderTodo(p); renderCheckinForm(p); renderBank(p); renderFaq(); renderMe(p);
   recs = {}; renderTasks();
 }
 function renderTasks(){

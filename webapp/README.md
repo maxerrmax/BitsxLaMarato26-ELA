@@ -6,7 +6,8 @@ Prototip amb dos rols:
   - Agenda, pacients ordenats per prioritat i fitxa amb el risc de nutrició i respiració, l'ordre més probable, la probabilitat de tots dos esdeveniments, la trajectòria a cada visita, l'explicació del risc (per què aquest risc i què ha canviat des de la visita anterior) i les alertes de veu.
   - **Informe de visita** (📄 a la fitxa): evolució, dades de casa, risc i punts per tractar, per copiar a la història clínica o imprimir.
   - **Com funciona:** resum visual per al metge; els detalls tècnics queden plegats.
-- **Pacient o família** (pestanyes): inici amb les tasques de la setmana, **Com estàs** (check-in), gravació de veu, **La meva veu** (banc de veu) i **Dubtes**.
+- **Pacient o família** (pestanyes): inici amb les tasques de la setmana, **El meu espai**, **Com estàs** (check-in), gravació de veu, **La meva veu** (banc de veu) i **Dubtes**.
+  - **El meu espai** no ensenya mai com empitjora el pacient ni cap xifra de risc. Té tres apartats: el que vol parlar a la propera visita (el metge ho veu a la fitxa i a l'informe), el que es va acordar (els propers passos que el metge li comparteix des de l'informe, en llenguatge planer) i el que ha fet (gravacions, check-ins i frases guardades, amb un agraïment). Es guarda a `data_proc/app_store/notes/` (`GET/POST /api/notes/{topics|plan}/{pacient}`).
 
 ## Executar (des de l'arrel del repo)
 

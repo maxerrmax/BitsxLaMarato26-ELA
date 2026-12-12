@@ -343,3 +343,34 @@ def voicebank_audio(patient: str, rid: str):
     if not f.exists():
         raise HTTPException(404, 'Gravació no trobada')
     return FileResponse(f, media_type='audio/wav')
+
+
+# Notes compartides entre el pacient i l'equip (es guarden a data_proc/, fora del git):
+# - topics: el que el pacient vol parlar a la propera visita (ho escriu el pacient);
+# - plan: els propers passos acordats a la visita, en llenguatge planer i sense xifres de risc (els comparteix el metge).
+NOTES = ROOT / 'data_proc' / 'app_store' / 'notes'
+NOTE_KINDS = ('topics', 'plan')
+
+
+def _note_file(kind: str, patient: str) -> Path:
+    if kind not in NOTE_KINDS:
+        raise HTTPException(400, 'Tipus de nota no vàlid')
+    return NOTES / kind / f'{_safe(patient, "Pacient")}.json'
+
+
+@app.get('/api/notes/{kind}/{patient}')
+def notes_get(kind: str, patient: str):
+    f = _note_file(kind, patient)
+    return json.loads(f.read_text(encoding='utf-8')) if f.exists() else {'date': None, 'items': []}
+
+
+@app.post('/api/notes/{kind}/{patient}')
+def notes_set(kind: str, patient: str, body: dict):
+    f = _note_file(kind, patient)
+    items = body.get('items')
+    if not isinstance(items, list) or len(items) > 20 or not all(isinstance(t, str) for t in items):
+        raise HTTPException(400, 'Llista no vàlida')
+    out = {'date': datetime.now().isoformat(timespec='seconds'), 'items': [t.strip()[:300] for t in items if t.strip()]}
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
+    return out

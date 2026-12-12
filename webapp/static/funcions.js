@@ -45,6 +45,8 @@ const HOME_SEED = {
 };
 PATIENTS.forEach(p => { p.clinic = p.visits.slice(); p.home = HOME_SEED[p.id] ? [{...HOME_SEED[p.id], reviewed:false}] : []; p.bank = []; mergeHome(p); });
 STATE.bankProposed = {}; STATE.reminded = {};
+// Temes per a la propera visita (els escriu el pacient) i propers passos (els comparteix el metge). Un tema sintètic de la demo.
+PATIENTS.forEach(p => { p.topics = p.id === 'p1' ? {date:'2026-12-11T19:25:00', synthetic:true, items:['Vull saber si haver de menjar triturat vol dir que necessitaré la sonda.']} : {date:null, items:[]}; p.plan = {date:null, items:[]}; });
 
 // Cada check-in és una visita "de casa" sense espirometria: el model fa servir l'última capacitat vital coneguda.
 function mergeHome(p){
@@ -60,6 +62,8 @@ async function syncExtra(){
       const [r1, r2] = await Promise.all([fetch('/api/checkin/'+p.id), fetch('/api/voicebank/'+p.id)]);
       if (r1.ok){ (await r1.json()).forEach(h => { const old = p.home.find(x => x.id === h.id); if (old) old.reviewed = h.reviewed; else p.home.push(h); }); mergeHome(p); }
       if (r2.ok){ const list = await r2.json(); p.bank = p.bank.filter(b => b.src !== 'server').concat(list.map(b => ({...b, src:'server'}))); }
+      const [t, pl] = await Promise.all(['topics', 'plan'].map(k => fetch(`/api/notes/${k}/${p.id}`).then(r => r.ok ? r.json() : null)));
+      if (t?.date) p.topics = t; if (pl?.date) p.plan = pl;
     }catch(e){}
   }));
 }
@@ -220,6 +224,7 @@ async function visitReport(){
   } else home.push('Sense check-in de casa aquesta setmana.');
   home.push(`Veu (seguiment setmanal): ${s.text}`);
   if (p.bank.length) home.push(`Banc de veu: ${p.bank.length} frases gravades.`);
+  if (p.topics.items.length) home.push(`El pacient vol parlar de: ${p.topics.items.map(t => `«${t}»`).join('; ')}`);
   sec.push({h:'2. Entre visites', items:home});
   // 3. Risc
   const rk = [];
@@ -248,17 +253,28 @@ async function visitReport(){
   if (h?.alarms?.ennuegar) nut.push('s\'ennuega més (casa)');
   if (wn && w0 && wn < w0) nut.push(`pes ${sgn(wPct(wn, w0))}% des de la primera visita`);
   if (pp_.cif && orderText(pp_.cif[12]).cls === 'nut') nut.push('el model preveu la gastrostomia abans');
+  const PLAIN = {nut:'Revisarem amb la logopeda i la dietista com t\'empasses i com mantenir el pes. Parlarem amb calma de la sonda d\'alimentació, perquè puguis decidir amb temps i sense presses.',
+    resp:'Revisarem com respires, sobretot de nit, i t\'explicarem com t\'ajudaria la mascareta per dormir (VNI).', com:'Et proposem començar el teu banc de veu, a la pestanya «La meva veu».',
+    febre:'Si tens febre o tos amb mocs, truca a la unitat.', msg:'Hem llegit el teu missatge i en parlarem a la visita.', topics:'Parlarem dels temes que ens has apuntat.', pref:'Parlarem del que és important per a tu i de com vols que et cuidem.'};
+  const plain = [];
+  if (nut.length) plain.push(PLAIN.nut);
   if (nut.length) pts.push(['Nutrició: valoració de la deglució (logopèdia) i del pes (dietista). Parlar de la gastrostomia aviat i tornar-hi periòdicament, segons la deglució, el pes, la respiració i les preferències del pacient (EAN 2024).', nut]);
   if (cur.r1 <= 3) resp.push(`dispnea ${cur.r1}/4`);
   if (cur.r2 <= 3) resp.push(`ortopnea ${cur.r2}/4`);
   if (h?.alarms?.cap_son) resp.push('mal de cap al matí o son de dia (casa)');
   if (pp_.cif && orderText(pp_.cif[12]).cls === 'resp') resp.push('el model preveu la VNI abans');
+  if (resp.length) plain.push(PLAIN.resp);
   if (resp.length) pts.push(['Respiració: valorar la funció respiratòria (capacitat vital i símptomes nocturns) i parlar de la VNI. Si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta (EAN 2024). La VNI millora la supervivència i la qualitat de vida si no hi ha afectació bulbar greu (Bourke 2006).', resp]);
   if (cur.q1 <= 3) com.push(`parla ${cur.q1}/4`);
   if (s.level === 'alert' || s.level === 'warn') com.push('canvi a la veu entre visites');
+  if (com.length) plain.push(PLAIN.com);
   if (com.length) pts.push([`Comunicació: logopèdia i comunicació augmentativa; proposar el banc de veu ara, mentre la parla és intel·ligible (Costello 2021)${p.bank.length ? ` (ja té ${p.bank.length} frases)` : ''}.`, com]);
+  if (h?.alarms?.febre) plain.push(PLAIN.febre);
   if (h?.alarms?.febre) pts.push(['Febre o tos amb mocs: descartar infecció respiratòria o aspiració.', ['check-in de casa']]);
-  if (h?.message) pts.push(['Respondre el missatge del pacient.', ['check-in de casa']]);
+  if (h?.message){ plain.push(PLAIN.msg); pts.push(['Respondre el missatge del pacient.', ['check-in de casa']]); }
+  if (p.topics.items.length){ plain.push(PLAIN.topics); pts.push(['Parlar dels temes que ha apuntat el pacient.', ['El meu espai']]); }
+  if (STATE.extraVisits[p.id]) plain.unshift(`Ens veurem abans: el ${fmt(new Date(STATE.extraVisits[p.id]))}.`);
+  plain.push(PLAIN.pref); REPORT.plain = plain; REPORT.pid = p.id;
   pts.push(['Revisar les preferències del pacient i, si escau, les voluntats anticipades.', []]);
   sec.push({h:'4. Punts per tractar (suggeriments; la decisió és clínica)', items:pts.map(([t, w]) => t + (w.length ? ` [Motiu: ${w.join('; ')}]` : ''))});
   const head = `Informe de seguiment · ELA`, who = `${p.name} · ${p.age} anys · inici ${p.bulbar ? 'bulbar' : 'espinal'} · ${clin.length} visites${p.home.length ? ' + check-in de casa' : ''} · ${TODAY.toLocaleDateString('ca-ES')}`;
@@ -275,6 +291,52 @@ function printReport(){
   const w = window.open('', '_blank'); if (!w) return;
   w.document.write(`<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><title>Informe</title><style>body{font:14px/1.5 -apple-system,Segoe UI,Arial,sans-serif;max-width:720px;margin:30px auto;color:#1d2433}h3{margin:16px 0 4px}.muted{color:#5f6878}.small{font-size:12px}li{margin:3px 0}</style></head><body>${REPORT.html}</body></html>`);
   w.document.close(); w.focus(); w.print();
+}
+
+/* ---------- Compartir els propers passos (des de l'informe) ---------- */
+function sharePlan(){
+  const p = byId(REPORT.pid), items = REPORT.plain || [];
+  ask('Compartir amb el pacient', `<p class="small muted" style="margin-top:0">El pacient ho veurà a «El meu espai», en aquest llenguatge i sense cap xifra de risc. Desmarca el que no s'hagi parlat a la visita.</p>
+    ${items.map((t, i) => `<label class="row" style="align-items:flex-start;gap:8px;margin:6px 0"><input type="checkbox" checked data-sp="${i}" style="margin-top:4px"><span class="small">${t}</span></label>`).join('')}
+    <input class="in" id="sp-extra" placeholder="Afegeix un pas (opcional)" style="margin-top:8px">`, async () => {
+      const chosen = items.filter((_, i) => document.querySelector(`[data-sp="${i}"]`)?.checked), extra = document.getElementById('sp-extra').value.trim();
+      await saveNote(p, 'plan', extra ? [...chosen, extra] : chosen);
+      document.getElementById('rep-ok').textContent = 'Compartit amb el pacient ✓'; renderTopicsCard(p);
+    });
+}
+async function saveNote(p, kind, items){
+  let out = {date:new Date().toISOString(), items};
+  if (SERVER) try{ const r = await fetch(`/api/notes/${kind}/${p.id}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items})}); if (r.ok) out = await r.json(); }catch(e){}
+  p[kind] = out;
+}
+function renderTopicsCard(p){
+  const box = document.getElementById('d-topics'); if (!box) return;
+  const t = p.topics.items, pl = p.plan;
+  box.innerHTML = (t.length ? `<div class="notice info"><b>${I('chat')} Vol parlar de</b>${p.topics.synthetic ? ' <span class="tag">sintètic</span>' : ''}<ul style="margin:6px 0 0;padding-left:20px">${t.map(x => `<li>${x.replace(/</g, '&lt;')}</li>`).join('')}</ul></div>` : '')
+    + (pl.date ? `<div class="small muted" style="margin:-4px 0 10px">${I('check')} Propers passos compartits amb el pacient el ${fmt(new Date(pl.date))}</div>` : '');
+}
+
+/* ---------- El meu espai (pacient): res que li ensenyi com empitjora ---------- */
+function renderMe(p){
+  document.getElementById('me-topics').innerHTML = p.topics.items.length
+    ? p.topics.items.map((x, i) => `<div class="topic"><span>${x.replace(/</g, '&lt;')}</span><button class="btn" onclick="delTopic(${i})" aria-label="Treure">Treure</button></div>`).join('')
+    : '<div class="small muted">Encara no hi has apuntat res.</div>';
+  document.getElementById('me-plan').innerHTML = p.plan.items.length
+    ? `<div class="small muted">Després de la visita del ${fmt(new Date(p.plan.date))}:</div><ul class="steps-pt">${p.plan.items.map(x => `<li>${I('checkc')}<span>${x.replace(/</g, '&lt;')}</span></li>`).join('')}</ul>`
+    : '<div class="small muted">Després de la visita, el teu equip et deixarà aquí el que vau acordar, perquè ho puguis tornar a llegir amb calma.</div>';
+  const nv = (p.voice || []).length, nc = p.home.length, nb = p.bank.length;
+  document.getElementById('me-done').innerHTML = `<div class="tiles"><div class="tile"><b>${nv}</b><span class="small">gravacions de veu</span></div><div class="tile"><b>${nc}</b><span class="small">vegades «Com estàs»</span></div><div class="tile"><b>${nb}</b><span class="small">frases teves guardades</span></div></div>
+    <div class="small">Gràcies. El que envies ajuda el teu equip a anticipar-se i a preparar les coses amb temps, perquè les decisions les puguis prendre tu, amb calma.</div>`;
+}
+async function addTopic(){
+  const el = document.getElementById('me-new'), t = el.value.trim(), p = byId(document.getElementById('pt-select').value);
+  if (!t) return; el.value = '';
+  const items = [...p.topics.items, t].slice(-20);
+  await saveNote(p, 'topics', items); renderMe(p);
+}
+async function delTopic(i){
+  const p = byId(document.getElementById('pt-select').value);
+  await saveNote(p, 'topics', p.topics.items.filter((_, j) => j !== i)); renderMe(p);
 }
 
 /* ---------- 4. Banc de veu ---------- */
@@ -406,6 +468,7 @@ function renderTodo(p){
   const card = (done, ic, tint, t, sub, tab) => `<button class="todo" onclick="ptab('${tab}')"><span class="ibox ${tint}">${I(ic)}</span><span class="t"><b>${t}</b><div class="small muted">${sub}</div></span>${done ? '<span class="badge b-ok">Fet ✓</span>' : '<span class="badge b-warn">Pendent</span>'}</button>`;
   document.getElementById('pt-todo').innerHTML = card(ck, 'checkin', 't-plum', 'Com estàs', 'Les preguntes de la consulta, des de casa · 2 min', 'checkin')
     + card(vo, 'mic', 't-resp', 'Gravació de veu', '8 sons curts · 3 min', 'voice')
+    + `<button class="todo" onclick="ptab('me')"><span class="ibox t-plum">${I('heart')}</span><span class="t"><b>El meu espai</b><div class="small muted">${p.plan.items.length ? 'El teu equip t\'ha deixat els propers passos' : 'Apunta el que vols parlar a la visita'}</div></span>${p.plan.items.length ? '<span class="badge b-ok">Nou</span>' : ''}</button>`
     + `<button class="todo" onclick="ptab('bank')"><span class="ibox t-nut">${I('chat')}</span><span class="t"><b>La meva veu</b><div class="small muted">Grava frases teves per al futur</div></span><span class="badge b-info">${p.bank.length} frases</span></button>`
     + `<button class="todo" onclick="ptab('faq')"><span class="ibox t-warn">${I('help')}</span><span class="t"><b>Tens dubtes?</b><div class="small muted">Gastrostomia, VNI, ajudes… respostes amb la font</div></span></button>`
     + (STATE.reminded[p.id] && !ck ? '<div class="notice info small">El teu equip et recorda que tens pendent el <b>Com estàs</b> d\'aquesta setmana.</div>' : '');

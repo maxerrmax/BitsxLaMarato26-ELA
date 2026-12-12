@@ -21,13 +21,13 @@ class ExtraEndpoints(unittest.TestCase):
             self.skipTest(str(exc))
         self.tmp = tempfile.TemporaryDirectory()
         self.server = server
-        self.old = server.CHECKIN, server.BANK
-        server.CHECKIN, server.BANK = Path(self.tmp.name) / 'checkin', Path(self.tmp.name) / 'bank'
+        self.old = server.CHECKIN, server.BANK, server.NOTES
+        server.CHECKIN, server.BANK, server.NOTES = (Path(self.tmp.name) / k for k in ('checkin', 'bank', 'notes'))
         self.client = TestClient(server.app)
         self.answers = {k: 4 for k in server.ITEMS}
 
     def tearDown(self):
-        self.server.CHECKIN, self.server.BANK = self.old
+        self.server.CHECKIN, self.server.BANK, self.server.NOTES = self.old
         self.tmp.cleanup()
 
     def test_checkin_roundtrip_and_review(self):
@@ -65,6 +65,15 @@ class ExtraEndpoints(unittest.TestCase):
         self.assertEqual((r.status_code, r.content[:4]), (200, b'RIFF'))
         self.assertEqual(add('x', b'not a wav').status_code, 400)
         self.assertEqual(self.client.get('/api/voicebank/zz_test/..%2Fx').status_code, 404)
+
+    def test_notes_topics_and_plan(self):
+        self.assertEqual(self.client.get('/api/notes/topics/zz_test').json()['items'], [])
+        r = self.client.post('/api/notes/topics/zz_test', json={'items': ['Vull parlar de la sonda', '  ']})
+        self.assertEqual(r.json()['items'], ['Vull parlar de la sonda'])
+        self.client.post('/api/notes/plan/zz_test', json={'items': ['Revisarem com t’empasses']})
+        self.assertEqual(self.client.get('/api/notes/plan/zz_test').json()['items'], ['Revisarem com t’empasses'])
+        self.assertEqual(self.client.get('/api/notes/altres/zz_test').status_code, 400)
+        self.assertEqual(self.client.post('/api/notes/plan/zz_test', json={'items': 'no'}).status_code, 400)
 
 
 if __name__ == '__main__':
