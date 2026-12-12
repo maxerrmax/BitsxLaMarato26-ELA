@@ -166,6 +166,10 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .ok-i{color:var(--nut)} .todo-i{color:#c9c3b6}
 #v-detail{position:relative}
 .dpane.off{position:absolute;left:0;right:0;top:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.why-words{font-size:15.5px;line-height:1.55;background:#f7f5f0;border-radius:12px;padding:12px 14px;margin:4px 0 6px}
+.howto{display:none;background:#FFF8E6;border:1px solid #F0DDAE;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13.5px;line-height:1.5}
+.howto ul{margin:6px 0 0;padding-left:18px} .howto li{margin:3px 0}
+body.help-on .howto{display:block} body.help-on .howto-btn{background:var(--ink);color:#fff;border-color:var(--ink)}
 .dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
 .dtab{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
 .dtab.on{color:var(--ink);border-bottom-color:var(--ink)} .dtab:hover{color:var(--ink)}
@@ -280,7 +284,8 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
   <main class="main">
     <!-- entre visites -->
     <div id="v-inbox" class="hidden">
-      <div class="top"><div><h1>Entre visites</h1><div class="muted" id="inbox-sub">El que han enviat els pacients des de casa aquesta setmana, ordenat per prioritat.</div></div></div>
+      <div class="top"><div><h1>Entre visites</h1><div class="muted" id="inbox-sub">El que han enviat els pacients des de casa aquesta setmana, ordenat per prioritat.</div></div><button class="btn howto-btn" onclick="toggleHowto()" aria-pressed="false">? Com es llegeix</button></div>
+      <div class="howto"><b>Com es llegeix la safata</b><ul><li>Una targeta per pacient, <b>primer qui necessita atenció</b>. Vora <span style='color:var(--alert)'>vermella</span>: alguna alarma o alerta de veu. Vora <span style='color:var(--warn)'>taronja</span>: algun canvi. Vora clara: res de nou.</li><li>Etiquetes: els símptomes d'alarma i els ítems que han canviat («Salivació 3→2»: de 3 a 2, i 4 és normal). En vermell, el que ha empitjorat.</li><li><b>Risc a 12 mesos</b>: a l'esquerra, el que donaria el model si el pacient hagués contestat igual que a l'última visita; a la dreta, amb les respostes d'aquesta setmana. La diferència (↑ punts) és el que ha canviat de veritat.</li><li>«Pendent»: aquesta setmana encara no ha enviat el check-in.</li></ul></div>
       <div class="inbox" id="inbox"></div>
       <p class="small muted" style="margin-top:14px">El risc es recalcula amb les respostes de casa (ALSFRS-R autoadministrat, que té bona reproductibilitat: <a href="https://doi.org/10.1136/jnnp-2019-321138" target="_blank" rel="noopener">Bakker 2020</a>) i l'última capacitat vital coneguda. El canvi de risc es compara amb el mateix dia <i>si no hagués canviat res</i> (les respostes de l'última visita), perquè afegir una visita ja mou una mica el risc per si sola. És una ajuda per prioritzar: la decisió és clínica.</p>
     </div>
@@ -307,7 +312,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       <div class="top">
         <div><button class="btn" onclick="dview('patients')">‹ Pacients</button>
           <h1 style="margin-top:10px" id="d-name"></h1><div class="muted" id="d-sub"></div></div>
-        <div class="row"><button class="btn primary" onclick="visitReport()" title="Resum de la visita per enganxar a la història clínica"><svg class="i "><use href="#i-file"/></svg> Informe de visita</button><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família"><svg class="i "><use href="#i-heart"/></svg> Conversa amb la família</button><span class="small muted">Objectiu</span>
+        <div class="row"><button class="btn howto-btn" onclick="toggleHowto()" aria-pressed="false">? Com es llegeix</button><button class="btn primary" onclick="visitReport()" title="Resum de la visita per enganxar a la història clínica"><svg class="i "><use href="#i-file"/></svg> Informe de visita</button><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família"><svg class="i "><use href="#i-heart"/></svg> Conversa amb la família</button><span class="small muted">Objectiu</span>
           <div class="tabs" style="margin:0"><button class="tab on" data-t="joint_proc" onclick="setTarget('joint_proc')">Procediment (gastrostomia · VNI)</button><button class="tab" data-t="joint_nec" onclick="setTarget('joint_nec')">Necessitat (deglució ≤2 · CV&lt;50%)</button></div></div>
       </div>
       <div class="dtabs" id="dtabs">
@@ -318,6 +323,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       </div>
       <!-- Resum: el que importa, en una pantalla -->
       <div id="dp-sum" class="dpane">
+        <div class="howto"><b>Com es llegeix el resum</b><ul><li><b>Titular</b>: quina de les dues fites és més probable que arribi primer (menjar o respirar), i en quin % dels casos en què n'arriba alguna.</li><li><b>Xifres grans</b>: probabilitat que aquella fita sigui la <b>primera</b> en els propers 12 mesos. <span style='color:var(--nut)'>Verd = nutrició</span> (gastrostomia), <span style='color:var(--resp)'>blau = respiració</span> (VNI). A sota: el mateix a 6 mesos, i «en qualsevol ordre» (tant si arriba primera com segona).</li><li><b>Les dues fites</b>: probabilitat de necessitar totes dues coses el proper any.</li><li><b>Corba</b>: com creix el risc mes a mes (eix horitzontal: mesos des d'avui; vertical: probabilitat acumulada). Al mes 12 coincideix amb les xifres grans. La línia que puja més de pressa és la que arriba abans.</li><li>Els percentatges estan calibrats: quan diu un 10%, a pacients semblants els va passar a un 10%. La icona <i><b>i</b></i> de la corba diu el rang observat.</li></ul></div>
         <div id="d-voice-alert"></div>
         <div id="d-strip"></div>
         <div class="card" style="margin-bottom:16px"><div class="headline" id="d-headline"></div><div class="muted small" id="d-headline-sub" style="margin-top:6px"></div></div>
@@ -333,6 +339,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       </div>
       <!-- Per què: explicació i trajectòria -->
       <div id="dp-why" class="dpane off">
+        <div class="howto"><b>Com es llegeix «Per què»</b><ul><li>Comença pel <b>text</b>: diu el risc, amb què es compara i què el mou.</li><li><b>Barres</b>: <span style='color:var(--alert)'>vermella cap a la dreta = fa pujar el risc</span>; <span style='color:var(--nut)'>verda cap a l'esquerra = el fa baixar</span>. El número és en <b>punts percentuals</b>: +10 pp vol dir, per exemple, del 20% al 30%. Les barres sumen exactament la diferència.</li><li>«Per què aquest risc» compara amb un <b>pacient típic de PRO-ACT</b> (les medianes). «Què ha canviat» compara amb la <b>visita anterior</b>. Una barra clara vol dir que falta aquella dada.</li><li><b>Trajectòria</b>: cada punt és el risc a 12 mesos calculat amb el que se sabia aquell dia. Si la línia puja, el risc creix. Les discontínues són la subescala bulbar (12 = normal) i la capacitat vital, per veure què ha canviat alhora.</li><li>Són <b>associacions del model, no causes</b>.</li></ul></div>
         <div class="grid g2" style="margin-bottom:16px">
           <div id="risk-factors" class="card"><div class="row"><h3>Per què aquest risc?</h3><span class="tip hidden" tabindex="0" data-tip-from="exp-note">i</span><span class="spacer"></span><span class="tag">associacions del model, no causes</span></div>
             <div class="tabs" id="exp-tabs"></div>
@@ -345,6 +352,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       </div>
       <!-- Entre visites: el que arriba de casa -->
       <div id="dp-home" class="dpane off">
+        <div class="howto"><b>Com es llegeix «Entre visites»</b><ul><li><b>Check-in de casa</b>: les mateixes preguntes de la consulta, respostes pel pacient o un familiar. «Veure totes les respostes» les compara amb la consulta (vermell = pitjor). El risc «si no hagués canviat res → amb les respostes» mostra només l'efecte del que ha dit.</li><li><b>Puntuació de veu: de 0 a 1.</b> Prop de 0 = veu sense signes; com més a prop d'1, més s'assembla a la veu de persones amb disfàgia (deglució ≤2). A partir de 0,14 és zona de risc. Una sola gravació no diu gaire: el que compta és el canvi.</li><li><b>Punts del gràfic</b>: clars = pràctica (no compten), daurats = referència personal, buits = gravació no comparable. <b>Línia discontínua</b> = límit personal (referència + 0,32, el canvi mínim que no és soroll). Una gravació per sobre = <b>canvi</b>; dues seguides = <b>alerta</b>.</li><li>Abans de decidir, <b>escolta els àudios</b>. El pacient no veu aquesta puntuació.</li></ul></div>
         <div id="d-topics"></div>
         <div id="d-home"></div>
         <div class="card"><div class="row"><h3>Seguiment de la veu des de casa</h3><span class="tip" tabindex="0" data-tip="Punts clars: gravacions de pràctica (no compten). Punts daurats: referència personal. Punts buits: gravació no comparable, fora de la regla. El pacient no veu aquesta puntuació. Cribratge experimental (VOC-ALS), no validat al llarg del temps.">i</span></div><canvas id="c-voice" height="75"></canvas>
@@ -352,6 +360,7 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
       </div>
       <!-- Visites: les dades -->
       <div id="dp-visits" class="dpane off">
+        <div class="howto"><b>Com es llegeix la taula</b><ul><li>Ítems de l'ALSFRS-R: de <b>4 (normal)</b> a <b>0 (no ho pot fer)</b>. Deglució ≤2 = cal canviar la textura dels aliments; ≤1 = sonda. Dispnea i ortopnea: 4 = sense ofec.</li><li><b>CV %</b>: capacitat vital respecte a l'esperada. Per sota del 50% és el criteri clàssic de necessitat respiratòria.</li><li>«casa» = respostes del check-in setmanal (sense espirometria: la CV és la de l'última visita).</li></ul></div>
         <div class="card"><h3>Dades de les visites</h3><div style="overflow:auto"><table id="visit-table"></table></div>
           <div class="small muted" style="margin-top:8px">Guia EAN 2024: parlar de la gastrostomia aviat i tornar-hi periòdicament (deglució, pes, respiració i preferències). Si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta. La guia no fixa cap llindar numèric; una FVC del 50–60% és un criteri clàssic de la literatura.</div></div>
       </div>
@@ -624,6 +633,26 @@ async function explain(p, target){
   return null;
 }
 const pp = v => (v>=0?'+':'−') + Math.abs(100*v).toFixed(1).replace('.',',') + ' pp';
+// Explicació en paraules a partir dels valors d'Owen: el risc, contra què es compara, i els grups de dades que més el
+// pugen i el baixen (≥1 punt). Una barra «sense dades» es diu com a tal: és l'absència de la mesura, no un valor clínic.
+const lcCa = t => /^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+// previous_day és el dia des de la primera visita: el mostrem com a data
+const prevDate = d => { const p = byId(STATE.patient); return Number.isFinite(d) && p ? ` (${fmt(new Date(+new Date(p.start) + d*DAY))})` : ''; };
+const joinCa = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' i ' + a[a.length-1];
+function owenWords(e, mode, k, name){
+  const b = e && e.status==='ok' ? e[mode] : null; if (!b) return '';
+  const H = '12', base = b.base[H][k], act = e.actual[H][k], g = b.groups.map(x=>({...x, v:x.c[H][k]}));
+  const nod = x => /sense (dades|mesura)/.test(x.detail||'');
+  const say = (x, withDetail) => nod(x) ? `no tenir mesura de ${lcCa(x.label)}` : lcCa(x.label) + (withDetail && x.detail && x.detail.length <= 70 ? ` (${x.detail})` : '');
+  const ups = g.filter(x=>x.v >= .01).sort((a,b)=>b.v-a.v).slice(0,3), downs = g.filter(x=>x.v <= -.01).sort((a,b)=>a.v-b.v).slice(0,2);
+  const tr = mode==='transversal';
+  let t = tr ? `El risc que la ${lcCa(name)} arribi primer en 12 mesos és del <b>${pct(act)}</b>, contra un ${pct(base)} en un pacient típic de PRO-ACT.`
+             : `Des de la visita anterior${prevDate(e.previous_day)}, aquest risc ${pct(act) === pct(base) ? `s’ha mantingut al <b>${pct(act)}</b>` : `ha ${act > base ? 'pujat' : 'baixat'} del ${pct(base)} al <b>${pct(act)}</b>`}.`;
+  if (ups.length) t += ` ${tr ? 'El fan més alt' : 'L’han fet pujar'} sobretot ${joinCa(ups.map(x=>say(x, true)))}.`;
+  if (downs.length) t += ` ${tr ? 'El fan més baix' : 'L’han fet baixar'} ${joinCa(downs.map(x=>say(x, false)))}.`;
+  if (!ups.length && !downs.length) t += ' Cap grup de dades no el mou més d’un punt.';
+  return t;
+}
 function renderOwen(e, mode, k, nn, rn){
   const head = document.getElementById('exp-head'), box = document.getElementById('factors'), note = document.getElementById('exp-note');
   const b = e && e.status==='ok' ? e[mode] : null;
@@ -633,9 +662,7 @@ function renderOwen(e, mode, k, nn, rn){
     note.textContent = ''; return;
   }
   const H = '12', base = b.base[H][k], act = e.actual[H][k], name = k ? rn : nn;
-  head.innerHTML = mode==='transversal'
-    ? `${name} primer a 12 mesos: <b>${pct(base)}</b> en un pacient de referència de PRO-ACT → <b>${pct(act)}</b> en aquest pacient`
-    : `${name} primer a 12 mesos: <b>${pct(base)}</b> a la visita del dia ${e.previous_day} → <b>${pct(act)}</b> avui (${pp(act-base)})`;
+  head.innerHTML = `<div class="why-words">${owenWords(e, mode, k, name)}</div>`;
   const g = b.groups.map(x=>({...x, v:x.c[H][k]})).filter(x=>Math.abs(x.v)>=.0005).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
   const mx = Math.max(.02, ...g.map(x=>Math.abs(x.v)));
   box.innerHTML = g.map(x=>{
@@ -896,7 +923,7 @@ async function renderDetail(){
                 {label:rn, data:pr.cif.map(c=>c[1]), borderColor:'#3566b8', backgroundColor:'rgba(53,102,184,.10)', fill:true, tension:.3}];
     if (showD) ds.push({label:'Mort abans (sensible al seguiment)', data:pr.cif.map(c=>c[2]), borderColor:'#8a8f99', borderDash:[5,4], tension:.3});
     chart('c-cif', {type:'line', data:{labels:lab, datasets:ds}, options:{plugins:{legend:{position:'bottom'}},
-      scales:{x:{title:{display:true,text:'mesos des d\'avui'}}, y:{min:0, ticks:{callback:v=>Math.round(v*100)+'%'}}}}});
+      scales:{x:{title:{display:true,text:'mesos des d\'avui'}}, y:{min:0, title:{display:true,text:'probabilitat acumulada'}, ticks:{callback:v=>Math.round(v*100)+'%'}}}}});
     // trajectòria: risc a cada visita
     const traj = []; for (let i=0;i<=last;i++){ const q = await predict(p,t,i); traj.push(q.cif?.[12] || [null,null]); }
     if (STATE.patient!==p.id || STATE.target!==t) return;
@@ -906,7 +933,7 @@ async function renderDetail(){
        {label:rn+' 12 m', data:traj.map(c=>c[1]), borderColor:'#3566b8', yAxisID:'y', tension:.25},
        {label:'Bulbar (0–12)', data:p.visits.map(v=>v.q1+v.q2+v.q3), borderColor:'#c9a36b', borderDash:[4,3], yAxisID:'y2', pointStyle:'rect'},
        {label:'CV %', data:p.visits.map(v=>Number.isFinite(v.fvc_pct)?v.fvc_pct:null), borderColor:'#9aa3b5', borderDash:[4,3], yAxisID:'y3', pointStyle:'triangle', spanGaps:true}]},
-       options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}}, scales:{y:{min:0, max:1, ticks:{callback:v=>Math.round(v*100)+'%'}}, y2:{display:false, min:0, max:12}, y3:{display:false, min:0, max:110}}}});
+       options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}}, scales:{y:{min:0, max:1, title:{display:true,text:'risc a 12 mesos'}, ticks:{callback:v=>Math.round(v*100)+'%'}}, y2:{display:false, min:0, max:12}, y3:{display:false, min:0, max:110}}}});
     // explicació
     const tabs = [['nut', nn], ['resp', rn]];
     STATE.expl = STATE.expl || 'nut';
@@ -943,7 +970,7 @@ async function renderDetail(){
      {label: st.lim!=null ? 'Límit de la referència personal' : 'Límit: no avaluable (referència massa alta)', data:band, borderColor:'#c9c3b6', borderDash:[6,4], pointRadius:0, fill:false, spanGaps:false}]},
      options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}, tooltip:{callbacks:{afterLabel:ctx=>ctx.datasetIndex ? '' :
         st.flags[ctx.dataIndex] ? 'No comparable: '+st.flags[ctx.dataIndex] : practice.has(ctx.dataIndex) ? 'Pràctica (no compta)' : basel.has(ctx.dataIndex) ? 'Referència personal' : ''}}},
-      scales:{y:{min:0, max:1}}}});
+      scales:{y:{min:0, max:1, title:{display:true,text:'0 normal → 1 semblant a disfàgia'}}}}});
   document.getElementById('voice-note').innerHTML = `${VBADGE[st.level]} ${st.text}`;
   renderVoiceAudio(p); renderTopicsCard(p); renderHomeCard(p); renderBankCard(p); renderStrip(p); syncTips();
   // taula de visites

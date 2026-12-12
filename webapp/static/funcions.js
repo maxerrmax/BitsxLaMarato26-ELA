@@ -255,9 +255,15 @@ async function visitReport(){
   riskLines(pn, 'Deglució ≤2', 'CV <50%', 'Necessitat');
   if (API && pp_.cif){
     const e = await explain(p, 'joint_proc');
-    const top = (k, mode) => e?.status === 'ok' && e[mode] ? e[mode].groups.map(x => ({l:x.label, v:x.c['12'][k]})).filter(x => x.v >= .005).sort((a, b) => b.v - a.v).slice(0, 3) : [];
-    const t0 = top(0, 'longitudinal'), t1 = top(1, 'longitudinal');
-    if (t0.length || t1.length) rk.push('Què ha fet pujar el risc des de la visita anterior: ' + [t0.length ? 'gastrostomia: ' + t0.map(x => `${x.l.toLowerCase()} (${pp(x.v)})`).join(', ') : '', t1.length ? 'VNI: ' + t1.map(x => `${x.l.toLowerCase()} (${pp(x.v)})`).join(', ') : ''].filter(Boolean).join('; ') + '. Associacions del model, no causes.');
+    // La mateixa explicació en paraules que la pestanya «Per què» (valors d'Owen), sense format
+    const words = (mode, k, n) => owenWords(e, mode, k, n).replace(/<[^>]+>/g, '');
+    const nm = n => n === 'VNI' ? 'VNI' : n.toLowerCase();
+    const why = [['Gastrostomia', 0], ['VNI', 1]].flatMap(([n, k]) => [
+      words('transversal', k, n) ? `Per què (${nm(n)}): ${words('transversal', k, n)}` : '',
+      // el canvi només si n'hi ha hagut (≥1 punt)
+      /Cap grup de dades/.test(words('longitudinal', k, n)) || !words('longitudinal', k, n) ? '' : `Què ha canviat (${nm(n)}): ${words('longitudinal', k, n)}`].filter(Boolean));
+    why.forEach(w => rk.push(w));
+    if (why.length) rk.push('Explicacions: associacions del model, no causes.');
   }
   if (pp_.demo) rk.push('Mode demostració: xifres il·lustratives.');
   sec.push({h:'3. Risc estimat (model Alè, validació interna)', items:rk});
@@ -759,3 +765,11 @@ function renderStrip(p){
 function syncTips(){
   document.querySelectorAll('[data-tip-from]').forEach(i => { const t = document.getElementById(i.dataset.tipFrom)?.textContent.trim() || ''; i.dataset.tip = t; i.classList.toggle('hidden', !t); });
 }
+
+// «Com es llegeix»: requadres curts que expliquen cada pantalla. Amagats per defecte perquè la fitxa no s'ompli de text.
+function toggleHowto(){
+  const on = document.body.classList.toggle('help-on');
+  document.querySelectorAll('.howto-btn').forEach(b => b.setAttribute('aria-pressed', on));
+  localStorage.setItem('ale-howto', on ? '1' : '');
+}
+if (localStorage.getItem('ale-howto')) document.addEventListener('DOMContentLoaded', () => toggleHowto());
