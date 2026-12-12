@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "research_only": true,
+  "day": 75,
+  "joint_nec": {
+    "status": "ok",
+    "clinical": {
+      "3": {
+        "nutrition_first": 0.20236690546632186,
+        "respiration_first": 0.11499452512188876,
+        "death_first": 0.012341059773842464,
+        "event_free": 0.6702975096379469
+      },
+      "6": {
+        "nutrition_first": 0.3505685065784657,
+        "respiration_first": 0.2590684169569137,
+        "death_first": 0.02191621892959387,
+        "event_free": 0.3684468575350267
+      },
+      "12": {
+        "nutrition_first": 0.4768076022231425,
+        "respiration_first": 0.40375741394272047,
+        "death_first": 0.030035251109376104,
+        "event_free": 0.08939973272476098
+      }
+    },
+    "states_both_12m": 0.5166455365202217
+  },
+  "joint_proc": {
+    "status": "ok",
+    "clinical": {
+      "3": {
+        "nutrition_first": 0.07915856678634531,
+        "respiration_first": 0.07588073673341135,
+        "death_first": 0.010821546747989328,
+        "event_free": 0.8341391497322541
+      },
+      "6": {
+        "nutrition_first": 0.18760727698169888,
+        "respiration_first": 0.15915225203930058,
+        "death_first": 0.02693897195416296,
+        "event_free": 0.6263014990248376
+      },
+      "12": {
+        "nutrition_first": 0.3628117525757941,
+        "respiration_first": 0.2820110918749532,
+        "death_first": 0.06461976801869546,
+        "event_free": 0.2905573875305572
+      }
+    },
+    "states_both_12m": 0.21271417972844503
+  }
+}

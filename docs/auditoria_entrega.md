@@ -1,0 +1,15 @@
+# R1 · Sis preguntes abans d'entregar
+
+1. **Temps zero.** Cada visita elegible, amb dades fins aquell dia. Prova de paritat entre entrada retrospectiva i càlcul sense etiquetes en 100 visites per objectiu. Horitzons de 3, 6 i 12 mesos.
+2. **Qui falta.** PRO-ACT agrupa assaigs. La selecció, l'entrada tardana i la falta de seguiment exclouen casos prevalents i poden infrarepresentar progressions ràpides. Canvis de pràctica i d'escala limiten el transport a la consulta actual. Entre 7.800 pacients de train, 4.108 entren a joint_nec i 6.875 a joint_proc. L'AUC de sonda inferida a sis mesos baixa de 0,896 en inici no bulbar a 0,819 en bulbar.
+3. **Censura.** Riscos competitius mensuals amb mort. Punt mitjà d'interval amb refinament de sonda, censura d'intervals solapats i seguiment comú amb marge exploratori de 60 dies per a defuncions. No es pot descartar un procediment entre l'última visita i la mort. Les mètriques no corregeixen tota la censura informativa.
+4. **Necessitat o decisió.** Separem llindars funcionals i intervencions inferides. No es determina la indicació òptima. El pes entra com a predictor. El model conjunt no usa pèrdua de pes com a esdeveniment.
+5. **Partició.** Cinc folds per pacient dins de train. Test ja usat en treballs anteriors, sense reobrir-lo per a aquest paquet. Excloem les variables de protocol identificades i els agregats sense garanties temporals. L'ablació sense Q3 ni derivats reté AUC 0,898 per a sonda inferida. La veu usa una fila per participant i ajust intern dels hiperparàmetres.
+6. **Calibratge i transport.** A sis mesos l'ECE del model clínic és 0,0160 i 0,0174 en deteriorament, 0,0101 i 0,0136 en procediments. No hi ha validació externa, temporal o prospectiva. Les corbes de decisió exploratòries no demostren benefici clínic real.
+
+## Evidència reproduïble
+
+- Després dels experiments 4 i 6, executar `python -m experiments.audit_app` per obtenir [calibratge](../results/audit/calibration.tsv) per decils i [benefici net](../results/audit/decision.tsv) per llindars de 5 a 50%. Prediccions fora de fold agrupades per visita, incidència Aalen–Johansen. Causes 1 nutrició, 2 respiració, 3 mort. Benefici net estimat com a fracció seleccionada multiplicada per (incidència seleccionada − llindar)/(1 − llindar). Sense incertesa del llindar ni estudi prospectiu.
+- [Sensibilitat bulbar](../results/audit/bulbar.tsv). Reentrenant sense Q1, Q2, Q3, suma i derivats, l'AUC per a sonda inferida primer baixa de 0,906 a 0,860. No és una validació del pont de veu. El 85–88% històric depèn d'un comparador amb camps buits i senyal residual. No utilitzar-lo com a rendiment domiciliari.
+- Executar `python -m experiments.audit_voice` i `python -m experiments.export_app` per generar els dos artefactes privats sota data_proc/models/app. Vegeu [veu](veu.md), [auditoria](../results/audit/voice.tsv) i [interfície](inferencia.md).
+- Objectiu 4 pendent de comprovar a l'aplicació amb professionals i famílies. Cal mostrar els horitzons, distingir els dos tipus d'esdeveniments i comunicar la incertesa.

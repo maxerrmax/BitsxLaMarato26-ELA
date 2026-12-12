@@ -1,0 +1,7 @@
+{
+  "age_at_first": 61, "sex": "Female", "bulbar_onset": true, "onset_day": -420,
+  "visits": [
+    {"day": 0, "q1": 4, "q2": 4, "q3": 4, "r1": 4, "r2": 4, "r3": 4, "tube": false, "weight_kg": 66, "fvc_pct": 86, "fvc_l": 3.1},
+    {"day": 75, "q1": 3, "q2": 3, "q3": 3, "r1": 3, "r2": 4, "r3": 4, "tube": false, "weight_kg": 64, "fvc_pct": 74, "fvc_l": 2.7}
+  ]
+}

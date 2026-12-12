@@ -84,7 +84,7 @@ plt.rcParams.update({
 
 # ------------------------------------------------------------------ Helpers de models VOC-ALS
 def _make_logreg(C: float, l1_ratio: float = 0.0) -> LogisticRegression:
-    """Create regularized LogisticRegression compatible with sklearn <1.8 and >=1.8."""
+    """Crea una regressió logística regularitzada compatible amb sklearn anterior i posterior a la versió 1.8."""
     solver = "saga" if l1_ratio > 0 else "lbfgs"
     if _SKLEARN_GE_18:
         return LogisticRegression(
@@ -145,7 +145,7 @@ def _fit_cv_task(
     cands: list[tuple[dict[str, Any], Pipeline]],
     clip_bounds: tuple[float, float] | None = None,
 ) -> tuple[Pipeline, dict[str, Any], dict[str, Any]]:
-    """Select hyperparameters via 5-fold CV, collect OOF predictions, and fit final model on 100%."""
+    """Tria hiperparàmetres amb validació creuada de cinc particions, recull prediccions fora de mostra i ajusta el model final amb totes les dades."""
     X = df_sub[feature_cols].apply(pd.to_numeric, errors="coerce").reset_index(drop=True)
     cv = (
         StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
@@ -208,10 +208,10 @@ def _fit_cv_task(
 
 
 def train_voice_bundle(df_vocals: pd.DataFrame) -> tuple[dict[str, Any], pd.DataFrame]:
-    """Train all 8 VOC-ALS models with nested 5-fold CV OOF evaluation and freeze bundle."""
+    """Entrena els vuit models VOC-ALS amb cinc particions en un sol nivell i desa el conjunt definitiu."""
     feature_cols, excel_praat_cols, wav_dsp_cols = _infer_feature_cols(df_vocals)
     if not feature_cols:
-        raise ValueError("No vocal acoustic feature columns found in VOC-ALS dataset.")
+        raise ValueError("No s’han trobat columnes de variables acústiques a VOC-ALS.")
 
     df = df_vocals.copy()
     df["Category"] = df["Category"].astype(str).str.strip()
@@ -287,7 +287,7 @@ def train_voice_bundle(df_vocals: pd.DataFrame) -> tuple[dict[str, Any], pd.Data
 
 # ------------------------------------------------------------------ Funcio publica d'inferencia
 def predict_from_voice(features_df: pd.DataFrame, bundle: dict[str, Any]) -> pd.DataFrame:
-    """Predict bulbar scores, FVC% and ALS/swallowing probabilities from voice features."""
+    """Prediu puntuacions bulbars, FVC% i probabilitats d’ELA i de dificultats de deglució a partir de la veu."""
     feature_cols: list[str] = bundle["feature_cols"]
     models: dict[str, Pipeline] = bundle["models"]
     bounds: dict[str, tuple[float, float]] = bundle.get("regression_bounds", REGRESSION_BOUNDS)
@@ -360,7 +360,7 @@ def run_voice_to_proact_bridge(
     out_dir: str,
     n_reps: int = 5,
 ) -> pd.DataFrame | None:
-    """Simulate remote voice telemonitoring on PRO-ACT test landmarks using empirical VOC-ALS sigmas."""
+    """Simula el seguiment remot per veu a les visites de prova de PRO-ACT amb desviacions estàndard empíriques de VOC-ALS."""
     test_dir = os.path.join(data_proc_dir, "test")
     if not os.path.exists(proact_models_path) or not os.path.isdir(test_dir):
         print(
@@ -483,7 +483,7 @@ def run_voice_to_proact_bridge(
 
 
 def plot_voice_proact_bridge(bridge_df: pd.DataFrame, plots_dir: str) -> None:
-    """Plot AUC 6m and ECE-AJ 6m comparing Presencial vs Telemonitoratge Veu vs Sense bulbar."""
+    """Compara l’AUC i l’ECE-AJ a sis mesos en els escenaris presencial, remot per veu i sense informació bulbar."""
     os.makedirs(plots_dir, exist_ok=True)
     scenarios = [
         ("visita_presencial_completa", "Presencial", "#1b9e77"),

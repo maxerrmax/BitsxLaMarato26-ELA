@@ -1,4 +1,4 @@
-# Dependencies
+# Dependències
 pandas
 numpy
 scipy

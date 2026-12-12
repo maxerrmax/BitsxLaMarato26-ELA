@@ -513,15 +513,17 @@ def _resolve_single_event(
 
 def build_landmarks(
     bundle: dict,
-    target: str,
+    target: str | None,
     censor_mode: str = "mid",
     use_ae_vni: bool = False,
 ) -> pd.DataFrame:
     """Construeix landmarks (t <= L) per a objectius individuals o conjunts."""
-    if target not in VALID_TARGETS:
-        raise ValueError(f"target invalid: {target}. Valids: {sorted(VALID_TARGETS)}")
+    # None demana només la darrera fila de variables, sense consultar cap desenllaç.
+    inference = target is None
+    if not inference and target not in VALID_TARGETS:
+        raise ValueError(f"Valor de target no vàlid: {target}. Valors admesos: {sorted(VALID_TARGETS)}")
     if censor_mode not in ("mid", "hi", "lo"):
-        raise ValueError(f"censor_mode invalid: {censor_mode}")
+        raise ValueError(f"Valor de censor_mode no vàlid: {censor_mode}")
 
     pac: pd.DataFrame = bundle["pac"]
     fr_map: dict[int, pd.DataFrame] = bundle["fr_map"]
@@ -546,16 +548,19 @@ def build_landmarks(
             continue
         r = pac.loc[sid]
         t0 = float(r["t0"])
-        Td = float(r["Td"]) if pd.notna(r["Td"]) else np.nan
+        if inference:
+            Td = T1 = T2 = np.nan
+        else:
+            Td = float(r["Td"]) if pd.notna(r["Td"]) else np.nan
 
-        if not is_joint:
+        if not inference and not is_joint:
             apply_ae = (ev1 == "gastro_proc") or (ev1 == "vni_proc" and use_ae_vni)
             ta = t_ae_gastro.get(sid, np.nan) if ev1 == "gastro_proc" else t_ae_vni.get(sid, np.nan)
             ok1, tlo1, _, T1, ae1 = _resolve_single_event(r, ev1, censor_mode, ta, apply_ae)
             if not ok1:
                 continue
             T2, tlo2, ae2 = np.nan, np.nan, False
-        else:
+        elif not inference:
             apply_ae1 = ev1 == "gastro_proc"
             ta1 = t_ae_gastro.get(sid, np.nan) if apply_ae1 else np.nan
             ok1, tlo1, _, T1, ae1 = _resolve_single_event(r, ev1, censor_mode, ta1, apply_ae1)
@@ -602,6 +607,8 @@ def build_landmarks(
         primera_del_pac = True
 
         for i, L in enumerate(tt):
+            if inference and i != len(tt)-1:
+                continue
             if (L - t0) / MES > MAX_LANDMARK:
                 break
             if np.isfinite(T1):
@@ -804,6 +811,10 @@ def build_landmarks(
             f["chloride"] = chlor
             f["hemoglobin"] = hemo
             f["bicarb_chlor_ratio"] = bc_ratio
+
+            if inference:
+                files.append(f)
+                continue
 
             # Desenllac (T, causa)
             cand: list[tuple[float, int]] = []
