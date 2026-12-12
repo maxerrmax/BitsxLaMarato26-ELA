@@ -1,0 +1,9 @@
+target,metode,n,ms_mediana,error_additivitat_pp,error_additivitat_max_pp,mae_vs_owen_pp,mateix_principal,mateix_signe,estabilitat_llavor_pp,incoherents,abs_delta_pp
+joint_nec,owen,300,7.6216,0.0,0.0,0.0,1.0,1.0,0.0,,3.944
+joint_nec,perm_feat,300,23.1784,0.0,0.0,0.323,0.643,0.8609,0.0204,0.3698,3.944
+joint_nec,treeshap,300,6.9417,0.1733,16.2354,0.3961,0.6152,0.871,,,3.944
+joint_nec,un_a_un,300,3.8544,1.2995,47.8778,0.1952,0.8556,0.9772,,,3.944
+joint_proc,owen,300,10.9254,0.0,0.0,0.0,1.0,1.0,0.0,,3.4578
+joint_proc,perm_feat,300,27.5064,0.0,0.0,0.3925,0.6396,0.8351,0.0244,0.389,3.4578
+joint_proc,treeshap,300,7.8906,0.0758,5.7872,0.4788,0.6033,0.841,,,3.4578
+joint_proc,un_a_un,300,4.0294,1.5663,22.9681,0.2447,0.8111,0.9715,,,3.4578

@@ -16,6 +16,7 @@ data/
 !results/clustering/*.csv
 !results/experiments/exp1_ablation/*.csv
 !results/voice/*.csv
+!results/interpretabilitat/*.csv
 
 # --- Python ---
 __pycache__/

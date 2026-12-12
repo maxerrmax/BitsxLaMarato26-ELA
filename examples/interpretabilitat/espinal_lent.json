@@ -1,0 +1,3904 @@
+{
+ "descripcio": "Progressió motora lenta, funció bulbar i respiratòria conservades. Pacient fictici.",
+ "entrada": {
+  "age_at_first": 52,
+  "sex": "Male",
+  "bulbar_onset": false,
+  "onset_day": -900,
+  "visits": [
+   {
+    "day": 0,
+    "tube": false,
+    "r3": 4,
+    "q1": 4,
+    "q2": 4,
+    "q3": 4,
+    "r1": 4,
+    "r2": 4,
+    "q4": 3,
+    "q6": 3,
+    "q7": 4,
+    "q8": 3,
+    "q9": 2,
+    "weight_kg": 77,
+    "fvc_pct": 95,
+    "fvc_l": 4.1
+   },
+   {
+    "day": 91,
+    "tube": false,
+    "r3": 4,
+    "q1": 4,
+    "q2": 4,
+    "q3": 4,
+    "r1": 4,
+    "r2": 4,
+    "q4": 3,
+    "q6": 3,
+    "q7": 4,
+    "q8": 3,
+    "q9": 2,
+    "weight_kg": 77,
+    "fvc_pct": 94,
+    "fvc_l": 4.05
+   },
+   {
+    "day": 182,
+    "tube": false,
+    "r3": 4,
+    "q1": 4,
+    "q2": 4,
+    "q3": 4,
+    "r1": 4,
+    "r2": 4,
+    "q4": 3,
+    "q6": 3,
+    "q7": 3,
+    "q8": 2,
+    "q9": 2,
+    "weight_kg": 76.5,
+    "fvc_pct": 92,
+    "fvc_l": 4.0
+   },
+   {
+    "day": 273,
+    "tube": false,
+    "r3": 4,
+    "q1": 4,
+    "q2": 4,
+    "q3": 4,
+    "r1": 4,
+    "r2": 4,
+    "q4": 3,
+    "q6": 2,
+    "q7": 3,
+    "q8": 2,
+    "q9": 2,
+    "weight_kg": 77,
+    "fvc_pct": 91,
+    "fvc_l": 3.95
+   }
+  ]
+ },
+ "sortida": {
+  "version": 1,
+  "model_version": 1,
+  "research_only": true,
+  "metode": "valors_owen_exactes_sobre_cif",
+  "day": 273,
+  "previous_day": 182,
+  "avis": "Contribucions predictives del model: descriuen com ha arribat a l’estimació, no efectes causals. No és una recomanació clínica. Eina de recerca.",
+  "dades_absents": {
+   "variables": [
+    "pulse",
+    "resp_rate"
+   ],
+   "analitiques": true,
+   "nota": "Les dades absents es tracten com a desconegudes pel model. La seva contribució reflecteix l’absència, no un valor clínic. Les analítiques no s’utilitzen en aquest adaptador."
+  },
+  "limitacions": [
+   "Les contribucions descriuen el comportament del model, no efectes causals: modificar una variable a la pràctica no garanteix el canvi de risc indicat.",
+   "La referència transversal és un perfil sintètic amb les medianes de la cohort d’entrenament de PRO-ACT (pacients d’assaig clínic). Una altra referència canviaria les contribucions, però no la predicció.",
+   "Els historials híbrids combinen, per a cada variable d’entrada, valors del pacient i de la línia de base. Es calculen amb el pipeline real, però algunes combinacions poden ser poc habituals clínicament.",
+   "Entre visites, cada predicció es refereix als mesos posteriors a la seva visita; les finestres no coincideixen i el pas del temps apareix com a factor propi.",
+   "Les variables correlacionades es reparteixen el crèdit; l’agrupació clínica s’ha fixat a priori.",
+   "L’estimació multiestat states_both_12m no s’explica.",
+   "Sense validació externa: les explicacions hereten els biaixos i límits del model."
+  ],
+  "joint_nec": {
+   "status": "ok",
+   "actual": {
+    "3": {
+     "nutrition_first": 0.002492415926094432,
+     "respiration_first": 0.002038288762699176,
+     "death_first": 0.0005772036804172025,
+     "event_free": 0.9948920916307892
+    },
+    "6": {
+     "nutrition_first": 0.006384871741983051,
+     "respiration_first": 0.005834411703420708,
+     "death_first": 0.001314136032087768,
+     "event_free": 0.9864665805225085
+    },
+    "12": {
+     "nutrition_first": 0.019444177973178295,
+     "respiration_first": 0.024253297321323364,
+     "death_first": 0.0033153606147105384,
+     "event_free": 0.9529871640907879
+    }
+   },
+   "states_both_12m": 0.0015465361303166995,
+   "anterior": {
+    "status": "ok",
+    "day": 182,
+    "clinical": {
+     "3": {
+      "nutrition_first": 0.0020816037131512932,
+      "respiration_first": 0.0017844852069932825,
+      "death_first": 0.0005288474308952046,
+      "event_free": 0.9956050636489603
+     },
+     "6": {
+      "nutrition_first": 0.005235529828811973,
+      "respiration_first": 0.005014827484541956,
+      "death_first": 0.0012037377771532032,
+      "event_free": 0.9885459049094929
+     },
+     "12": {
+      "nutrition_first": 0.015885316334170445,
+      "respiration_first": 0.020734452259584892,
+      "death_first": 0.0030705845833435682,
+      "event_free": 0.9603096468229011
+     }
+    }
+   },
+   "transversal": {
+    "linia_base": {
+     "3": {
+      "nutrition_first": 0.005234,
+      "respiration_first": 0.006565,
+      "death_first": 0.001731,
+      "event_free": 0.986469
+     },
+     "6": {
+      "nutrition_first": 0.014463,
+      "respiration_first": 0.022565,
+      "death_first": 0.004152,
+      "event_free": 0.95882
+     },
+     "12": {
+      "nutrition_first": 0.042266,
+      "respiration_first": 0.083066,
+      "death_first": 0.010036,
+      "event_free": 0.864632
+     }
+    },
+    "grups": [
+     {
+      "id": "deglucio",
+      "etiqueta": "Deglució",
+      "variables": [
+       "q3"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "parla_salivacio",
+      "etiqueta": "Parla i salivació",
+      "variables": [
+       "q1",
+       "q2"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "motor",
+      "etiqueta": "Funció motora",
+      "variables": [
+       "q6",
+       "q7",
+       "q8",
+       "q9",
+       "q4"
+      ],
+      "detall": "vestir-se i higiene: 2, girar-se al llit: 3, caminar: 2, pujar escales: 2",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -9.7e-05,
+        "respiration_first": -0.00017,
+        "death_first": -0.000169,
+        "event_free": 0.000436
+       },
+       "6": {
+        "nutrition_first": -0.000329,
+        "respiration_first": -0.00116,
+        "death_first": -0.000421,
+        "event_free": 0.00191
+       },
+       "12": {
+        "nutrition_first": -0.000409,
+        "respiration_first": -0.004543,
+        "death_first": -0.000944,
+        "event_free": 0.005895
+       }
+      }
+     },
+     {
+      "id": "simptomes_respiratoris",
+      "etiqueta": "Símptomes respiratoris",
+      "variables": [
+       "r1",
+       "r2"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "capacitat_vital",
+      "etiqueta": "Capacitat vital",
+      "variables": [
+       "vc"
+      ],
+      "detall": "FVC 91% · 3,95 L",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.001593,
+        "respiration_first": -0.003191,
+        "death_first": -0.000428,
+        "event_free": 0.005211
+       },
+       "6": {
+        "nutrition_first": -0.004415,
+        "respiration_first": -0.010595,
+        "death_first": -0.00103,
+        "event_free": 0.016039
+       },
+       "12": {
+        "nutrition_first": -0.011844,
+        "respiration_first": -0.033416,
+        "death_first": -0.002275,
+        "event_free": 0.047535
+       }
+      }
+     },
+     {
+      "id": "pes",
+      "etiqueta": "Pes",
+      "variables": [
+       "weight_kg"
+      ],
+      "detall": "77,0 kg",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000141,
+        "respiration_first": 3.8e-05,
+        "death_first": -1e-06,
+        "event_free": 0.000104
+       },
+       "6": {
+        "nutrition_first": -0.000322,
+        "respiration_first": 0.000125,
+        "death_first": -2e-06,
+        "event_free": 0.000199
+       },
+       "12": {
+        "nutrition_first": -0.000832,
+        "respiration_first": 0.000465,
+        "death_first": -5e-06,
+        "event_free": 0.000372
+       }
+      }
+     },
+     {
+      "id": "constants",
+      "etiqueta": "Constants vitals",
+      "variables": [
+       "pulse",
+       "resp_rate"
+      ],
+      "detall": "sense dades",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000432,
+        "respiration_first": -0.000281,
+        "death_first": 1.2e-05,
+        "event_free": 0.000701
+       },
+       "6": {
+        "nutrition_first": -0.001326,
+        "respiration_first": -0.000646,
+        "death_first": 2.4e-05,
+        "event_free": 0.001949
+       },
+       "12": {
+        "nutrition_first": -0.005068,
+        "respiration_first": -0.002935,
+        "death_first": -8.6e-05,
+        "event_free": 0.008088
+       }
+      }
+     },
+     {
+      "id": "perfil",
+      "etiqueta": "Perfil i durada de la malaltia",
+      "variables": [
+       "age_at_first",
+       "onset_day",
+       "sex",
+       "bulbar_onset"
+      ],
+      "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000479,
+        "respiration_first": -0.000923,
+        "death_first": -0.000568,
+        "event_free": 0.00197
+       },
+       "6": {
+        "nutrition_first": -0.001687,
+        "respiration_first": -0.004455,
+        "death_first": -0.001408,
+        "event_free": 0.007549
+       },
+       "12": {
+        "nutrition_first": -0.00467,
+        "respiration_first": -0.018384,
+        "death_first": -0.003411,
+        "event_free": 0.026464
+       }
+      }
+     }
+    ],
+    "variables": [
+     {
+      "id": "q6",
+      "etiqueta": "Vestir-se i higiene (ítem 6)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.000137,
+        "respiration_first": 0.000306,
+        "death_first": 7.1e-05,
+        "event_free": -0.000514
+       },
+       "6": {
+        "nutrition_first": 0.000357,
+        "respiration_first": 0.000923,
+        "death_first": 0.000165,
+        "event_free": -0.001446
+       },
+       "12": {
+        "nutrition_first": 0.001181,
+        "respiration_first": 0.003631,
+        "death_first": 0.000427,
+        "event_free": -0.005239
+       }
+      },
+      "referencia": 2.0,
+      "referencia_text": "2"
+     },
+     {
+      "id": "q7",
+      "etiqueta": "Girar-se al llit (ítem 7)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 4.6e-05,
+        "respiration_first": -3.3e-05,
+        "death_first": -2e-06,
+        "event_free": -1.2e-05
+       },
+       "6": {
+        "nutrition_first": 0.000122,
+        "respiration_first": -8.9e-05,
+        "death_first": -3e-06,
+        "event_free": -3e-05
+       },
+       "12": {
+        "nutrition_first": 0.000364,
+        "respiration_first": -0.000315,
+        "death_first": -9e-06,
+        "event_free": -4e-05
+       }
+      },
+      "referencia": 3.0,
+      "referencia_text": "3"
+     },
+     {
+      "id": "q8",
+      "etiqueta": "Caminar (ítem 8)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 4.6e-05,
+        "respiration_first": -3.3e-05,
+        "death_first": -2e-06,
+        "event_free": -1.2e-05
+       },
+       "6": {
+        "nutrition_first": 0.000122,
+        "respiration_first": -8.9e-05,
+        "death_first": -3e-06,
+        "event_free": -3e-05
+       },
+       "12": {
+        "nutrition_first": 0.000364,
+        "respiration_first": -0.000315,
+        "death_first": -9e-06,
+        "event_free": -4e-05
+       }
+      },
+      "referencia": 2.0,
+      "referencia_text": "2"
+     },
+     {
+      "id": "q9",
+      "etiqueta": "Pujar escales (ítem 9)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000326,
+        "respiration_first": -0.00041,
+        "death_first": -0.000237,
+        "event_free": 0.000973
+       },
+       "6": {
+        "nutrition_first": -0.000931,
+        "respiration_first": -0.001905,
+        "death_first": -0.000579,
+        "event_free": 0.003415
+       },
+       "12": {
+        "nutrition_first": -0.002318,
+        "respiration_first": -0.007544,
+        "death_first": -0.001352,
+        "event_free": 0.011214
+       }
+      },
+      "referencia": 1.0,
+      "referencia_text": "1"
+     },
+     {
+      "id": "vc",
+      "etiqueta": "Capacitat vital",
+      "grup": "capacitat_vital",
+      "valor": 91.0,
+      "valor_text": "FVC 91% · 3,95 L",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.001593,
+        "respiration_first": -0.003191,
+        "death_first": -0.000428,
+        "event_free": 0.005211
+       },
+       "6": {
+        "nutrition_first": -0.004415,
+        "respiration_first": -0.010595,
+        "death_first": -0.00103,
+        "event_free": 0.016039
+       },
+       "12": {
+        "nutrition_first": -0.011844,
+        "respiration_first": -0.033416,
+        "death_first": -0.002275,
+        "event_free": 0.047535
+       }
+      },
+      "referencia": 86.0,
+      "referencia_text": "FVC 86% · 3,43 L"
+     },
+     {
+      "id": "weight_kg",
+      "etiqueta": "Pes",
+      "grup": "pes",
+      "valor": 77.0,
+      "valor_text": "77,0 kg",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000141,
+        "respiration_first": 3.8e-05,
+        "death_first": -1e-06,
+        "event_free": 0.000104
+       },
+       "6": {
+        "nutrition_first": -0.000322,
+        "respiration_first": 0.000125,
+        "death_first": -2e-06,
+        "event_free": 0.000199
+       },
+       "12": {
+        "nutrition_first": -0.000832,
+        "respiration_first": 0.000465,
+        "death_first": -5e-06,
+        "event_free": 0.000372
+       }
+      },
+      "referencia": 76.5,
+      "referencia_text": "76,5 kg"
+     },
+     {
+      "id": "pulse",
+      "etiqueta": "Pols",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.00029,
+        "respiration_first": -0.000194,
+        "death_first": -2e-06,
+        "event_free": 0.000486
+       },
+       "6": {
+        "nutrition_first": -0.000948,
+        "respiration_first": -0.00064,
+        "death_first": -8e-06,
+        "event_free": 0.001597
+       },
+       "12": {
+        "nutrition_first": -0.00394,
+        "respiration_first": -0.003389,
+        "death_first": -0.000166,
+        "event_free": 0.007495
+       }
+      },
+      "referencia": 76.0,
+      "referencia_text": "76 bpm"
+     },
+     {
+      "id": "resp_rate",
+      "etiqueta": "Freqüència respiratòria",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000142,
+        "respiration_first": -8.7e-05,
+        "death_first": 1.4e-05,
+        "event_free": 0.000215
+       },
+       "6": {
+        "nutrition_first": -0.000378,
+        "respiration_first": -6e-06,
+        "death_first": 3.2e-05,
+        "event_free": 0.000351
+       },
+       "12": {
+        "nutrition_first": -0.001128,
+        "respiration_first": 0.000454,
+        "death_first": 8.1e-05,
+        "event_free": 0.000593
+       }
+      },
+      "referencia": 17.0,
+      "referencia_text": "17 /min"
+     },
+     {
+      "id": "age_at_first",
+      "etiqueta": "Edat",
+      "grup": "perfil",
+      "valor": 52.7,
+      "valor_text": "53 anys",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -5.7e-05,
+        "respiration_first": 0.000437,
+        "death_first": -0.000242,
+        "event_free": -0.000138
+       },
+       "6": {
+        "nutrition_first": -0.000202,
+        "respiration_first": 0.001116,
+        "death_first": -0.000576,
+        "event_free": -0.000338
+       },
+       "12": {
+        "nutrition_first": -0.000714,
+        "respiration_first": 0.003536,
+        "death_first": -0.001436,
+        "event_free": -0.001386
+       }
+      },
+      "referencia": 56.4,
+      "referencia_text": "56 anys"
+     },
+     {
+      "id": "onset_day",
+      "etiqueta": "Temps des de l'inici dels símptomes",
+      "grup": "perfil",
+      "valor": 38.5,
+      "valor_text": "38,5 mesos",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000422,
+        "respiration_first": -0.00136,
+        "death_first": -0.000326,
+        "event_free": 0.002108
+       },
+       "6": {
+        "nutrition_first": -0.001484,
+        "respiration_first": -0.005571,
+        "death_first": -0.000832,
+        "event_free": 0.007888
+       },
+       "12": {
+        "nutrition_first": -0.003956,
+        "respiration_first": -0.02192,
+        "death_first": -0.001974,
+        "event_free": 0.02785
+       }
+      },
+      "referencia": 22.0,
+      "referencia_text": "22,0 mesos"
+     },
+     {
+      "id": "q1",
+      "etiqueta": "Parla (ítem 1)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "q2",
+      "etiqueta": "Salivació (ítem 2)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "q3",
+      "etiqueta": "Deglució (ítem 3)",
+      "grup": "deglucio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "q4",
+      "etiqueta": "Escriptura (ítem 4)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 3.0,
+      "referencia_text": "3"
+     },
+     {
+      "id": "r1",
+      "etiqueta": "Dispnea (ítem R1)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "r2",
+      "etiqueta": "Ortopnea (ítem R2)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "sex",
+      "etiqueta": "Sexe",
+      "grup": "perfil",
+      "valor": 1.0,
+      "valor_text": "home",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 1.0,
+      "referencia_text": "home"
+     },
+     {
+      "id": "bulbar_onset",
+      "etiqueta": "Inici bulbar",
+      "grup": "perfil",
+      "valor": 0.0,
+      "valor_text": "no",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 0.0,
+      "referencia_text": "no"
+     }
+    ],
+    "principals": {
+     "3": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": 0.005211,
+         "detall": "FVC 91% · 3,95 L"
+        }
+       ],
+       "redueixen": []
+      }
+     },
+     "6": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.010595,
+         "detall": "FVC 91% · 3,95 L"
+        }
+       ]
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": 0.016039,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": 0.007549,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        }
+       ],
+       "redueixen": []
+      }
+     },
+     "12": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.011844,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "constants",
+         "etiqueta": "Constants vitals",
+         "contribucio": -0.005068,
+         "detall": "sense dades"
+        }
+       ]
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.033416,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": -0.018384,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        }
+       ]
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": 0.047535,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": 0.026464,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        },
+        {
+         "id": "constants",
+         "etiqueta": "Constants vitals",
+         "contribucio": 0.008088,
+         "detall": "sense dades"
+        }
+       ],
+       "redueixen": []
+      }
+     }
+    },
+    "text": {
+     "3": {
+      "nutrition_first": "A 3 mesos, la probabilitat estimada que el primer esdeveniment sigui la deglució ≤ 2 és del 0,2% (perfil de referència: 0,5%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "respiration_first": "A 3 mesos, la probabilitat estimada que el primer esdeveniment sigui la capacitat vital < 50% és del 0,2% (perfil de referència: 0,7%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "death_first": "A 3 mesos, la probabilitat estimada que la mort arribi abans de cap dels dos esdeveniments és del 0,1% (perfil de referència: 0,2%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "event_free": "A 3 mesos, la probabilitat estimada que no es produeixi cap dels tres esdeveniments és del 99% (perfil de referència: 99%). Factors que més l'augmenten segons el model: Capacitat vital (FVC 91% · 3,95 L) +0,5 pp."
+     },
+     "6": {
+      "nutrition_first": "A 6 mesos, la probabilitat estimada que el primer esdeveniment sigui la deglució ≤ 2 és del 0,6% (perfil de referència: 1,4%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "respiration_first": "A 6 mesos, la probabilitat estimada que el primer esdeveniment sigui la capacitat vital < 50% és del 0,6% (perfil de referència: 2,3%). Factors que més la redueixen: Capacitat vital (FVC 91% · 3,95 L) −1,1 pp.",
+      "death_first": "A 6 mesos, la probabilitat estimada que la mort arribi abans de cap dels dos esdeveniments és del 0,1% (perfil de referència: 0,4%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "event_free": "A 6 mesos, la probabilitat estimada que no es produeixi cap dels tres esdeveniments és del 99% (perfil de referència: 96%). Factors que més l'augmenten segons el model: Capacitat vital (FVC 91% · 3,95 L) +1,6 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) +0,8 pp."
+     },
+     "12": {
+      "nutrition_first": "A 12 mesos, la probabilitat estimada que el primer esdeveniment sigui la deglució ≤ 2 és del 1,9% (perfil de referència: 4,2%). Factors que més la redueixen: Capacitat vital (FVC 91% · 3,95 L) −1,2 pp; constants vitals (sense dades) −0,5 pp.",
+      "respiration_first": "A 12 mesos, la probabilitat estimada que el primer esdeveniment sigui la capacitat vital < 50% és del 2,4% (perfil de referència: 8,3%). Factors que més la redueixen: Capacitat vital (FVC 91% · 3,95 L) −3,3 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) −1,8 pp.",
+      "death_first": "A 12 mesos, la probabilitat estimada que la mort arribi abans de cap dels dos esdeveniments és del 0,3% (perfil de referència: 1,0%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "event_free": "A 12 mesos, la probabilitat estimada que no es produeixi cap dels tres esdeveniments és del 95% (perfil de referència: 86%). Factors que més l'augmenten segons el model: Capacitat vital (FVC 91% · 3,95 L) +4,8 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) +2,6 pp; constants vitals (sense dades) +0,8 pp."
+     }
+    }
+   },
+   "canvi": {
+    "3": {
+     "nutrition_first": 0.000411,
+     "respiration_first": 0.000254,
+     "death_first": 4.8e-05,
+     "event_free": -0.000713
+    },
+    "6": {
+     "nutrition_first": 0.001149,
+     "respiration_first": 0.00082,
+     "death_first": 0.00011,
+     "event_free": -0.002079
+    },
+    "12": {
+     "nutrition_first": 0.003559,
+     "respiration_first": 0.003519,
+     "death_first": 0.000245,
+     "event_free": -0.007322
+    }
+   },
+   "longitudinal": {
+    "linia_base": {
+     "3": {
+      "nutrition_first": 0.002082,
+      "respiration_first": 0.001784,
+      "death_first": 0.000529,
+      "event_free": 0.995605
+     },
+     "6": {
+      "nutrition_first": 0.005236,
+      "respiration_first": 0.005015,
+      "death_first": 0.001204,
+      "event_free": 0.988546
+     },
+     "12": {
+      "nutrition_first": 0.015885,
+      "respiration_first": 0.020734,
+      "death_first": 0.003071,
+      "event_free": 0.96031
+     }
+    },
+    "grups": [
+     {
+      "id": "deglucio",
+      "etiqueta": "Deglució",
+      "variables": [
+       "q3"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "parla_salivacio",
+      "etiqueta": "Parla i salivació",
+      "variables": [
+       "q1",
+       "q2"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "motor",
+      "etiqueta": "Funció motora",
+      "variables": [
+       "q6",
+       "q4",
+       "q7",
+       "q8",
+       "q9"
+      ],
+      "detall": "vestir-se i higiene: 3 → 2",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.000462,
+        "respiration_first": 0.00038,
+        "death_first": 8.5e-05,
+        "event_free": -0.000927
+       },
+       "6": {
+        "nutrition_first": 0.00123,
+        "respiration_first": 0.001126,
+        "death_first": 0.000191,
+        "event_free": -0.002548
+       },
+       "12": {
+        "nutrition_first": 0.003826,
+        "respiration_first": 0.005115,
+        "death_first": 0.000472,
+        "event_free": -0.009412
+       }
+      }
+     },
+     {
+      "id": "simptomes_respiratoris",
+      "etiqueta": "Símptomes respiratoris",
+      "variables": [
+       "r1",
+       "r2"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "capacitat_vital",
+      "etiqueta": "Capacitat vital",
+      "variables": [
+       "vc"
+      ],
+      "detall": "FVC 92% · 4,00 L → FVC 91% · 3,95 L",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 5.6e-05,
+        "respiration_first": 6.6e-05,
+        "death_first": 2e-06,
+        "event_free": -0.000124
+       },
+       "6": {
+        "nutrition_first": 0.000147,
+        "respiration_first": 0.000212,
+        "death_first": 6e-06,
+        "event_free": -0.000365
+       },
+       "12": {
+        "nutrition_first": 0.000461,
+        "respiration_first": 0.000713,
+        "death_first": 1.7e-05,
+        "event_free": -0.001191
+       }
+      }
+     },
+     {
+      "id": "pes",
+      "etiqueta": "Pes",
+      "variables": [
+       "weight_kg"
+      ],
+      "detall": "76,5 kg → 77,0 kg",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -7.4e-05,
+        "respiration_first": 2.7e-05,
+        "death_first": -4e-06,
+        "event_free": 5.1e-05
+       },
+       "6": {
+        "nutrition_first": -0.000172,
+        "respiration_first": 7.6e-05,
+        "death_first": -8e-06,
+        "event_free": 0.000105
+       },
+       "12": {
+        "nutrition_first": -0.000486,
+        "respiration_first": 0.000317,
+        "death_first": -2.1e-05,
+        "event_free": 0.00019
+       }
+      }
+     },
+     {
+      "id": "constants",
+      "etiqueta": "Constants vitals",
+      "variables": [
+       "pulse",
+       "resp_rate"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "temps",
+      "etiqueta": "Temps transcorregut",
+      "variables": [
+       "temps"
+      ],
+      "detall": "3,0 mesos",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -3.3e-05,
+        "respiration_first": -0.000219,
+        "death_first": -3.5e-05,
+        "event_free": 0.000288
+       },
+       "6": {
+        "nutrition_first": -5.5e-05,
+        "respiration_first": -0.000595,
+        "death_first": -7.9e-05,
+        "event_free": 0.000729
+       },
+       "12": {
+        "nutrition_first": -0.000241,
+        "respiration_first": -0.002626,
+        "death_first": -0.000223,
+        "event_free": 0.003091
+       }
+      }
+     }
+    ],
+    "variables": [
+     {
+      "id": "q6",
+      "etiqueta": "Vestir-se i higiene (ítem 6)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.000462,
+        "respiration_first": 0.00038,
+        "death_first": 8.5e-05,
+        "event_free": -0.000927
+       },
+       "6": {
+        "nutrition_first": 0.00123,
+        "respiration_first": 0.001126,
+        "death_first": 0.000191,
+        "event_free": -0.002548
+       },
+       "12": {
+        "nutrition_first": 0.003826,
+        "respiration_first": 0.005115,
+        "death_first": 0.000472,
+        "event_free": -0.009412
+       }
+      },
+      "anterior": 3.0,
+      "anterior_text": "3"
+     },
+     {
+      "id": "vc",
+      "etiqueta": "Capacitat vital",
+      "grup": "capacitat_vital",
+      "valor": 91.0,
+      "valor_text": "FVC 91% · 3,95 L",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 5.6e-05,
+        "respiration_first": 6.6e-05,
+        "death_first": 2e-06,
+        "event_free": -0.000124
+       },
+       "6": {
+        "nutrition_first": 0.000147,
+        "respiration_first": 0.000212,
+        "death_first": 6e-06,
+        "event_free": -0.000365
+       },
+       "12": {
+        "nutrition_first": 0.000461,
+        "respiration_first": 0.000713,
+        "death_first": 1.7e-05,
+        "event_free": -0.001191
+       }
+      },
+      "anterior": 92.0,
+      "anterior_text": "FVC 92% · 4,00 L"
+     },
+     {
+      "id": "weight_kg",
+      "etiqueta": "Pes",
+      "grup": "pes",
+      "valor": 77.0,
+      "valor_text": "77,0 kg",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -7.4e-05,
+        "respiration_first": 2.7e-05,
+        "death_first": -4e-06,
+        "event_free": 5.1e-05
+       },
+       "6": {
+        "nutrition_first": -0.000172,
+        "respiration_first": 7.6e-05,
+        "death_first": -8e-06,
+        "event_free": 0.000105
+       },
+       "12": {
+        "nutrition_first": -0.000486,
+        "respiration_first": 0.000317,
+        "death_first": -2.1e-05,
+        "event_free": 0.00019
+       }
+      },
+      "anterior": 76.5,
+      "anterior_text": "76,5 kg"
+     },
+     {
+      "id": "temps",
+      "etiqueta": "Temps transcorregut entre visites",
+      "grup": "temps",
+      "valor": 91,
+      "valor_text": "3,0 mesos",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -3.3e-05,
+        "respiration_first": -0.000219,
+        "death_first": -3.5e-05,
+        "event_free": 0.000288
+       },
+       "6": {
+        "nutrition_first": -5.5e-05,
+        "respiration_first": -0.000595,
+        "death_first": -7.9e-05,
+        "event_free": 0.000729
+       },
+       "12": {
+        "nutrition_first": -0.000241,
+        "respiration_first": -0.002626,
+        "death_first": -0.000223,
+        "event_free": 0.003091
+       }
+      },
+      "anterior": null,
+      "anterior_text": null
+     },
+     {
+      "id": "q1",
+      "etiqueta": "Parla (ítem 1)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "q2",
+      "etiqueta": "Salivació (ítem 2)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "q3",
+      "etiqueta": "Deglució (ítem 3)",
+      "grup": "deglucio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "q4",
+      "etiqueta": "Escriptura (ítem 4)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 3.0,
+      "anterior_text": "3"
+     },
+     {
+      "id": "q7",
+      "etiqueta": "Girar-se al llit (ítem 7)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 3.0,
+      "anterior_text": "3"
+     },
+     {
+      "id": "q8",
+      "etiqueta": "Caminar (ítem 8)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 2.0,
+      "anterior_text": "2"
+     },
+     {
+      "id": "q9",
+      "etiqueta": "Pujar escales (ítem 9)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 2.0,
+      "anterior_text": "2"
+     },
+     {
+      "id": "r1",
+      "etiqueta": "Dispnea (ítem R1)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "r2",
+      "etiqueta": "Ortopnea (ítem R2)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "pulse",
+      "etiqueta": "Pols",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": null,
+      "anterior_text": "sense dada"
+     },
+     {
+      "id": "resp_rate",
+      "etiqueta": "Freqüència respiratòria",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": null,
+      "anterior_text": "sense dada"
+     }
+    ],
+    "principals": {
+     "3": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [],
+       "redueixen": []
+      }
+     },
+     "6": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [],
+       "redueixen": []
+      }
+     },
+     "12": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [
+        {
+         "id": "motor",
+         "etiqueta": "Funció motora",
+         "contribucio": 0.005115,
+         "detall": "vestir-se i higiene: 3 → 2"
+        }
+       ],
+       "redueixen": []
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "motor",
+         "etiqueta": "Funció motora",
+         "contribucio": -0.009412,
+         "detall": "vestir-se i higiene: 3 → 2"
+        }
+       ]
+      }
+     }
+    },
+    "text": {
+     "3": {
+      "nutrition_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que el primer esdeveniment sigui la deglució ≤ 2 ha passat del 0,2% al 0,2% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "respiration_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que el primer esdeveniment sigui la capacitat vital < 50% ha passat del 0,2% al 0,2% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "death_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que la mort arribi abans de cap dels dos esdeveniments ha passat del 0,1% al 0,1% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "event_free": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que no es produeixi cap dels tres esdeveniments ha passat del 100% al 99% (−0,1 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen."
+     },
+     "6": {
+      "nutrition_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que el primer esdeveniment sigui la deglució ≤ 2 ha passat del 0,5% al 0,6% (+0,1 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "respiration_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que el primer esdeveniment sigui la capacitat vital < 50% ha passat del 0,5% al 0,6% (+0,1 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "death_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que la mort arribi abans de cap dels dos esdeveniments ha passat del 0,1% al 0,1% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "event_free": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que no es produeixi cap dels tres esdeveniments ha passat del 99% al 99% (−0,2 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen."
+     },
+     "12": {
+      "nutrition_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que el primer esdeveniment sigui la deglució ≤ 2 ha passat del 1,6% al 1,9% (+0,4 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "respiration_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que el primer esdeveniment sigui la capacitat vital < 50% ha passat del 2,1% al 2,4% (+0,4 pp). Canvis que més l'augmenten segons el model: Funció motora (vestir-se i higiene: 3 → 2) +0,5 pp. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "death_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que la mort arribi abans de cap dels dos esdeveniments ha passat del 0,3% al 0,3% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "event_free": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que no es produeixi cap dels tres esdeveniments ha passat del 96% al 95% (−0,7 pp). Canvis que més la redueixen: Funció motora (vestir-se i higiene: 3 → 2) −0,9 pp. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen."
+     }
+    }
+   },
+   "fidelitat": {
+    "transversal_paritat": 1.1102230246251565e-16,
+    "transversal_additivitat": 1.3877787807814457e-17,
+    "longitudinal_paritat": 1.1102230246251565e-16,
+    "longitudinal_additivitat": 1.734723475976807e-18
+   }
+  },
+  "joint_proc": {
+   "status": "ok",
+   "actual": {
+    "3": {
+     "nutrition_first": 0.0017427051582281606,
+     "respiration_first": 0.009310743306882113,
+     "death_first": 0.0011208546938442543,
+     "event_free": 0.9878256968410455
+    },
+    "6": {
+     "nutrition_first": 0.0046674984273337924,
+     "respiration_first": 0.02618020364295808,
+     "death_first": 0.0035388611119228355,
+     "event_free": 0.9656134368177853
+    },
+    "12": {
+     "nutrition_first": 0.014346136607773369,
+     "respiration_first": 0.08236856839017455,
+     "death_first": 0.01350256163215016,
+     "event_free": 0.8897827333699019
+    }
+   },
+   "states_both_12m": 0.0035232294993080933,
+   "anterior": {
+    "status": "ok",
+    "day": 182,
+    "clinical": {
+     "3": {
+      "nutrition_first": 0.0018818557999469572,
+      "respiration_first": 0.009239773758412213,
+      "death_first": 0.0010773067450131047,
+      "event_free": 0.9878010636966278
+     },
+     "6": {
+      "nutrition_first": 0.00502709392407053,
+      "respiration_first": 0.02577483946390073,
+      "death_first": 0.0034194278413646885,
+      "event_free": 0.965778638770664
+     },
+     "12": {
+      "nutrition_first": 0.015582668885489575,
+      "respiration_first": 0.08074207100465994,
+      "death_first": 0.013518088290996808,
+      "event_free": 0.8901571718188538
+     }
+    }
+   },
+   "transversal": {
+    "linia_base": {
+     "3": {
+      "nutrition_first": 0.006925,
+      "respiration_first": 0.025466,
+      "death_first": 0.00226,
+      "event_free": 0.965349
+     },
+     "6": {
+      "nutrition_first": 0.02132,
+      "respiration_first": 0.072252,
+      "death_first": 0.008307,
+      "event_free": 0.89812
+     },
+     "12": {
+      "nutrition_first": 0.067336,
+      "respiration_first": 0.191664,
+      "death_first": 0.034903,
+      "event_free": 0.706097
+     }
+    },
+    "grups": [
+     {
+      "id": "deglucio",
+      "etiqueta": "Deglució",
+      "variables": [
+       "q3"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "parla_salivacio",
+      "etiqueta": "Parla i salivació",
+      "variables": [
+       "q1",
+       "q2"
+      ],
+      "detall": "parla: 4",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.002845,
+        "respiration_first": -0.001836,
+        "death_first": -0.000301,
+        "event_free": 0.004982
+       },
+       "6": {
+        "nutrition_first": -0.00922,
+        "respiration_first": -0.005002,
+        "death_first": -0.001097,
+        "event_free": 0.015319
+       },
+       "12": {
+        "nutrition_first": -0.032559,
+        "respiration_first": -0.010415,
+        "death_first": -0.004572,
+        "event_free": 0.047545
+       }
+      }
+     },
+     {
+      "id": "motor",
+      "etiqueta": "Funció motora",
+      "variables": [
+       "q6",
+       "q7",
+       "q8",
+       "q9",
+       "q4"
+      ],
+      "detall": "vestir-se i higiene: 2, girar-se al llit: 3, caminar: 2, pujar escales: 2",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 1.1e-05,
+        "respiration_first": 0.001005,
+        "death_first": -2.8e-05,
+        "event_free": -0.000988
+       },
+       "6": {
+        "nutrition_first": 0.000175,
+        "respiration_first": 0.003438,
+        "death_first": -9.7e-05,
+        "event_free": -0.003516
+       },
+       "12": {
+        "nutrition_first": 0.001962,
+        "respiration_first": 0.014079,
+        "death_first": -0.000107,
+        "event_free": -0.015934
+       }
+      }
+     },
+     {
+      "id": "simptomes_respiratoris",
+      "etiqueta": "Símptomes respiratoris",
+      "variables": [
+       "r1",
+       "r2"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "capacitat_vital",
+      "etiqueta": "Capacitat vital",
+      "variables": [
+       "vc"
+      ],
+      "detall": "FVC 91% · 3,95 L",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.001016,
+        "respiration_first": -0.009421,
+        "death_first": -0.000533,
+        "event_free": 0.01097
+       },
+       "6": {
+        "nutrition_first": -0.003081,
+        "respiration_first": -0.026323,
+        "death_first": -0.002193,
+        "event_free": 0.031597
+       },
+       "12": {
+        "nutrition_first": -0.008352,
+        "respiration_first": -0.062889,
+        "death_first": -0.008087,
+        "event_free": 0.079327
+       }
+      }
+     },
+     {
+      "id": "pes",
+      "etiqueta": "Pes",
+      "variables": [
+       "weight_kg"
+      ],
+      "detall": "77,0 kg",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000162,
+        "respiration_first": -0.000608,
+        "death_first": -7e-05,
+        "event_free": 0.000841
+       },
+       "6": {
+        "nutrition_first": -0.000544,
+        "respiration_first": -0.001939,
+        "death_first": -0.000422,
+        "event_free": 0.002905
+       },
+       "12": {
+        "nutrition_first": -0.001539,
+        "respiration_first": -0.005536,
+        "death_first": -0.002527,
+        "event_free": 0.009603
+       }
+      }
+     },
+     {
+      "id": "constants",
+      "etiqueta": "Constants vitals",
+      "variables": [
+       "pulse",
+       "resp_rate"
+      ],
+      "detall": "sense dades",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.00013,
+        "respiration_first": -0.000667,
+        "death_first": 0.00015,
+        "event_free": 0.000647
+       },
+       "6": {
+        "nutrition_first": -0.000365,
+        "respiration_first": -0.001712,
+        "death_first": 0.000588,
+        "event_free": 0.00149
+       },
+       "12": {
+        "nutrition_first": -0.001491,
+        "respiration_first": -0.005582,
+        "death_first": 0.001981,
+        "event_free": 0.005092
+       }
+      }
+     },
+     {
+      "id": "perfil",
+      "etiqueta": "Perfil i durada de la malaltia",
+      "variables": [
+       "age_at_first",
+       "onset_day",
+       "sex",
+       "bulbar_onset"
+      ],
+      "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.00104,
+        "respiration_first": -0.004629,
+        "death_first": -0.000356,
+        "event_free": 0.006026
+       },
+       "6": {
+        "nutrition_first": -0.003617,
+        "respiration_first": -0.014534,
+        "death_first": -0.001548,
+        "event_free": 0.019699
+       },
+       "12": {
+        "nutrition_first": -0.011011,
+        "respiration_first": -0.038953,
+        "death_first": -0.008089,
+        "event_free": 0.058053
+       }
+      }
+     }
+    ],
+    "variables": [
+     {
+      "id": "q1",
+      "etiqueta": "Parla (ítem 1)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.002845,
+        "respiration_first": -0.001836,
+        "death_first": -0.000301,
+        "event_free": 0.004982
+       },
+       "6": {
+        "nutrition_first": -0.00922,
+        "respiration_first": -0.005002,
+        "death_first": -0.001097,
+        "event_free": 0.015319
+       },
+       "12": {
+        "nutrition_first": -0.032559,
+        "respiration_first": -0.010415,
+        "death_first": -0.004572,
+        "event_free": 0.047545
+       }
+      },
+      "referencia": 3.0,
+      "referencia_text": "3"
+     },
+     {
+      "id": "q6",
+      "etiqueta": "Vestir-se i higiene (ítem 6)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.000141,
+        "respiration_first": 0.000907,
+        "death_first": 6.6e-05,
+        "event_free": -0.001114
+       },
+       "6": {
+        "nutrition_first": 0.000448,
+        "respiration_first": 0.002732,
+        "death_first": 0.000238,
+        "event_free": -0.003418
+       },
+       "12": {
+        "nutrition_first": 0.001541,
+        "respiration_first": 0.008281,
+        "death_first": 0.000764,
+        "event_free": -0.010586
+       }
+      },
+      "referencia": 2.0,
+      "referencia_text": "2"
+     },
+     {
+      "id": "q7",
+      "etiqueta": "Girar-se al llit (ítem 7)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 6.2e-05,
+        "respiration_first": 0.000675,
+        "death_first": 2.5e-05,
+        "event_free": -0.000762
+       },
+       "6": {
+        "nutrition_first": 0.00027,
+        "respiration_first": 0.002301,
+        "death_first": 0.000134,
+        "event_free": -0.002705
+       },
+       "12": {
+        "nutrition_first": 0.001232,
+        "respiration_first": 0.007858,
+        "death_first": 0.000929,
+        "event_free": -0.010019
+       }
+      },
+      "referencia": 3.0,
+      "referencia_text": "3"
+     },
+     {
+      "id": "q8",
+      "etiqueta": "Caminar (ítem 8)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 6.2e-05,
+        "respiration_first": 0.000675,
+        "death_first": 3.3e-05,
+        "event_free": -0.00077
+       },
+       "6": {
+        "nutrition_first": 0.00027,
+        "respiration_first": 0.002301,
+        "death_first": 0.000142,
+        "event_free": -0.002713
+       },
+       "12": {
+        "nutrition_first": 0.001297,
+        "respiration_first": 0.008078,
+        "death_first": 0.000978,
+        "event_free": -0.010353
+       }
+      },
+      "referencia": 2.0,
+      "referencia_text": "2"
+     },
+     {
+      "id": "q9",
+      "etiqueta": "Pujar escales (ítem 9)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000253,
+        "respiration_first": -0.001252,
+        "death_first": -0.000153,
+        "event_free": 0.001657
+       },
+       "6": {
+        "nutrition_first": -0.000813,
+        "respiration_first": -0.003896,
+        "death_first": -0.000611,
+        "event_free": 0.00532
+       },
+       "12": {
+        "nutrition_first": -0.002107,
+        "respiration_first": -0.010139,
+        "death_first": -0.002777,
+        "event_free": 0.015023
+       }
+      },
+      "referencia": 1.0,
+      "referencia_text": "1"
+     },
+     {
+      "id": "vc",
+      "etiqueta": "Capacitat vital",
+      "grup": "capacitat_vital",
+      "valor": 91.0,
+      "valor_text": "FVC 91% · 3,95 L",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.001016,
+        "respiration_first": -0.009421,
+        "death_first": -0.000533,
+        "event_free": 0.01097
+       },
+       "6": {
+        "nutrition_first": -0.003081,
+        "respiration_first": -0.026323,
+        "death_first": -0.002193,
+        "event_free": 0.031597
+       },
+       "12": {
+        "nutrition_first": -0.008352,
+        "respiration_first": -0.062889,
+        "death_first": -0.008087,
+        "event_free": 0.079327
+       }
+      },
+      "referencia": 83.0,
+      "referencia_text": "FVC 83% · 3,12 L"
+     },
+     {
+      "id": "weight_kg",
+      "etiqueta": "Pes",
+      "grup": "pes",
+      "valor": 77.0,
+      "valor_text": "77,0 kg",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000162,
+        "respiration_first": -0.000608,
+        "death_first": -7e-05,
+        "event_free": 0.000841
+       },
+       "6": {
+        "nutrition_first": -0.000544,
+        "respiration_first": -0.001939,
+        "death_first": -0.000422,
+        "event_free": 0.002905
+       },
+       "12": {
+        "nutrition_first": -0.001539,
+        "respiration_first": -0.005536,
+        "death_first": -0.002527,
+        "event_free": 0.009603
+       }
+      },
+      "referencia": 74.3,
+      "referencia_text": "74,3 kg"
+     },
+     {
+      "id": "pulse",
+      "etiqueta": "Pols",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000256,
+        "respiration_first": -9.9e-05,
+        "death_first": 0.000171,
+        "event_free": 0.000184
+       },
+       "6": {
+        "nutrition_first": -0.000748,
+        "respiration_first": -0.00027,
+        "death_first": 0.000579,
+        "event_free": 0.000439
+       },
+       "12": {
+        "nutrition_first": -0.002712,
+        "respiration_first": -0.001582,
+        "death_first": 0.001857,
+        "event_free": 0.002436
+       }
+      },
+      "referencia": 76.0,
+      "referencia_text": "76 bpm"
+     },
+     {
+      "id": "resp_rate",
+      "etiqueta": "Freqüència respiratòria",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.000125,
+        "respiration_first": -0.000567,
+        "death_first": -2.1e-05,
+        "event_free": 0.000463
+       },
+       "6": {
+        "nutrition_first": 0.000382,
+        "respiration_first": -0.001442,
+        "death_first": 8e-06,
+        "event_free": 0.001051
+       },
+       "12": {
+        "nutrition_first": 0.00122,
+        "respiration_first": -0.004,
+        "death_first": 0.000124,
+        "event_free": 0.002656
+       }
+      },
+      "referencia": 17.0,
+      "referencia_text": "17 /min"
+     },
+     {
+      "id": "age_at_first",
+      "etiqueta": "Edat",
+      "grup": "perfil",
+      "valor": 52.7,
+      "valor_text": "53 anys",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -8.4e-05,
+        "respiration_first": -0.000646,
+        "death_first": -0.0,
+        "event_free": 0.00073
+       },
+       "6": {
+        "nutrition_first": -0.000369,
+        "respiration_first": -0.002219,
+        "death_first": -6.6e-05,
+        "event_free": 0.002653
+       },
+       "12": {
+        "nutrition_first": -0.00094,
+        "respiration_first": -0.00611,
+        "death_first": -0.000966,
+        "event_free": 0.008016
+       }
+      },
+      "referencia": 56.7,
+      "referencia_text": "57 anys"
+     },
+     {
+      "id": "onset_day",
+      "etiqueta": "Temps des de l'inici dels símptomes",
+      "grup": "perfil",
+      "valor": 38.5,
+      "valor_text": "38,5 mesos",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.000957,
+        "respiration_first": -0.003983,
+        "death_first": -0.000356,
+        "event_free": 0.005296
+       },
+       "6": {
+        "nutrition_first": -0.003248,
+        "respiration_first": -0.012316,
+        "death_first": -0.001482,
+        "event_free": 0.017046
+       },
+       "12": {
+        "nutrition_first": -0.010071,
+        "respiration_first": -0.032843,
+        "death_first": -0.007122,
+        "event_free": 0.050037
+       }
+      },
+      "referencia": 23.7,
+      "referencia_text": "23,7 mesos"
+     },
+     {
+      "id": "q2",
+      "etiqueta": "Salivació (ítem 2)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "q3",
+      "etiqueta": "Deglució (ítem 3)",
+      "grup": "deglucio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "q4",
+      "etiqueta": "Escriptura (ítem 4)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 3.0,
+      "referencia_text": "3"
+     },
+     {
+      "id": "r1",
+      "etiqueta": "Dispnea (ítem R1)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "r2",
+      "etiqueta": "Ortopnea (ítem R2)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 4.0,
+      "referencia_text": "4"
+     },
+     {
+      "id": "sex",
+      "etiqueta": "Sexe",
+      "grup": "perfil",
+      "valor": 1.0,
+      "valor_text": "home",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 1.0,
+      "referencia_text": "home"
+     },
+     {
+      "id": "bulbar_onset",
+      "etiqueta": "Inici bulbar",
+      "grup": "perfil",
+      "valor": 0.0,
+      "valor_text": "no",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "referencia": 0.0,
+      "referencia_text": "no"
+     }
+    ],
+    "principals": {
+     "3": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.009421,
+         "detall": "FVC 91% · 3,95 L"
+        }
+       ]
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": 0.01097,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": 0.006026,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        }
+       ],
+       "redueixen": []
+      }
+     },
+     "6": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "parla_salivacio",
+         "etiqueta": "Parla i salivació",
+         "contribucio": -0.00922,
+         "detall": "parla: 4"
+        }
+       ]
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.026323,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": -0.014534,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        },
+        {
+         "id": "parla_salivacio",
+         "etiqueta": "Parla i salivació",
+         "contribucio": -0.005002,
+         "detall": "parla: 4"
+        }
+       ]
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": 0.031597,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": 0.019699,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        },
+        {
+         "id": "parla_salivacio",
+         "etiqueta": "Parla i salivació",
+         "contribucio": 0.015319,
+         "detall": "parla: 4"
+        }
+       ],
+       "redueixen": []
+      }
+     },
+     "12": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "parla_salivacio",
+         "etiqueta": "Parla i salivació",
+         "contribucio": -0.032559,
+         "detall": "parla: 4"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": -0.011011,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        },
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.008352,
+         "detall": "FVC 91% · 3,95 L"
+        }
+       ]
+      },
+      "respiration_first": {
+       "augmenten": [
+        {
+         "id": "motor",
+         "etiqueta": "Funció motora",
+         "contribucio": 0.014079,
+         "detall": "vestir-se i higiene: 2, girar-se al llit: 3, caminar: 2, pujar escales: 2"
+        }
+       ],
+       "redueixen": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.062889,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": -0.038953,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        },
+        {
+         "id": "parla_salivacio",
+         "etiqueta": "Parla i salivació",
+         "contribucio": -0.010415,
+         "detall": "parla: 4"
+        }
+       ]
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": [
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": -0.008089,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        },
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": -0.008087,
+         "detall": "FVC 91% · 3,95 L"
+        }
+       ]
+      },
+      "event_free": {
+       "augmenten": [
+        {
+         "id": "capacitat_vital",
+         "etiqueta": "Capacitat vital",
+         "contribucio": 0.079327,
+         "detall": "FVC 91% · 3,95 L"
+        },
+        {
+         "id": "perfil",
+         "etiqueta": "Perfil i durada de la malaltia",
+         "contribucio": 0.058053,
+         "detall": "edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos"
+        },
+        {
+         "id": "parla_salivacio",
+         "etiqueta": "Parla i salivació",
+         "contribucio": 0.047545,
+         "detall": "parla: 4"
+        }
+       ],
+       "redueixen": [
+        {
+         "id": "motor",
+         "etiqueta": "Funció motora",
+         "contribucio": -0.015934,
+         "detall": "vestir-se i higiene: 2, girar-se al llit: 3, caminar: 2, pujar escales: 2"
+        }
+       ]
+      }
+     }
+    },
+    "text": {
+     "3": {
+      "nutrition_first": "A 3 mesos, la probabilitat estimada que la primera intervenció inferida sigui la gastrostomia és del 0,2% (perfil de referència: 0,7%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "respiration_first": "A 3 mesos, la probabilitat estimada que la primera intervenció inferida sigui el suport ventilatori és del 0,9% (perfil de referència: 2,5%). Factors que més la redueixen: Capacitat vital (FVC 91% · 3,95 L) −0,9 pp.",
+      "death_first": "A 3 mesos, la probabilitat estimada que la mort arribi abans de cap de les dues intervencions és del 0,1% (perfil de referència: 0,2%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "event_free": "A 3 mesos, la probabilitat estimada que no es produeixi cap dels tres esdeveniments és del 99% (perfil de referència: 97%). Factors que més l'augmenten segons el model: Capacitat vital (FVC 91% · 3,95 L) +1,1 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) +0,6 pp."
+     },
+     "6": {
+      "nutrition_first": "A 6 mesos, la probabilitat estimada que la primera intervenció inferida sigui la gastrostomia és del 0,5% (perfil de referència: 2,1%). Factors que més la redueixen: Parla i salivació (parla: 4) −0,9 pp.",
+      "respiration_first": "A 6 mesos, la probabilitat estimada que la primera intervenció inferida sigui el suport ventilatori és del 2,6% (perfil de referència: 7,2%). Factors que més la redueixen: Capacitat vital (FVC 91% · 3,95 L) −2,6 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) −1,5 pp; parla i salivació (parla: 4) −0,5 pp.",
+      "death_first": "A 6 mesos, la probabilitat estimada que la mort arribi abans de cap de les dues intervencions és del 0,4% (perfil de referència: 0,8%). Cap factor no hi contribueix més de 0,5 punts percentuals.",
+      "event_free": "A 6 mesos, la probabilitat estimada que no es produeixi cap dels tres esdeveniments és del 97% (perfil de referència: 90%). Factors que més l'augmenten segons el model: Capacitat vital (FVC 91% · 3,95 L) +3,2 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) +2,0 pp; parla i salivació (parla: 4) +1,5 pp."
+     },
+     "12": {
+      "nutrition_first": "A 12 mesos, la probabilitat estimada que la primera intervenció inferida sigui la gastrostomia és del 1,4% (perfil de referència: 6,7%). Factors que més la redueixen: Parla i salivació (parla: 4) −3,3 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) −1,1 pp; capacitat vital (FVC 91% · 3,95 L) −0,8 pp.",
+      "respiration_first": "A 12 mesos, la probabilitat estimada que la primera intervenció inferida sigui el suport ventilatori és del 8,2% (perfil de referència: 19%). Factors que més l'augmenten segons el model: Funció motora (vestir-se i higiene: 2, girar-se al llit: 3, caminar: 2, pujar escales: 2) +1,4 pp. Factors que més la redueixen: Capacitat vital (FVC 91% · 3,95 L) −6,3 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) −3,9 pp; parla i salivació (parla: 4) −1,0 pp.",
+      "death_first": "A 12 mesos, la probabilitat estimada que la mort arribi abans de cap de les dues intervencions és del 1,4% (perfil de referència: 3,5%). Factors que més la redueixen: Perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) −0,8 pp; capacitat vital (FVC 91% · 3,95 L) −0,8 pp.",
+      "event_free": "A 12 mesos, la probabilitat estimada que no es produeixi cap dels tres esdeveniments és del 89% (perfil de referència: 71%). Factors que més l'augmenten segons el model: Capacitat vital (FVC 91% · 3,95 L) +7,9 pp; perfil i durada de la malaltia (edat: 53 anys, temps des de l'inici dels símptomes: 38,5 mesos) +5,8 pp; parla i salivació (parla: 4) +4,8 pp. Factors que més la redueixen: Funció motora (vestir-se i higiene: 2, girar-se al llit: 3, caminar: 2, pujar escales: 2) −1,6 pp."
+     }
+    }
+   },
+   "canvi": {
+    "3": {
+     "nutrition_first": -0.000139,
+     "respiration_first": 7.1e-05,
+     "death_first": 4.4e-05,
+     "event_free": 2.5e-05
+    },
+    "6": {
+     "nutrition_first": -0.00036,
+     "respiration_first": 0.000405,
+     "death_first": 0.000119,
+     "event_free": -0.000165
+    },
+    "12": {
+     "nutrition_first": -0.001237,
+     "respiration_first": 0.001626,
+     "death_first": -1.6e-05,
+     "event_free": -0.000374
+    }
+   },
+   "longitudinal": {
+    "linia_base": {
+     "3": {
+      "nutrition_first": 0.001882,
+      "respiration_first": 0.00924,
+      "death_first": 0.001077,
+      "event_free": 0.987801
+     },
+     "6": {
+      "nutrition_first": 0.005027,
+      "respiration_first": 0.025775,
+      "death_first": 0.003419,
+      "event_free": 0.965779
+     },
+     "12": {
+      "nutrition_first": 0.015583,
+      "respiration_first": 0.080742,
+      "death_first": 0.013518,
+      "event_free": 0.890157
+     }
+    },
+    "grups": [
+     {
+      "id": "deglucio",
+      "etiqueta": "Deglució",
+      "variables": [
+       "q3"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "parla_salivacio",
+      "etiqueta": "Parla i salivació",
+      "variables": [
+       "q1",
+       "q2"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "motor",
+      "etiqueta": "Funció motora",
+      "variables": [
+       "q6",
+       "q4",
+       "q7",
+       "q8",
+       "q9"
+      ],
+      "detall": "vestir-se i higiene: 3 → 2",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.00012,
+        "respiration_first": 0.000732,
+        "death_first": 0.000169,
+        "event_free": -0.001021
+       },
+       "6": {
+        "nutrition_first": 0.000383,
+        "respiration_first": 0.002365,
+        "death_first": 0.000624,
+        "event_free": -0.003372
+       },
+       "12": {
+        "nutrition_first": 0.001467,
+        "respiration_first": 0.009035,
+        "death_first": 0.002535,
+        "event_free": -0.013036
+       }
+      }
+     },
+     {
+      "id": "simptomes_respiratoris",
+      "etiqueta": "Símptomes respiratoris",
+      "variables": [
+       "r1",
+       "r2"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "capacitat_vital",
+      "etiqueta": "Capacitat vital",
+      "variables": [
+       "vc"
+      ],
+      "detall": "FVC 92% · 4,00 L → FVC 91% · 3,95 L",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 3.5e-05,
+        "respiration_first": 0.000157,
+        "death_first": 3.7e-05,
+        "event_free": -0.000228
+       },
+       "6": {
+        "nutrition_first": 9.2e-05,
+        "respiration_first": 0.000432,
+        "death_first": 0.000118,
+        "event_free": -0.000642
+       },
+       "12": {
+        "nutrition_first": 0.000276,
+        "respiration_first": 0.0013,
+        "death_first": 0.000377,
+        "event_free": -0.001953
+       }
+      }
+     },
+     {
+      "id": "pes",
+      "etiqueta": "Pes",
+      "variables": [
+       "weight_kg"
+      ],
+      "detall": "76,5 kg → 77,0 kg",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -2.3e-05,
+        "respiration_first": -2e-05,
+        "death_first": -2.4e-05,
+        "event_free": 6.7e-05
+       },
+       "6": {
+        "nutrition_first": -5.5e-05,
+        "respiration_first": -1.8e-05,
+        "death_first": -0.000128,
+        "event_free": 0.000202
+       },
+       "12": {
+        "nutrition_first": -0.000205,
+        "respiration_first": -0.000243,
+        "death_first": -0.00097,
+        "event_free": 0.001417
+       }
+      }
+     },
+     {
+      "id": "constants",
+      "etiqueta": "Constants vitals",
+      "variables": [
+       "pulse",
+       "resp_rate"
+      ],
+      "detall": "",
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      }
+     },
+     {
+      "id": "temps",
+      "etiqueta": "Temps transcorregut",
+      "variables": [
+       "temps"
+      ],
+      "detall": "3,0 mesos",
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.00027,
+        "respiration_first": -0.000798,
+        "death_first": -0.000139,
+        "event_free": 0.001207
+       },
+       "6": {
+        "nutrition_first": -0.000779,
+        "respiration_first": -0.002373,
+        "death_first": -0.000494,
+        "event_free": 0.003647
+       },
+       "12": {
+        "nutrition_first": -0.002774,
+        "respiration_first": -0.008465,
+        "death_first": -0.001958,
+        "event_free": 0.013198
+       }
+      }
+     }
+    ],
+    "variables": [
+     {
+      "id": "q6",
+      "etiqueta": "Vestir-se i higiene (ítem 6)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.00012,
+        "respiration_first": 0.000732,
+        "death_first": 0.000169,
+        "event_free": -0.001021
+       },
+       "6": {
+        "nutrition_first": 0.000383,
+        "respiration_first": 0.002365,
+        "death_first": 0.000624,
+        "event_free": -0.003372
+       },
+       "12": {
+        "nutrition_first": 0.001467,
+        "respiration_first": 0.009035,
+        "death_first": 0.002535,
+        "event_free": -0.013036
+       }
+      },
+      "anterior": 3.0,
+      "anterior_text": "3"
+     },
+     {
+      "id": "vc",
+      "etiqueta": "Capacitat vital",
+      "grup": "capacitat_vital",
+      "valor": 91.0,
+      "valor_text": "FVC 91% · 3,95 L",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 3.5e-05,
+        "respiration_first": 0.000157,
+        "death_first": 3.7e-05,
+        "event_free": -0.000228
+       },
+       "6": {
+        "nutrition_first": 9.2e-05,
+        "respiration_first": 0.000432,
+        "death_first": 0.000118,
+        "event_free": -0.000642
+       },
+       "12": {
+        "nutrition_first": 0.000276,
+        "respiration_first": 0.0013,
+        "death_first": 0.000377,
+        "event_free": -0.001953
+       }
+      },
+      "anterior": 92.0,
+      "anterior_text": "FVC 92% · 4,00 L"
+     },
+     {
+      "id": "weight_kg",
+      "etiqueta": "Pes",
+      "grup": "pes",
+      "valor": 77.0,
+      "valor_text": "77,0 kg",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -2.3e-05,
+        "respiration_first": -2e-05,
+        "death_first": -2.4e-05,
+        "event_free": 6.7e-05
+       },
+       "6": {
+        "nutrition_first": -5.5e-05,
+        "respiration_first": -1.8e-05,
+        "death_first": -0.000128,
+        "event_free": 0.000202
+       },
+       "12": {
+        "nutrition_first": -0.000205,
+        "respiration_first": -0.000243,
+        "death_first": -0.00097,
+        "event_free": 0.001417
+       }
+      },
+      "anterior": 76.5,
+      "anterior_text": "76,5 kg"
+     },
+     {
+      "id": "temps",
+      "etiqueta": "Temps transcorregut entre visites",
+      "grup": "temps",
+      "valor": 91,
+      "valor_text": "3,0 mesos",
+      "absent": false,
+      "sense_canvi": false,
+      "contribucio": {
+       "3": {
+        "nutrition_first": -0.00027,
+        "respiration_first": -0.000798,
+        "death_first": -0.000139,
+        "event_free": 0.001207
+       },
+       "6": {
+        "nutrition_first": -0.000779,
+        "respiration_first": -0.002373,
+        "death_first": -0.000494,
+        "event_free": 0.003647
+       },
+       "12": {
+        "nutrition_first": -0.002774,
+        "respiration_first": -0.008465,
+        "death_first": -0.001958,
+        "event_free": 0.013198
+       }
+      },
+      "anterior": null,
+      "anterior_text": null
+     },
+     {
+      "id": "q1",
+      "etiqueta": "Parla (ítem 1)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "q2",
+      "etiqueta": "Salivació (ítem 2)",
+      "grup": "parla_salivacio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "q3",
+      "etiqueta": "Deglució (ítem 3)",
+      "grup": "deglucio",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "q4",
+      "etiqueta": "Escriptura (ítem 4)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 3.0,
+      "anterior_text": "3"
+     },
+     {
+      "id": "q7",
+      "etiqueta": "Girar-se al llit (ítem 7)",
+      "grup": "motor",
+      "valor": 3.0,
+      "valor_text": "3",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 3.0,
+      "anterior_text": "3"
+     },
+     {
+      "id": "q8",
+      "etiqueta": "Caminar (ítem 8)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 2.0,
+      "anterior_text": "2"
+     },
+     {
+      "id": "q9",
+      "etiqueta": "Pujar escales (ítem 9)",
+      "grup": "motor",
+      "valor": 2.0,
+      "valor_text": "2",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 2.0,
+      "anterior_text": "2"
+     },
+     {
+      "id": "r1",
+      "etiqueta": "Dispnea (ítem R1)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "r2",
+      "etiqueta": "Ortopnea (ítem R2)",
+      "grup": "simptomes_respiratoris",
+      "valor": 4.0,
+      "valor_text": "4",
+      "absent": false,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": 4.0,
+      "anterior_text": "4"
+     },
+     {
+      "id": "pulse",
+      "etiqueta": "Pols",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": null,
+      "anterior_text": "sense dada"
+     },
+     {
+      "id": "resp_rate",
+      "etiqueta": "Freqüència respiratòria",
+      "grup": "constants",
+      "valor": null,
+      "valor_text": "sense dada",
+      "absent": true,
+      "sense_canvi": true,
+      "contribucio": {
+       "3": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "6": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       },
+       "12": {
+        "nutrition_first": 0.0,
+        "respiration_first": 0.0,
+        "death_first": 0.0,
+        "event_free": 0.0
+       }
+      },
+      "anterior": null,
+      "anterior_text": "sense dada"
+     }
+    ],
+    "principals": {
+     "3": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [],
+       "redueixen": []
+      }
+     },
+     "6": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [],
+       "redueixen": []
+      }
+     },
+     "12": {
+      "nutrition_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "respiration_first": {
+       "augmenten": [
+        {
+         "id": "motor",
+         "etiqueta": "Funció motora",
+         "contribucio": 0.009035,
+         "detall": "vestir-se i higiene: 3 → 2"
+        }
+       ],
+       "redueixen": [
+        {
+         "id": "temps",
+         "etiqueta": "Temps transcorregut",
+         "contribucio": -0.008465,
+         "detall": "3,0 mesos"
+        }
+       ]
+      },
+      "death_first": {
+       "augmenten": [],
+       "redueixen": []
+      },
+      "event_free": {
+       "augmenten": [
+        {
+         "id": "temps",
+         "etiqueta": "Temps transcorregut",
+         "contribucio": 0.013198,
+         "detall": "3,0 mesos"
+        }
+       ],
+       "redueixen": [
+        {
+         "id": "motor",
+         "etiqueta": "Funció motora",
+         "contribucio": -0.013036,
+         "detall": "vestir-se i higiene: 3 → 2"
+        }
+       ]
+      }
+     }
+    },
+    "text": {
+     "3": {
+      "nutrition_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que la primera intervenció inferida sigui la gastrostomia ha passat del 0,2% al 0,2% (−0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "respiration_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que la primera intervenció inferida sigui el suport ventilatori ha passat del 0,9% al 0,9% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "death_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que la mort arribi abans de cap de les dues intervencions ha passat del 0,1% al 0,1% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "event_free": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 3 mesos que no es produeixi cap dels tres esdeveniments ha passat del 99% al 99% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 3 mesos posteriors a la seva visita; les finestres no coincideixen."
+     },
+     "6": {
+      "nutrition_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que la primera intervenció inferida sigui la gastrostomia ha passat del 0,5% al 0,5% (−0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "respiration_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que la primera intervenció inferida sigui el suport ventilatori ha passat del 2,6% al 2,6% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "death_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que la mort arribi abans de cap de les dues intervencions ha passat del 0,3% al 0,4% (+0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "event_free": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 6 mesos que no es produeixi cap dels tres esdeveniments ha passat del 97% al 97% (−0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 6 mesos posteriors a la seva visita; les finestres no coincideixen."
+     },
+     "12": {
+      "nutrition_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que la primera intervenció inferida sigui la gastrostomia ha passat del 1,6% al 1,4% (−0,1 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "respiration_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que la primera intervenció inferida sigui el suport ventilatori ha passat del 8,1% al 8,2% (+0,2 pp). Canvis que més l'augmenten segons el model: Funció motora (vestir-se i higiene: 3 → 2) +0,9 pp. Canvis que més la redueixen: Temps transcorregut (3,0 mesos) −0,8 pp. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "death_first": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que la mort arribi abans de cap de les dues intervencions ha passat del 1,4% al 1,4% (−0,0 pp). Cap factor no hi contribueix més de 0,5 punts percentuals. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen.",
+      "event_free": "Entre la visita del dia 182 i la del dia 273 (3,0 mesos), la probabilitat a 12 mesos que no es produeixi cap dels tres esdeveniments ha passat del 89% al 89% (−0,0 pp). Canvis que més l'augmenten segons el model: Temps transcorregut (3,0 mesos) +1,3 pp. Canvis que més la redueixen: Funció motora (vestir-se i higiene: 3 → 2) −1,3 pp. Cada estimació es refereix als 12 mesos posteriors a la seva visita; les finestres no coincideixen."
+     }
+    }
+   },
+   "fidelitat": {
+    "transversal_paritat": 0.0,
+    "transversal_additivitat": 1.3877787807814457e-17,
+    "longitudinal_paritat": 1.1102230246251565e-16,
+    "longitudinal_additivitat": 3.469446951953614e-18
+   }
+  }
+ }
+}

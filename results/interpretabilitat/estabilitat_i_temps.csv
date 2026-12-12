@@ -1,0 +1,7 @@
+target,mode,count,mean,std,min,50%,95%,max
+joint_nec,canvi_contribucio_max_pp,284.0,0.3321,0.7352,0.0,0.0489,1.8031,6.1991
+joint_nec,canvi_prediccio_max_pp,284.0,0.3241,0.7738,0.0,0.0164,1.723,6.4091
+joint_nec,transversal_ms,300.0,154.3276,125.029,13.0132,112.9652,429.6644,515.5426
+joint_proc,canvi_contribucio_max_pp,286.0,0.1853,0.5622,0.0,0.005,0.8133,6.92
+joint_proc,canvi_prediccio_max_pp,286.0,0.176,0.5481,0.0,0.0,0.7772,6.641
+joint_proc,transversal_ms,300.0,231.2911,138.1759,19.6191,215.8768,472.4154,571.8234

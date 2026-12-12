@@ -1,6 +1,6 @@
 # Repte 1 · Gastrostomia en l'ELA — estat del projecte
 
-[Guia de l’equip (PDF)](docs/Guia_equip_ELA.pdf) · [Inferència](docs/inferencia.md) · [Auditoria](docs/auditoria_entrega.md) · [Assaig acústic](results/audio_stress/README.md)
+[Guia de l’equip (PDF)](docs/Guia_equip_ELA.pdf) · [Inferència](docs/inferencia.md) · [Auditoria](docs/auditoria_entrega.md) · [Interpretabilitat](docs/interpretabilitat.md) · [Assaig acústic](results/audio_stress/README.md)
 
 ## Tauler integrat de recerca
 
