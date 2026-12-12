@@ -1,70 +1,179 @@
-# Repte 1 · Gastrostomia en l'ELA — estat del projecte
+<p align="center">
+  <img src="docs/img/logo.svg" width="88" alt="Logotip d’Alè">
+</p>
 
-[Guia de l’equip (PDF)](docs/Guia_equip_ELA.pdf) · [Inferència](docs/inferencia.md) · [Auditoria](docs/auditoria_entrega.md) · [Interpretabilitat](docs/interpretabilitat.md) · [Assaig acústic](results/audio_stress/README.md)
+<h1 align="center">Alè</h1>
 
-## Per a la presentació
+<p align="center">
+  <b>Anticipar, a cada visita, si a una persona amb ELA li fallarà abans menjar o respirar.</b><br>
+  bitsxLaMarató 2026 · Repte 1 · Gastrostomia en l’ELA
+</p>
 
-- **Xifres oficials, amb el fitxer que genera cadascuna:** [`results/xifres_presentacio.md`](results/xifres_presentacio.md).
-- **App web (demo):** `uvicorn webapp.server:app --reload` i obre http://127.0.0.1:8000 ([detalls](webapp/README.md)).
-- **Tests:** `python -m unittest discover -s tests` (19 tests) i `python -m experiments.check_app` (Streamlit).
+<p align="center">
+  <img src="docs/img/portada.jpg" width="760" alt="Pantalla d’inici de l’app Alè: accés per al professional i per al pacient">
+</p>
 
-## Tauler integrat de recerca
+<p align="center">
+  <b>0,917</b> AUC al test reservat · <b>7,5% predit, 7,9% observat</b> · explicació exacta de cada risc · seguiment de la veu des de casa
+</p>
 
-Amb els models privats preparats, executeu `python -m streamlit run src/app.py --server.address localhost` des de l'arrel. Feu la demostració amb entrades sintètiques. No pengeu enregistraments de pacients en servidors externs.
+> **Prototip de recerca.** Les dades de la demostració són sintètiques. No és un producte sanitari ni s’ha validat per a decisions clíniques.
 
-El model per defecte és XGBoost clínic amb 53 variables. La probabilitat de tots dos esdeveniments prové del multiestat i es mostra a part. Els [resultats del pilot](results/experiments/exp6/summary.tsv) corresponen als cinc folds d'entrenament amb seguiment comú, intervals solapats censurats i marge exploratori de 60 dies per a la mort. Les [mètriques de test històriques](results/sense_assaig/resum.txt) pertanyen als comparadors de 58 variables. No s'han de combinar.
+---
 
-La pestanya de veu fa cribratge transversal de Q3 ≤ 2 amb V5. El [model DSP54 per a Q3 ≤ 3](results/audit_veu/dsp.txt) queda com a anàlisi separada. No hi ha vinculació entre participants de VOC-ALS i PRO-ACT ni validació externa.
+## El problema
 
-Per regenerar els paquets locals, prepareu primer la partició i la memòria cau SciPy [segons el protocol](docs/auditoria_1_5.md). Amb `data_proc/train`, `data_proc/vocals_wav_features.csv` i els WAV descomprimits a `data/`, executeu els passos següents. El reajust dels comparadors només cal si no existeixen i es vol reproduir la prova completa.
+Amb l’ELA, empassar i respirar s’afebleixen, però no en el mateix ordre per a tothom. **L’ordre ho canvia tot.** Si la respiració falla abans, posar la gastrostomia té més risc, i la guia europea (EAN 2024) recomana posar primer la ventilació no invasiva (VNI). Si falla abans la nutrició, cal parlar de la gastrostomia aviat, abans que caigui el pes: a ProGas (2015), perdre més d’un 10% multiplicava per 10,7 les *odds* de morir després.
 
-```bash
-python -m pip install -r requirements.txt
-python -m experiments.export_app
-python -m experiments.voice_local
-python -m src.train_final --app-only
-python -m experiments.check_app
+A la consulta, el metge necessita respondre quatre preguntes a cada visita:
+
+| | |
+|---|---|
+| **Què arribarà abans?** | Menjar (gastrostomia) o respirar (VNI) |
+| **Quan?** | El risc a 3, 6 i 12 mesos |
+| **Totes dues?** | La probabilitat de necessitar-les totes dues el proper any |
+| **I si ja en té una?** | El risc de la segona quan la primera ja ha arribat |
+
+Alè les respon totes amb **un sol model**, de manera que les xifres no es contradiuen mai entre elles.
+
+## Què fa
+
+### Per al metge
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/entre_visites.jpg" alt="Safata Entre visites amb els pacients ordenats per prioritat"></td>
+<td width="50%"><img src="docs/img/fitxa_resum.jpg" alt="Resum de la fitxa del pacient amb el risc de nutrició i de respiració"></td>
+</tr>
+<tr>
+<td><b>Entre visites.</b> El que els pacients envien des de casa, ordenat per prioritat i amb el motiu. El risc es recalcula sense esperar la visita.</td>
+<td><b>Fitxa en una pantalla.</b> Què arribarà abans, les quatre xifres clau i la corba de risc, amb els avisos de casa en una línia.</td>
+</tr>
+</table>
+
+- **Per què aquest risc**, en paraules i en barres, i **què ha canviat** des de l’última visita.
+- **Informe de visita en un clic**, fet amb plantilles (cap frase generada automàticament): evolució, risc, per què i punts per tractar segons la guia EAN, cadascun amb el seu motiu.
+- **Conversa amb la família**: el mateix risc en llenguatge planer, amb una matriu de 100 persones.
+- **Alerta de veu** amb els àudios per escoltar-los abans de decidir.
+- **Com es llegeix**: un botó que explica cada gràfic i cada xifra de la pantalla.
+
+### Per al pacient
+
+<table>
+<tr>
+<td width="34%"><img src="docs/img/pacient_com_estas.jpg" alt="Qüestionari Com estàs, una pregunta per pantalla"></td>
+<td>
+
+- **Com estàs:** les preguntes de la consulta (ALSFRS-R), una per pantalla, amb la resposta de l’última vegada ja marcada. Dos minuts.
+- **Veu:** 8 sons curts cada setmana, comparats amb la mateixa persona.
+- **La meva veu:** frases gravades amb la pròpia veu per a un comunicador futur.
+- **El meu espai:** què vol parlar a la visita i els propers passos que li deixa el metge, sense xifres de risc.
+- **Dubtes:** respostes escrites a partir de guies i estudis, amb la font.
+- **Per a l’ELA avançada:** lletra gran, lectura en veu alta, **mode polsador** (respondre amb una sola tecla), nota de veu en lloc d’escriure i opció que respongui un familiar.
+
+</td>
+</tr>
+</table>
+
+## Resultats
+
+Avaluació **única i declarada** sobre **1.951 pacients que el model no havia vist mai** (test reservat, partició per pacient). AUC dependent del temps.
+
+| Objectiu | Nutrició primer, 6 m | Respiració primer, 6 m | Ordre, 12 m | Predit / observat a 6 m |
+|---|---|---|---|---|
+| **Procediment** (gastrostomia · VNI) | **0,917** [0,899–0,933] | **0,858** [0,833–0,882] | 0,862 | 7,5% / 7,9% · 10,1% / 9,5% |
+| **Necessitat** (deglució ≤2 · CV <50%) | **0,863** [0,835–0,889] | **0,911** [0,890–0,931] | 0,865 | 12,3% / 12,6% · 15,7% / 14,9% |
+
+- **Ben calibrat:** quan diu un 8%, en passa un 8% (ECE 0,010–0,018). Coincideix amb la validació creuada (diferències ≤0,015).
+- **Contra el mètode clàssic** (Cox per causa amb riscos competitius): millor en les 12 comparacions, amb IC que exclouen el zero; a la VNI, 0,853 contra 0,798.
+- **Contra el model publicat** (Lizio 2026), sobre les mateixes visites: ordena igual (0,887 contra 0,879), però la fórmula publicada duplica el risc (ECE 0,093 contra 0,010).
+- **Al sostre:** 10 famílies de models (xarxes neuronals incloses) i 36 configuracions no milloren més de ±0,005.
+- **En una població clínica europea** (repesant com PRECISION-ALS): 0,901 i 0,858, i continua calibrat (9,7% predit contra 9,9% observat).
+
+Totes les xifres, amb el fitxer que les genera: [`results/xifres_presentacio.md`](results/xifres_presentacio.md).
+
+## Explicabilitat
+
+<p align="center">
+  <img src="docs/img/fitxa_per_que.jpg" width="760" alt="Pestanya Per què: explicació en paraules i contribucions de cada grup de dades">
+</p>
+
+Cada risc s’explica amb **valors d’Owen exactes** sobre el mateix model que fa la predicció: les contribucions dels grups de dades (deglució, parla, funció motora, capacitat vital, pes…) **sumen exactament** el risc, amb error zero.
+
+| Mètode | Error d’additivitat màxim | Coincideix en el factor principal |
+|---|---|---|
+| **Owen exacte (Alè)** | **0 punts** | **100%** |
+| TreeSHAP + regla de la cadena | 16,2 punts | 60–62% |
+| Shapley per variables | 0 punts, però un 37–39% de combinacions impossibles | 64% |
+
+**Què mira el model**, de mitjana: per a la gastrostomia, la zona bulbar (11,3 punts, molt per sobre de la resta); per a la VNI, la capacitat vital (9,2) i els símptomes respiratoris (5,9). Ningú no li ho ha dit: ho ha après de les dades. Detalls a [`docs/interpretabilitat.md`](docs/interpretabilitat.md).
+
+## La veu
+
+102 persones amb ELA (cohort VOC-ALS), 18 amb disfàgia, 816 gravacions. Un pipeline propi treu **59 biomarcadors acústics** de 5 vocals i del pa-ta-ka.
+
+| | AUC (deglució ≤2) |
+|---|---|
+| Mesures Praat bàsiques de l’Excel | 0,670 |
+| Pipeline propi (V0) | 0,808 (p = 0,0099, 100 permutacions) |
+| **Pipeline robust, entrenat amb soroll (V5, a l’app)** | **0,815** [0,68–0,92] |
+| V5 amb so de telèfon simulat | 0,814 (el V0 cau a 0,581) |
+
+A casa, cada persona **es compara amb ella mateixa**: 2 gravacions de pràctica, 3 de referència, i un límit igual a la referència més el canvi mínim detectable (0,32, mètode de Stipancic 2018). Una gravació per sobre és un canvi; dues seguides, una alerta. És un cribratge, no un diagnòstic, i no s’ha validat al llarg del temps.
+
+## Com funciona per dins
+
+```mermaid
+flowchart LR
+  A[PRO-ACT<br>9.751 pacients] --> B[Una predicció<br>a cada visita]
+  B --> C[Model de cinc estats<br>XGBoost, mes a mes]
+  C --> D[Què abans · quan<br>totes dues · en qualsevol ordre]
+  C --> E[Valors d’Owen<br>per què aquest risc]
+  F[Check-in de casa<br>ALSFRS-R i pes] --> C
+  G[VOC-ALS<br>102 veus] --> H[59 biomarcadors<br>model V5]
+  H --> I[Alerta personal<br>de la veu]
+  D --> J[App<br>metge i pacient]
+  E --> J
+  I --> J
 ```
 
-## Scripts històrics
+- **Model de cinc estats:** cap fita, nutrició primer, respiració primer, totes dues i mort, amb riscos competitius. 45 variables de consulta, sense analítiques.
+- **Validació:** partició per pacient (7.800 per entrenar en 5 folds, 1.951 de test), sense fuites de dades del futur.
+- **Quan ja consta una fita**, el risc de la segona surt d’un model específic (gastrostomia amb la VNI ja posada: AUC 0,83).
 
-| Script | Què fa | Surt |
-|---|---|---|
-| `00_eda.py "data\2026_07_28_PROACT_ALL_FORMS"` | Exploració de PRO-ACT: buits, duplicats, distribucions, valors impossibles, disponibilitat de variables | `eda_resum.txt`, `eda_buits.csv`, `eda_*.png` |
-| `00_eda_vocals.py "data\VOC-ALS.xlsx"` | Exploració de VOC-ALS i correlació veu ↔ deglució/parla | `eda_vocals_*.txt/.csv/.png` |
-| `01_etiquetes.py "data\2026_07_28_PROACT_ALL_FORMS"` | Neteja i construcció de les etiquetes (gastrostomia, VNI, mort, i necessitat: deglució ≤2, FVC <50%, pes −5%) | `resum_etiquetes.txt`, `fig_km_vs_aj.png`, `fig_necessitat_vs_procediment.png`, `data_proc/` |
-| `02_model.py "data\2026_07_28_PROACT_ALL_FORMS"` | Model dinàmic de riscos competitius (gastrostomia vs VNI vs mort), validació per pacient, comparació amb Lizio 2026 | `metriques_model.*`, `fig_calibracio.png`, `fig_auc.png`, `fig_coeficients.png`, `model_final.joblib` |
+## Posar-la en marxa
 
-Requisits: `pip install pandas openpyxl scipy matplotlib lifelines scikit-learn joblib`
+```powershell
+pip install -r requirements.txt fastapi uvicorn python-multipart
+python -m experiments.export_app --sense-analitiques   # paquet clínic de l’app (45 variables)
+python -m experiments.export_app --separats            # risc de la segona fita
+python -m experiments.voice_local                      # model de veu
+uvicorn webapp.server:app                              # http://127.0.0.1:8000
+```
 
-**No compartir fora de l'equip** la carpeta `data_proc/` ni les dades originals (són dades per pacient).
+Sense els models entrenats, l’app funciona en **mode demostració** amb xifres il·lustratives. Opcionalment, `ALE_PIN` activa un codi d’accés. Guió de la demo: [`docs/guio_demo.md`](docs/guio_demo.md).
 
-## Dades (PRO-ACT)
+Tests: `python -m unittest discover -s tests` (46) i `python -m experiments.check_app`.
 
-- 9.751 pacients amb ALSFRS; mediana de 8 visites (≈1 al mes); seguiment mediana ≈10 mesos.
-- 63% de les visites són ALSFRS-R; 35% ALSFRS antiga (sense ortopnea ni R3). Les fem servir totes, amb la dispnea harmonitzada.
-- **FVC% només al 42% dels pacients** (els litres hi són gairebé sempre, però falta el predit i l'alçada) → al model fem servir litres i canvi respecte a la primera mesura.
-- Pes al 87%; edat 90%; data d'inici 96%; lloc d'inici 64%; estat vital (DEATHDATA) només 40%.
-- **No hi ha identificador d'assaig** → validació per pacient (no per assaig).
-- No hi ha dates de gastrostomia ni VNI: es dedueixen de l'ALSFRS-R (gastrostomia: Q5b o Q3 ≤ 1; VNI: R3 ≤ 3 o Q10 ≤ 1), amb la data entre dues visites. Les gastrostomies dels esdeveniments adversos (~580 registres) donen data exacta.
+## Estructura
 
-## Decisions de neteja
+```text
+webapp/        App web: servidor FastAPI, interfície i funcions de seguiment
+src/           Pipeline de dades, models, inferència i interpretabilitat
+experiments/   Un script per experiment (validació, robustesa, test, veu…)
+results/       Resultats agregats i figures; xifres_presentacio.md és la font oficial
+tests/         Tests automàtics del model, l’app i l’explicabilitat
+docs/          Metodologia, auditories, guies, el guió de la demo i les imatges
+examples/      Casos d’exemple de la interfície d’inferència
+```
 
-- Textos a columnes numèriques → buit; ítems fora de 0–4 → buit; edat <18 o >100 → buit; sexe unificat.
-- FVC en mL → L; FVC% <5 o >200 → buit; pes en lliures → kg; pes <25 o >250 kg → buit.
-- Duplicats pacient+dia: ítems ALSFRS → el valor més baix; pes → mediana; FVC → màxim.
-- Lloc d'inici: "Bulbar" vs "Limb/Spinal/Spine/Other" (text o columnes 0/1).
+## Limitacions
 
-## Resultats fins ara
+- **Inici bulbar:** per a la deglució, 0,667 al test (60 casos), contra 0,863 en general.
+- **Pacients d’assaig:** més joves i menys bulbars que a la consulta; cal recalibrar el model a cada hospital.
+- **Dates deduïdes:** la gastrostomia i la VNI surten del qüestionari, i reflecteixen també decisions. Per això es prediu també la necessitat.
+- **Sense estudi prospectiu:** no s’ha demostrat que millori la salut dels pacients. És el pas següent, juntament amb la validació externa i un test-retest real de la veu.
 
-- Esdeveniments: 1.714 gastrostomies, 1.855 VNI; ~1.600–1.700 morts abans de cada esdeveniment.
-- **Kaplan–Meier (mort = censura) sobreestima** el risc ~5 punts a 24 mesos respecte a Aalen–Johansen (gastrostomia 34% vs 29%; VNI 35% vs 30%).
-- **Necessitat ≫ procediment**: a 12 mesos, deglució ≤2 ≈33% i pes −5% ≈52% vs gastrostomia registrada ≈19%; FVC <50% ≈32% vs VNI ≈21%.
-- Per procediment, la VNI arriba primer més sovint (1.379 vs 1.107 pacients).
-- VOC-ALS: 102 ELA + 51 controls. La variabilitat de F0 (vocals E/O/U, síl·laba TA) es correlaciona amb la deglució (ρ ≈ −0,3); 16 de 55 característiques amb p<0,05 (≈3 esperades per atzar).
+## Dades i privacitat
 
-## Limitacions conegudes (per a la presentació)
-
-- PRO-ACT són pacients d'assaig: més joves, menys bulbars, seguiment curt.
-- Si un pacient surt de l'assaig sense l'esdeveniment i se'n coneix la mort més tard, el comptem com a "mort abans" (no sabem si hi va haver gastrostomia entremig).
-- L'etiqueta de procediment reflecteix decisions (i rebuigs) a més de necessitat.
+Les dades de PRO-ACT i VOC-ALS **no són al repositori** i no s’hi poden pujar: el `.gitignore` en bloqueja les carpetes i formats. Aquí només hi ha resultats agregats. L’estructura de les dades és a [`docs/DADES.md`](docs/DADES.md), i les notes de treball de l’equip, a [`docs/notes_de_treball.md`](docs/notes_de_treball.md).

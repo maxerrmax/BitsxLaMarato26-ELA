@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alè · seguiment de l'ELA</title>
-<meta name="claude:search" content="Prototip d'app clínica per a l'ELA amb dos rols, professional i pacient. El professional veu una agenda, una llista de pacients i una fitxa amb corbes de risc de nutrició i respiració, explicació del model i alertes de veu. El pacient veu les seves visites i grava vuit tasques de veu des de casa. Aspecte net, clar, amb targetes i gràfics.">
 <style>:root{color-scheme:light}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>window.Chart || document.write('<script src="/static/chart.umd.min.js"><\/script>')</script>
@@ -170,6 +169,7 @@ details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weigh
 .howto{display:none;background:#FFF8E6;border:1px solid #F0DDAE;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13.5px;line-height:1.5}
 .howto ul{margin:6px 0 0;padding-left:18px} .howto li{margin:3px 0}
 body.help-on .howto{display:block} body.help-on .howto-btn{background:var(--ink);color:#fff;border-color:var(--ink)}
+.imp{display:grid;grid-template-columns:200px 1fr 40px;gap:10px;align-items:center;font-size:13.5px;margin:5px 0}.imp-bar{height:12px;background:#f1eee7;border-radius:6px;overflow:hidden}.imp-bar i{display:block;height:100%;border-radius:6px}.imp b{text-align:right;font-weight:600}
 .dtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px}
 .dtab{border:0;background:none;padding:10px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
 .dtab.on{color:var(--ink);border-bottom-color:var(--ink)} .dtab:hover{color:var(--ink)}
@@ -383,6 +383,13 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
           <div class="q"><div class="ibox t-plum"><svg class="i "><use href="#i-both"/></svg></div><b>Totes dues?</b><span class="small muted">La probabilitat de necessitar les dues coses el proper any.</span></div>
           <div class="q"><div class="ibox t-warn"><svg class="i "><use href="#i-bars"/></svg></div><b>Per què?</b><span class="small muted">Quines dades pugen o baixen el risc i què ha canviat des de l'última visita.</span></div>
         </div></div>
+      <div class="card" style="margin-bottom:16px"><div class="row"><h3>Què mira el model</h3><span class="tip" tabindex="0" data-tip="Mitjana, en 300 visites d’entrenament, de quant mou cada grup de dades la probabilitat a 12 mesos respecte d’un pacient típic (valors d’Owen exactes, en punts percentuals). Calculat amb el model de primer esdeveniment, que té les mateixes 45 variables (results/interpretabilitat/importancia_global.csv). Descriu el model, no causes.">i</span></div>
+        <div class="small muted" style="margin-bottom:10px">Quant mou cada grup de dades el risc a 12 mesos, de mitjana (punts percentuals)</div>
+        <div class="grid g2">
+          <div><div style="font-weight:650;color:var(--nut);margin-bottom:6px">Gastrostomia primer</div><div class="imp"><span>Bulbar (parla, saliva, deglució)</span><div class="imp-bar"><i style="width:100%;background:var(--nut)"></i></div><b>11.3</b></div><div class="imp"><span>Funció motora</span><div class="imp-bar"><i style="width:27%;background:var(--nut)"></i></div><b>3.1</b></div><div class="imp"><span>Pes</span><div class="imp-bar"><i style="width:20%;background:var(--nut)"></i></div><b>2.3</b></div><div class="imp"><span>Perfil (edat, inici, durada)</span><div class="imp-bar"><i style="width:20%;background:var(--nut)"></i></div><b>2.3</b></div><div class="imp"><span>Capacitat vital</span><div class="imp-bar"><i style="width:18%;background:var(--nut)"></i></div><b>2.0</b></div><div class="imp"><span>Símptomes respiratoris</span><div class="imp-bar"><i style="width:7%;background:var(--nut)"></i></div><b>0.8</b></div><div class="imp"><span>Constants vitals</span><div class="imp-bar"><i style="width:4%;background:var(--nut)"></i></div><b>0.5</b></div></div>
+          <div><div style="font-weight:650;color:var(--resp);margin-bottom:6px">VNI primer</div><div class="imp"><span>Capacitat vital</span><div class="imp-bar"><i style="width:100%;background:var(--resp)"></i></div><b>9.2</b></div><div class="imp"><span>Símptomes respiratoris</span><div class="imp-bar"><i style="width:64%;background:var(--resp)"></i></div><b>5.9</b></div><div class="imp"><span>Funció motora</span><div class="imp-bar"><i style="width:44%;background:var(--resp)"></i></div><b>4.1</b></div><div class="imp"><span>Perfil (edat, inici, durada)</span><div class="imp-bar"><i style="width:41%;background:var(--resp)"></i></div><b>3.8</b></div><div class="imp"><span>Bulbar (parla, saliva, deglució)</span><div class="imp-bar"><i style="width:40%;background:var(--resp)"></i></div><b>3.7</b></div><div class="imp"><span>Pes</span><div class="imp-bar"><i style="width:28%;background:var(--resp)"></i></div><b>2.6</b></div><div class="imp"><span>Constants vitals</span><div class="imp-bar"><i style="width:22%;background:var(--resp)"></i></div><b>2.0</b></div></div>
+        </div>
+        <div class="small" style="margin-top:10px">Per a la gastrostomia mira sobretot la zona bulbar; per a la VNI, la capacitat vital i els símptomes respiratoris. És el que esperaria un clínic.</div></div>
       <div class="card" style="margin-bottom:16px"><h3>Què fa entre visites</h3>
         <div class="flow">
           <div class="st"><div class="ibox t-plum" style="margin:0 auto"><svg class="i "><use href="#i-home"/></svg></div><b>Des de casa</b><span class="small muted">Cada setmana: com està (mateixes preguntes de la consulta), pes i 3 minuts de veu</span></div>

@@ -1,8 +1,7 @@
-# Estructura de les dades (per a persones i agents)
+# Estructura de les dades
 
-> Aquest document descriu **l'estructura** de les dades, no les dades. Les dades reals són a `data/`
-> (ignorada per git i bloquejada per als agents a `.claude/settings.json`).
-> Agents: escriviu el codi a partir d'aquest document; **no intenteu llegir `data/` ni `data_proc/`**.
+> Aquest document descriu **l'estructura** de les dades, no les dades. Les dades reals són a `data/`,
+> fora del git. Escriviu el codi a partir d'aquest document: **no cal obrir `data/` ni `data_proc/`**.
 > Si cal provar el codi, genereu dades sintètiques amb aquestes columnes.
 
 Font: `results/eda/proact_estructura.txt`, `results/eda/vocals_estructura.txt`, `results/eda/vocals_llegenda.txt`
