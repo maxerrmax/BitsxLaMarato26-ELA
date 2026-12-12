@@ -77,7 +77,7 @@ Alè les respon totes amb **un sol model**, de manera que les xifres no es contr
 
 ## Resultats
 
-Avaluació **única i declarada** sobre **1.951 pacients que el model no havia vist mai** (test reservat, partició per pacient). AUC dependent del temps.
+Avaluació **única i declarada** sobre **1.951 pacients que el model no havia vist mai** (test reservat, [partició per pacient](docs/particio_dades.md)). AUC dependent del temps.
 
 | Objectiu | Nutrició primer, 6 m | Respiració primer, 6 m | Ordre, 12 m | Predit / observat a 6 m |
 |---|---|---|---|---|
@@ -142,7 +142,7 @@ flowchart LR
 ```
 
 - **Model de cinc estats:** cap fita, nutrició primer, respiració primer, totes dues i mort, amb riscos competitius. 45 variables de consulta, sense analítiques.
-- **Validació:** partició per pacient (7.800 per entrenar en 5 folds, 1.951 de test), sense fuites de dades del futur.
+- **Validació:** [partició per pacient](docs/particio_dades.md) (7.800 per entrenar en 5 folds, 1.951 de test), sense fuites de dades del futur.
 - **Quan ja consta una fita**, el risc de la segona surt d’un model específic (gastrostomia amb la VNI ja posada: AUC 0,83).
 
 ## Posar-la en marxa

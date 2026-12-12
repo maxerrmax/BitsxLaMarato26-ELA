@@ -3,6 +3,8 @@
 > Aquest document descriu **l'estructura** de les dades, no les dades. Les dades reals són a `data/`,
 > fora del git. Escriviu el codi a partir d'aquest document: **no cal obrir `data/` ni `data_proc/`**.
 > Si cal provar el codi, genereu dades sintètiques amb aquestes columnes.
+>
+> Com es reparteixen els pacients entre entrenament i test: [`particio_dades.md`](particio_dades.md).
 
 Font: `results/eda/proact_estructura.txt`, `results/eda/vocals_estructura.txt`, `results/eda/vocals_llegenda.txt`
 i el `README.md`. Els % de buits marcats amb * s'han calculat només sobre les primeres 200 files i són orientatius.

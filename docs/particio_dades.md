@@ -5,10 +5,10 @@
 - **Esquema:**
   - **`train` (80% — 7.800 pacients):** dividit en **5 folds estratificats** (`fold` `0..4`, 1.560 pacients/fold) per a validació creuada i selecció de models/hiperparàmetres.
   - **`test` (20% — 1.951 pacients):** conjunt *hold-out* intacte (`fold = -1`) reservat exclusivament per a l'avaluació final.
-- **Llavor fixa:** `seed = 42` (script: [`src/01b_split_pacients.py`](src/01b_split_pacients.py)).
+- **Llavor fixa:** `seed = 42` (script: [`src/01b_split_pacients.py`](../src/01b_split_pacients.py)).
 
 ## Revisió de camps (fuga i estratificació)
-- **Camps d'agrupació (fuga):** revisades totes les 17 taules de PRO-ACT (`results/eda/proact_estructura.txt`), **no existeix** `study_id`, `site_id`, `center_id` ni `family_id`. L'únic identificador que agrupa registres és `subject_id`.
+- **Camps d'agrupació (fuga):** revisades totes les 17 taules de PRO-ACT ([`results/eda/proact_estructura.txt`](../results/eda/proact_estructura.txt)), **no existeix** `study_id`, `site_id`, `center_id` ni `family_id`. L'únic identificador que agrupa registres és `subject_id`.
 - **Camps d'estratificació:**
   1. **Esdeveniments competitius:** `gastro_proc_estat`, `vni_proc_estat` i `mort` (combinats en `prev`, `gv`, `g`, `v`, `m`, `c`).
   2. **`inici_bulbar`** (`1`, `0`, `na`).
@@ -45,7 +45,7 @@ data_proc/
 ```
 
 ## Per què 5-fold CV dins de `train` (i no folds al `test` ni LOOCV)
-- **Folds dins de `train`, `test` intacte:** la validació creuada serveix per comparar architectures, ajustar hiperparàmetres i revisar calibració sense tocar el conjunt `test`. Fer folds dins del `test` contaminaria l'avaluació final.
+- **Folds dins de `train`, `test` intacte:** la validació creuada serveix per comparar arquitectures, ajustar hiperparàmetres i revisar calibració sense tocar el conjunt `test`. Fer folds dins del `test` contaminaria l'avaluació final.
 - **Per què no Leave-One-Out (LOOCV):** amb 7.800 pacients a `train`, LOOCV obligaria a entrenar 7.800 models; a més, les mètriques de riscos competitius (AUC dependent del temps, incidència acumulada d'Aalen–Johansen i calibració) requereixen grups de pacients i no es poden estimar sobre un sol pacient.
 
 ## Com reproduir la partició
