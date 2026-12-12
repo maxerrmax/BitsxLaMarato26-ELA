@@ -89,6 +89,10 @@ Avaluació **única i declarada** sobre **1.951 pacients que el model no havia v
 - **Contra el model publicat** (Lizio 2026), sobre les mateixes visites (validació creuada): ordena igual (0,887 contra 0,879), però la fórmula publicada duplica el risc (ECE 0,093 contra 0,010).
 - **Al sostre:** 10 famílies de models (xarxes neuronals incloses) i 36 configuracions no milloren més de ±0,005.
 - **En una població clínica europea** (repesant com PRECISION-ALS; validació creuada): 0,901 i 0,858, i continua calibrat (9,7% predit contra 9,9% observat).
+- **Serveix a la consulta** ([corbes de decisió](validació/corbes_decisio/README.md), validació creuada): a 6 mesos, prioritzar les valoracions amb el model dona més benefici net que valorar tothom o ningú en tots els llindars del 5 al 50%. Al 15%: +3,5 encerts nets per 100 visites a la gastrostomia, contra −8,6 si es valora tothom.
+- **No fa trampa amb la deglució** ([ablació](validació/ablacions/README.md), validació creuada): sense l’ítem de deglució que defineix la fita, la gastrostomia passa de 0,906 a 0,897; sense tot el bloc bulbar, a 0,836.
+
+![Corbes de decisió a 6 mesos](validació/corbes_decisio/figures/api_6m.png)
 
 Totes les xifres, amb el fitxer que les genera: [`results/xifres_presentacio.md`](results/xifres_presentacio.md).
 

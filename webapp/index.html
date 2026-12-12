@@ -484,7 +484,20 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
           <div class="card"><h3>Contra 10 famílies de models</h3><p class="small muted">Logística, GAM, LightGBM, CatBoost, xarxes neuronals (GRU-D)…</p>
             <div class="big-n" style="color:var(--ink);font-size:40px">±0,005</div>
             <p class="small">Cap no millora més que això, i 36 configuracions d’hiperparàmetres tampoc. <b>El model és al sostre</b>: el límit és el soroll de les dades.</p></div>
-        </div></section>
+        </div>
+        <div class="grid g2" style="margin-top:16px">
+          <div class="card"><h3>Serveix a la consulta?</h3><p class="small muted">Corbes de decisió · 6 mesos · prioritzar una valoració si el risc és ≥15%</p>
+            <table class="ours-t"><tr><th>Fita</th><th>Alè</th><th>Valorar tothom</th></tr>
+            <tr><td>Gastrostomia</td><td><b>+3,5</b></td><td class="bad">−8,6</td></tr>
+            <tr><td>VNI</td><td><b>+3,6</b></td><td class="bad">−6,2</td></tr>
+            <tr><td>Deglució ≤2</td><td><b>+6,1</b></td><td class="bad">−3,4</td></tr>
+            <tr><td>CV &lt;50%</td><td><b>+8,7</b></td><td class="bad">−1,4</td></tr></table>
+            <p class="small">Encerts nets per cada 100 visites, ja descomptades les falses alarmes. <b>A 6 mesos, guanya</b> a valorar tothom i a no valorar ningú <b>en tots els llindars del 5 al 50%</b>.</p></div>
+          <div class="card"><h3>Fa trampa amb la deglució?</h3><p class="small muted">Ablació · gastrostomia primer a 6 m · el model es reentrena sense cada bloc</p>
+            <div class="ob-row"><span><b>Model complet</b></span><div class="ob-track"><i style="width:94%;background:var(--nut)"></i></div><b class="ob-v">0,906</b></div><div class="ob-row"><span>Sense la deglució (Q3)</span><div class="ob-track"><i style="width:90%;background:var(--nut)"></i></div><b class="ob-v">0,897</b></div><div class="ob-row"><span>Sense espirometria</span><div class="ob-track"><i style="width:92%;background:var(--nut)"></i></div><b class="ob-v">0,902</b></div><div class="ob-row"><span>Sense tot el bloc bulbar</span><div class="ob-track"><i style="width:62%;background:#b5ae9f"></i></div><b class="ob-v">0,836</b></div><div class="ob-row"><span>Sense bulbar ni respiratori</span><div class="ob-track"><i style="width:39%;background:#b5ae9f"></i></div><b class="ob-v">0,785</b></div>
+            <p class="small">Sense l’ítem que defineix la fita, <b>gairebé igual</b>: no depèn d’ell. Sense tot el bloc bulbar, sí que cau: la informació és on ha de ser.</p></div>
+        </div>
+        <p class="small muted" style="margin-top:8px">Corbes de decisió i ablació: validació creuada, camps de l’app (<code>validació/</code>).</p></section>
 
       <section class="ours" id="ours-xai"><div class="ours-h"><span>07</span><h2>Explicabilitat: no és una caixa negra</h2></div>
         <div class="grid g2">
