@@ -244,3 +244,102 @@ def voice_audio(patient: str, session: str, task: str):
     if not f.exists():
         raise HTTPException(404, 'Gravació no trobada')
     return FileResponse(f, media_type='audio/wav')
+
+
+# ---------------------------------------------------------------------------------------------------
+# Check-in setmanal des de casa: ALSFRS-R autoadministrat (Bakker 2020, doi:10.1136/jnnp-2019-321138),
+# pes, tres símptomes d'alarma i un missatge opcional per a l'equip. Es guarda a data_proc/ (fora del git).
+# L'app l'afegeix com una visita "de casa" sense espirometria: el model fa servir l'última CV coneguda.
+CHECKIN = ROOT / 'data_proc' / 'app_store' / 'checkin'
+ITEMS = ('q1', 'q2', 'q3', 'q4', 'q6', 'q7', 'q8', 'q9', 'r1', 'r2', 'r3')
+ALARMS = ('ennuegar', 'cap_son', 'febre')
+
+
+def _checkins(patient: str) -> list[dict]:
+    f = CHECKIN / f'{_safe(patient, "Pacient")}.json'
+    return json.loads(f.read_text(encoding='utf-8')) if f.exists() else []
+
+
+def _save_checkins(patient: str, data: list[dict]):
+    CHECKIN.mkdir(parents=True, exist_ok=True)
+    (CHECKIN / f'{patient}.json').write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8')
+
+
+@app.post('/api/checkin')
+def checkin(body: dict):
+    patient = _safe(body.get('patient'), 'Pacient')
+    answers = body.get('answers') or {}
+    if set(answers) != set(ITEMS) or any(not isinstance(answers[k], int) or not 0 <= answers[k] <= 4 for k in ITEMS):
+        raise HTTPException(400, 'Respostes de l’ALSFRS-R incompletes o fora de 0–4')
+    w = body.get('weight_kg')
+    if w is not None and (not isinstance(w, (int, float)) or not 25 <= w <= 250):
+        raise HTTPException(400, 'Pes no vàlid')
+    alarms = {k: bool((body.get('alarms') or {}).get(k)) for k in ALARMS}
+    message = str(body.get('message') or '')[:600]
+    now = datetime.now()
+    entry = {'id': now.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(2), 'date': now.isoformat(timespec='seconds'),
+             'answers': answers, 'weight_kg': w, 'alarms': alarms, 'message': message, 'reviewed': False}
+    data = _checkins(patient) + [entry]
+    _save_checkins(patient, data)
+    return entry
+
+
+@app.get('/api/checkin/{patient}')
+def checkin_history(patient: str):
+    return _checkins(patient)
+
+
+@app.post('/api/checkin/review')
+def checkin_review(body: dict):
+    patient, cid = _safe(body.get('patient'), 'Pacient'), str(body.get('id') or '')
+    data = _checkins(patient)
+    for e in data:
+        if e['id'] == cid:
+            e['reviewed'] = True
+    _save_checkins(patient, data)
+    return {'ok': True}
+
+
+# Banc de veu: frases del pacient gravades mentre la veu és clara, per a un comunicador futur
+# (message banking; Costello 2021, doi:10.1080/07434618.2021.2021554). No es puntuen ni entren a cap model.
+BANK = ROOT / 'data_proc' / 'app_store' / 'voicebank'
+
+
+def _bank_index(patient: str) -> list[dict]:
+    f = BANK / _safe(patient, 'Pacient') / 'index.json'
+    return json.loads(f.read_text(encoding='utf-8')) if f.exists() else []
+
+
+@app.post('/api/voicebank')
+async def voicebank_add(patient: str = Form(...), phrase: str = Form(...), audio: UploadFile = File(...)):
+    patient = _safe(patient, 'Pacient')
+    phrase = phrase.strip()[:200]
+    if not phrase:
+        raise HTTPException(400, 'Falta la frase')
+    data = await audio.read(MAX_UPLOAD + 1)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, 'La gravació és massa gran')
+    if data[:4] != b'RIFF':
+        raise HTTPException(400, 'Cal un fitxer WAV')
+    now = datetime.now()
+    rid = now.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(2)
+    folder = BANK / patient
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f'{rid}.wav').write_bytes(data)
+    index = [e for e in _bank_index(patient) if e['phrase'] != phrase]  # tornar a gravar una frase la substitueix
+    index.append({'id': rid, 'phrase': phrase, 'date': now.isoformat(timespec='seconds')})
+    (folder / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding='utf-8')
+    return index[-1]
+
+
+@app.get('/api/voicebank/{patient}')
+def voicebank_list(patient: str):
+    return _bank_index(patient)
+
+
+@app.get('/api/voicebank/{patient}/{rid}')
+def voicebank_audio(patient: str, rid: str):
+    f = BANK / _safe(patient, 'Pacient') / f'{_safe(rid, "Gravació")}.wav'
+    if not f.exists():
+        raise HTTPException(404, 'Gravació no trobada')
+    return FileResponse(f, media_type='audio/wav')

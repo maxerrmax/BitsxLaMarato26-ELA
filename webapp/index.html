@@ -77,6 +77,7 @@ tr.click:hover td{background:#faf9f6;cursor:pointer}
 .ev.visit{background:#eceff5;color:#2c3a58}
 .ev.urgent{background:var(--alert-soft);color:var(--alert);font-weight:600}
 .ev.voice{background:var(--nut-soft);color:#245f49}
+.ev.home{background:#efe9f7;color:#4b3a78}
 /* explain */
 .factor{display:grid;grid-template-columns:170px 1fr 54px;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
 .fbar{position:relative;height:12px;background:#f3f0ea;border-radius:6px}
@@ -120,6 +121,61 @@ tr.click:hover td{background:#faf9f6;cursor:pointer}
 .spacer{flex:1}
 dialog{border:0;border-radius:16px;padding:22px;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
 dialog::backdrop{background:rgba(29,36,51,.35)}
+/* ---------- com funciona (visual) ---------- */
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.stat .big-n{font-size:44px;font-weight:750;letter-spacing:-.03em;line-height:1}
+.stat .cap{font-size:15px;font-weight:600;margin:10px 0 4px}
+.stat .why{font-size:13px;color:var(--muted)}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.q{border-radius:14px;padding:16px;background:#f7f5f0;border:1px solid var(--line)}
+.q .ic{font-size:24px} .q b{display:block;margin:8px 0 4px;font-size:15px}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.flow .st{flex:1;min-width:150px;background:#f7f5f0;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.flow .st .ic{font-size:26px} .flow .st b{display:block;margin:6px 0 2px}
+.flow .ar{display:grid;place-items:center;padding:0 8px;color:#b5ae9f;font-size:22px}
+.steps{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;margin-top:6px}
+.steps .s{flex:1;min-width:110px;border-radius:12px;padding:12px;text-align:center;font-size:13px}
+.steps .s b{display:block;font-size:20px}
+.caution{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.caution .c{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:12px 14px;font-size:13.5px}
+details.expert{margin-top:16px} details.expert summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--muted)}
+/* ---------- entre visites ---------- */
+.inbox{display:grid;gap:12px}
+.ibx{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:grid;grid-template-columns:200px 1fr 230px;gap:18px;align-items:start}
+.ibx.hot{border-left:5px solid var(--alert)} .ibx.mid{border-left:5px solid var(--warn)} .ibx.cold{border-left:5px solid #cfd8cf}
+.ibx.done{opacity:.55}
+.chip{display:inline-block;font-size:12px;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;background:#f1eee7}
+.chip.red{background:var(--alert-soft);color:var(--alert);font-weight:600}
+.quote{font-style:italic;border-left:3px solid var(--line);padding-left:10px;margin-top:8px;color:#3c4456}
+.delta{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;max-width:440px}
+.delta .up{color:var(--alert);font-weight:650} .delta .dn{color:var(--nut);font-weight:650}
+.ibx .acts{display:flex;flex-direction:column;gap:6px}
+/* ---------- pacient: pestanyes, check-in, xat ---------- */
+.ptabs{display:flex;gap:6px;overflow:auto;margin:6px 0 18px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.ptab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;white-space:nowrap;font-size:14px}
+.ptab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.todo{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:8px 0;width:100%;text-align:left}
+.todo .ic{font-size:24px} .todo .t{flex:1}
+.item{padding:12px 0;border-top:1px solid #f0ede6}
+.item .lab{font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 10px;font-size:13px;text-align:left;max-width:100%}
+.opt.on{background:var(--nut);border-color:var(--nut);color:#fff}
+.opt.chg{outline:2px solid var(--warn)}
+.yn{display:flex;gap:6px}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14.5px}
+.bub.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.bub.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub .src{font-size:12px;color:var(--muted);margin-top:6px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sugg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.phr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f0ede6}
+.phr .t{flex:1} .phr .rec{width:40px;height:40px;font-size:15px}
+.rep h3{margin:16px 0 6px;font-size:15px} .rep ul{margin:4px 0;padding-left:20px} .rep li{margin:3px 0}
+input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;width:100%}
+@media (max-width:900px){.ibx{grid-template-columns:1fr}.hero-stats,.qgrid,.caution{grid-template-columns:1fr}}
 @media (max-width:900px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow:auto}.g2,.g3,.g4,.roles{grid-template-columns:1fr}.main{padding:18px}}
 </style>
 </head>
@@ -133,11 +189,11 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
     <div class="roles">
       <button class="role" onclick="enter('doctor')">
         <div class="ico">🩺</div><h2>Soc professional</h2>
-        <div class="muted">Agenda, fitxa clínica amb el risc de nutrició i respiració, explicació del model i alertes de la veu.</div>
+        <div class="muted">Què passa entre visites, ja prioritzat. Risc de nutrició i respiració, per què, i l'informe de la visita en un clic.</div>
       </button>
       <button class="role" onclick="enter('patient')">
         <div class="ico">🎙️</div><h2>Soc pacient o família</h2>
-        <div class="muted">Les teves visites i la gravació de veu setmanal des de casa, en 3 minuts.</div>
+        <div class="muted">Com estàs aquesta setmana, la gravació de veu, el teu banc de veu i resposta als teus dubtes.</div>
       </button>
     </div>
     <p class="disclaimer">Prototip de recerca (bitsxLaMarató 2026). Dades sintètiques. No és un producte sanitari ni s'ha validat per a decisions clíniques. En una versió real cada rol tindria accés amb contrasenya.</p>
@@ -148,17 +204,24 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
 <section id="doctor" class="shell hidden">
   <aside class="side">
     <div class="brand"><div class="logo">A</div><h2>Alè</h2></div>
-    <button class="nav on" data-v="agenda" onclick="dview('agenda')">📅 Agenda</button>
+    <button class="nav on" data-v="inbox" onclick="dview('inbox')">📥 Entre visites <span class="badge b-alert" id="nav-inbox"></span></button>
+    <button class="nav" data-v="agenda" onclick="dview('agenda')">📅 Agenda</button>
     <button class="nav" data-v="patients" onclick="dview('patients')">👥 Pacients <span class="badge b-alert" id="nav-alerts"></span></button>
-    <button class="nav" data-v="model" onclick="dview('model')">🔍 Com funciona el model</button>
+    <button class="nav" data-v="model" onclick="dview('model')">💡 Com funciona</button>
     <div class="foot">
       <div id="mode-doctor" class="modecard"></div>
       <p><button class="btn" onclick="leave()">Canviar de rol</button></p>
     </div>
   </aside>
   <main class="main">
+    <!-- entre visites -->
+    <div id="v-inbox" class="hidden">
+      <div class="top"><div><h1>Entre visites</h1><div class="muted" id="inbox-sub">El que han enviat els pacients des de casa aquesta setmana, ordenat per prioritat.</div></div></div>
+      <div class="inbox" id="inbox"></div>
+      <p class="small muted" style="margin-top:14px">El risc es recalcula amb les respostes de casa (ALSFRS-R autoadministrat, que té bona reproductibilitat: <a href="https://doi.org/10.1136/jnnp-2019-321138" target="_blank" rel="noopener">Bakker 2020</a>) i l'última capacitat vital coneguda. El canvi de risc es compara amb el mateix dia <i>si no hagués canviat res</i> (les respostes de l'última visita), perquè afegir una visita ja mou una mica el risc per si sola. És una ajuda per prioritzar: la decisió és clínica.</p>
+    </div>
     <!-- agenda -->
-    <div id="v-agenda">
+    <div id="v-agenda" class="hidden">
       <div class="top"><div><h1>Agenda</h1><div class="muted" id="agenda-sub"></div></div>
         <div class="row"><button class="btn" onclick="moveMonth(-1)">‹</button><strong id="cal-title"></strong><button class="btn" onclick="moveMonth(1)">›</button></div></div>
       <div class="grid g2" style="grid-template-columns:2fr 1fr">
@@ -166,7 +229,7 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
         <div class="grid" style="align-content:start">
           <div class="card"><h3>Alertes per revisar</h3><div id="alert-list"></div></div>
           <div class="card"><h3>Llegenda</h3>
-            <div class="small"><span class="ev visit" style="display:inline">Visita programada</span> <span class="ev urgent" style="display:inline">Visita avançada</span> <span class="ev voice" style="display:inline">Gravació de veu</span></div></div>
+            <div class="small"><span class="ev visit" style="display:inline">Visita programada</span> <span class="ev urgent" style="display:inline">Visita avançada</span> <span class="ev voice" style="display:inline">Gravació de veu</span> <span class="ev home" style="display:inline">Check-in de casa</span></div></div>
         </div>
       </div>
     </div>
@@ -180,10 +243,11 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
       <div class="top">
         <div><button class="btn" onclick="dview('patients')">‹ Pacients</button>
           <h1 style="margin-top:10px" id="d-name"></h1><div class="muted" id="d-sub"></div></div>
-        <div class="row"><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família">👪 Conversa amb la família</button><span class="small muted">Objectiu</span>
-          <div class="tabs" style="margin:0"><button class="tab on" data-t="joint_nec" onclick="setTarget('joint_nec')">Necessitat (deglució ≤2 · CV&lt;50%)</button><button class="tab" data-t="joint_proc" onclick="setTarget('joint_proc')">Procediment (gastrostomia · VNI)</button></div></div>
+        <div class="row"><button class="btn primary" onclick="visitReport()" title="Resum de la visita per enganxar a la història clínica">📄 Informe de visita</button><button class="btn" id="btn-fam" onclick="familyView()" title="Resum en llenguatge planer per parlar-ne amb el pacient i la família">👪 Conversa amb la família</button><span class="small muted">Objectiu</span>
+          <div class="tabs" style="margin:0"><button class="tab on" data-t="joint_proc" onclick="setTarget('joint_proc')">Procediment (gastrostomia · VNI)</button><button class="tab" data-t="joint_nec" onclick="setTarget('joint_nec')">Necessitat (deglució ≤2 · CV&lt;50%)</button></div></div>
       </div>
       <div id="d-voice-alert"></div>
+      <div id="d-home"></div>
       <div class="card" style="margin-bottom:16px"><div class="headline" id="d-headline"></div><div class="muted small" id="d-headline-sub" style="margin-top:6px"></div></div>
       <div id="risk-kpis" class="grid g4" style="margin-bottom:16px">
         <div class="card kpi nut"><div class="l" id="k-nut-l"></div><div class="v" id="k-nut"></div><div class="small muted" id="k-nut6"></div></div>
@@ -196,7 +260,7 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
           <canvas id="c-cif" height="210"></canvas>
           <div class="small muted" id="calib-note" style="margin-top:6px"></div></div>
         <div class="card"><h3>Trajectòria a cada visita</h3><canvas id="c-traj" height="210"></canvas>
-          <div class="small muted" style="margin-top:6px">Punts: risc predit a 12 mesos recalculat amb les dades disponibles fins a cada visita.</div></div>
+          <div class="small muted" style="margin-top:6px">Punts: risc predit a 12 mesos recalculat amb les dades disponibles fins a cada visita. 🏠 = check-in de casa (sense espirometria nova).</div></div>
       </div>
       <div class="grid g2" style="margin-bottom:16px">
         <div id="risk-factors" class="card"><div class="row"><h3>Per què aquest risc?</h3><span class="spacer"></span><span class="tag">associacions del model, no causes</span></div>
@@ -206,14 +270,56 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
           <div id="factors"></div>
           <div class="small muted" id="exp-note" style="margin-top:8px"></div></div>
         <div class="card"><h3>Seguiment de la veu des de casa</h3><canvas id="c-voice" height="190"></canvas>
-          <div class="small muted" id="voice-note" style="margin-top:6px"></div><div id="voice-audio"></div></div>
+          <div class="small muted" id="voice-note" style="margin-top:6px"></div><div id="voice-audio"></div><div id="d-bank"></div></div>
       </div>
       <div class="card"><h3>Dades de les visites</h3><div style="overflow:auto"><table id="visit-table"></table></div>
         <div class="small muted" style="margin-top:8px">Guia EAN 2024: parlar de la gastrostomia aviat i tornar-hi periòdicament (deglució, pes, respiració i preferències). Si hi ha insuficiència respiratòria, primer la VNI i la gastrostomia amb la VNI establerta. La guia no fixa cap llindar numèric; una FVC del 50–60% és un criteri clàssic de la literatura.</div></div>
     </div>
     <!-- model -->
     <div id="v-model" class="hidden">
-      <div class="top"><div><h1>Com funciona el model</h1><div class="muted">El que està demostrat, el que és exploratori i el que no sabem.</div></div></div>
+      <div class="top"><div><h1>Com funciona</h1><div class="muted">El que cal saber per fer-la servir a la consulta, en un minut.</div></div></div>
+      <div class="hero-stats">
+        <div class="stat"><div class="big-n" style="color:var(--ink)">9.751</div><div class="cap">persones amb ELA</div>
+          <div class="why">D'aquí aprèn: visites reals d'assaigs clínics (PRO-ACT). A cada visita només fa servir el que se sabia fins aquell dia.</div></div>
+        <div class="stat"><div class="big-n" style="color:var(--nut)">92 <span style="font-size:22px">de 100</span></div><div class="cap">vegades encerta qui va primer</div>
+          <div class="why">Agafa una persona que necessitarà la gastrostomia els propers 6 mesos i una que no: el model dona més risc a la primera 92 vegades de cada 100 (1.951 pacients que no havia vist mai).</div></div>
+        <div class="stat"><div class="big-n" style="color:var(--resp)">7,5% <span style="font-size:22px">→ 7,9%</span></div><div class="cap">quan diu un risc, passa</div>
+          <div class="why">Risc predit contra el que va passar de veritat en aquests 1.951 pacients. Els percentatges es poden llegir tal com són.</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px"><h3>Quines preguntes respon a cada visita</h3>
+        <div class="qgrid">
+          <div class="q"><div class="ic">⚖️</div><b>Què arribarà abans?</b><span class="small muted">La dificultat per menjar (gastrostomia) o la de respirar (VNI). Ajuda a decidir l'ordre.</span></div>
+          <div class="q"><div class="ic">⏳</div><b>Quan?</b><span class="small muted">Risc a 3, 6 i 12 mesos, en una corba.</span></div>
+          <div class="q"><div class="ic">🔗</div><b>Totes dues?</b><span class="small muted">La probabilitat de necessitar les dues coses el proper any.</span></div>
+          <div class="q"><div class="ic">❓</div><b>Per què?</b><span class="small muted">Quines dades pugen o baixen el risc i què ha canviat des de l'última visita.</span></div>
+        </div></div>
+      <div class="card" style="margin-bottom:16px"><h3>Què fa entre visites</h3>
+        <div class="flow">
+          <div class="st"><div class="ic">🏠</div><b>Des de casa</b><span class="small muted">Cada setmana: com està (mateixes preguntes de la consulta), pes i 3 minuts de veu</span></div>
+          <div class="ar">→</div>
+          <div class="st"><div class="ic">🧮</div><b>Es recalcula el risc</b><span class="small muted">Sense esperar la visita i sense espirometria nova</span></div>
+          <div class="ar">→</div>
+          <div class="st"><div class="ic">📥</div><b>Llista prioritzada</b><span class="small muted">Primer qui ha canviat, amb el motiu</span></div>
+          <div class="ar">→</div>
+          <div class="st" style="background:var(--nut-soft)"><div class="ic">🩺</div><b>Decideix el metge</b><span class="small muted">Avançar la visita, trucar o res</span></div>
+        </div></div>
+      <div class="grid g2" style="margin-bottom:16px">
+        <div class="card"><h3>Com salta l'alerta de la veu</h3><div class="small muted">Compara cada persona amb ella mateixa, no amb la població.</div>
+          <div class="steps">
+            <div class="s" style="background:#f3ece2"><b>2</b>gravacions de pràctica</div>
+            <div class="s" style="background:#ead9c2"><b>3</b>fan la referència personal</div>
+            <div class="s" style="background:var(--warn-soft)"><b>1</b>per sobre del límit: <b style="display:inline;font-size:13px">canvi</b></div>
+            <div class="s" style="background:var(--alert-soft)"><b>2</b>seguides: <b style="display:inline;font-size:13px">alerta</b></div>
+          </div>
+          <p class="small" style="margin:10px 0 0">Límit = referència + el canvi més petit que no és soroll de la gravació (0,32). El metge escolta els àudios abans de decidir.</p></div>
+        <div class="card"><h3>On anar amb compte</h3>
+          <div class="caution" style="grid-template-columns:1fr">
+            <div class="c"><b>Inici bulbar:</b> menys precís per a la deglució (encerta 67 de cada 100 parelles, contra 86 en general).</div>
+            <div class="c"><b>Pacients d'assaigs:</b> més joves i menys bulbars que a la consulta. Cal recalibrar-lo a cada hospital.</div>
+            <div class="c"><b>Associacions, no causes:</b> el "per què" explica el model, no la malaltia. La decisió és sempre clínica.</div>
+          </div></div>
+      </div>
+      <details class="expert"><summary>Detalls per a experts: validació, comparacions i referències</summary>
       <div class="grid g3">
         <div class="card"><h3>Dades</h3><p class="small">PRO-ACT: 9.751 pacients d'assaigs clínics; 80% per entrenar (validació creuada de 5 folds per pacient) i 20% reservat. Cada visita és un nou punt de predicció, i només fa servir dades fins a aquella visita.</p></div>
         <div class="card"><h3>Model</h3><p class="small">Model de cinc estats (cap, nutrició primer, respiració primer, tots dos, mort) en mesos discrets, amb riscos competitius. Utilitza les dades disponibles fins a la visita.</p></div>
@@ -237,6 +343,7 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
           <li>Una baixada de més d'un MDC o una gravació amb mala qualitat es marca com a no comparable: l'ELA no millora d'una setmana a l'altra. El metge la pot escoltar.</li>
           <li>A part, una puntuació ≥0,14 es mostra com a zona de risc: és el punt de tall amb sensibilitat del 80% per a deglució ≤2 (especificitat 65%, validació creuada a VOC-ALS). Serveix per al triatge, no per diagnosticar (<a href="https://doi.org/10.1007/s10072-026-09076-3" target="_blank" rel="noopener">Motta 2026</a>).</li></ul></div>
       </div>
+      </details>
     </div>
   </main>
 </section>
@@ -244,24 +351,67 @@ dialog::backdrop{background:rgba(29,36,51,.35)}
 <!-- ======================= PATIENT ======================= -->
 <section id="patient" class="hidden">
   <div class="pt-main">
-    <div class="row" style="margin-bottom:18px"><div class="brand"><div class="logo">A</div><h2>Alè</h2></div><span class="spacer"></span>
+    <div class="row" style="margin-bottom:6px"><div class="brand"><div class="logo">A</div><h2>Alè</h2></div><span class="spacer"></span>
       <select id="pt-select" class="btn" onchange="renderPatient()"></select><button class="btn" onclick="leave()">Sortir</button></div>
-    <h1 id="pt-hello"></h1>
-    <div id="pt-msgs"></div>
-    <div class="card" style="margin:16px 0"><h3>Les teves properes visites</h3><div id="pt-visits"></div></div>
-    <div class="card">
-      <div class="row"><h3>Gravació de veu de la setmana</h3><span class="spacer"></span><span class="badge b-info" id="pt-week"></span></div>
-      <p class="muted small" style="margin:4px 0 10px">Busca un lloc tranquil i aguanta el mòbil a uns 20 cm de la boca. Són 8 gravacions curtes. El teu equip rebrà els resultats.</p>
-      <div id="tasks"></div>
-      <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn primary" id="send-btn" onclick="sendVoice()" disabled>Enviar al meu equip</button></div>
-      <div id="send-msg"></div>
+    <div class="ptabs" id="ptabs">
+      <button class="ptab on" data-p="home" onclick="ptab('home')">🏠 Inici</button>
+      <button class="ptab" data-p="checkin" onclick="ptab('checkin')">📝 Com estàs</button>
+      <button class="ptab" data-p="voice" onclick="ptab('voice')">🎙️ Veu</button>
+      <button class="ptab" data-p="bank" onclick="ptab('bank')">💬 La meva veu</button>
+      <button class="ptab" data-p="faq" onclick="ptab('faq')">❓ Dubtes</button>
     </div>
-    <div class="card" style="margin-top:16px"><h3>Gravacions anteriors</h3><div id="pt-history" class="small"></div></div>
-    <p class="disclaimer">Si notes que t'ennueges més sovint, que perds pes o que et costa respirar estirat, no esperis a la gravació: truca a la unitat.</p>
+    <!-- inici -->
+    <div id="pt-home" class="ptpane">
+      <h1 id="pt-hello"></h1>
+      <div id="pt-msgs"></div>
+      <h3 style="margin:18px 0 4px">Aquesta setmana</h3>
+      <div id="pt-todo"></div>
+      <div class="card" style="margin:16px 0"><h3>La teva propera visita</h3><div id="pt-visits"></div></div>
+      <p class="disclaimer">Si notes que t'ennueges més sovint, que perds pes o que et costa respirar estirat, no esperis: truca a la unitat. Si l'ofec és fort o de cop, truca al 112.</p>
+    </div>
+    <!-- check-in -->
+    <div id="pt-checkin" class="ptpane hidden">
+      <div class="card"><h2>Com t'has trobat aquesta setmana?</h2>
+        <p class="muted small" style="margin:6px 0 4px">Són les mateixes preguntes que et fan a la consulta. Hem marcat les respostes de l'última vegada: <b>canvia només el que hagi canviat</b>. Uns 2 minuts.</p>
+        <div id="ck-form"></div>
+        <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn primary" onclick="sendCheckin()">Enviar al meu equip</button></div>
+        <div id="ck-msg"></div></div>
+    </div>
+    <!-- veu -->
+    <div id="pt-voice" class="ptpane hidden">
+      <div class="card">
+        <div class="row"><h3>Gravació de veu de la setmana</h3><span class="spacer"></span><span class="badge b-info" id="pt-week"></span></div>
+        <p class="muted small" style="margin:4px 0 10px">Busca un lloc tranquil i aguanta el mòbil a uns 20 cm de la boca. Són 8 gravacions curtes. El teu equip rebrà els resultats.</p>
+        <div id="tasks"></div>
+        <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn primary" id="send-btn" onclick="sendVoice()" disabled>Enviar al meu equip</button></div>
+        <div id="send-msg"></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Gravacions anteriors</h3><div id="pt-history" class="small"></div></div>
+    </div>
+    <!-- banc de veu -->
+    <div id="pt-bank" class="ptpane hidden">
+      <div class="card"><h2>La meva veu, per al futur</h2>
+        <p class="small" style="margin:8px 0">Amb l'ELA, la parla pot canviar. Si grava ara les teves frases, amb la teva veu, més endavant les podràs fer sonar des d'un comunicador. Les persones que ho han fet diuen que és una manera de continuar sent tu (<a href="https://doi.org/10.1080/07434618.2021.2021554" target="_blank" rel="noopener">Costello 2021</a>). El millor moment és ara, mentre la veu és clara.</p>
+        <div class="notice info small" style="margin:8px 0">Grava-les amb calma, amb la teva entonació de sempre. Pots afegir noms, expressions i bromes teves. Aquestes gravacions no es puntuen.</div>
+        <div id="bank-progress" class="small muted"></div>
+        <div id="bank-list"></div>
+        <div class="row" style="margin-top:12px"><input class="in" id="bank-new" placeholder="Escriu una frase teva (p. ex. «Anem, Mireia!»)" style="flex:1"><button class="btn" onclick="addPhrase()">Afegir</button></div>
+      </div>
+    </div>
+    <!-- dubtes -->
+    <div id="pt-faq" class="ptpane hidden">
+      <div class="card"><h2>Pregunta el que vulguis</h2>
+        <p class="small muted" style="margin:6px 0 12px">Respon <b>només</b> amb textos revisats per l'equip i et diu d'on surten. Si no en té cap, t'ho diu. No substitueix el teu equip.</p>
+        <div class="chat" id="chat"></div>
+        <div class="sugg" id="chat-sugg"></div>
+        <div class="row" style="margin-top:12px"><input class="in" id="chat-in" placeholder="Escriu la teva pregunta…" style="flex:1" onkeydown="if(event.key==='Enter')askFaq()"><button class="btn primary" onclick="askFaq()">Pregunta</button></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <dialog id="dlg-fam" style="max-width:640px"><div id="fam-b"></div><div class="row" style="margin-top:14px"><span class="small muted">Per mostrar a la consulta, amb el professional al costat.</span><span class="spacer"></span><button class="btn primary" onclick="document.getElementById('dlg-fam').close()">Tancar</button></div></dialog>
+<dialog id="dlg-rep" style="max-width:760px;width:92vw"><div id="rep-b" class="rep"></div><div class="row" style="margin-top:14px"><span class="small muted" id="rep-ok"></span><span class="spacer"></span><button class="btn" onclick="copyReport()">📋 Copiar el text</button><button class="btn" onclick="printReport()">🖨️ Imprimir</button><button class="btn primary" onclick="document.getElementById('dlg-rep').close()">Tancar</button></div></dialog>
 <dialog id="dlg"><h2 id="dlg-t"></h2><div id="dlg-b" style="margin:12px 0"></div><div class="row"><span class="spacer"></span><button class="btn" onclick="dlg.close()">Cancel·la</button><button class="btn primary" id="dlg-ok">D'acord</button></div></dialog>
 
 <script>
@@ -303,14 +453,15 @@ const PATIENTS = [
    visits:[V(0,[3,4,4,4,4,4,4,4,4,4,4],90,77), V(84,[3,3,4,4,4,4,4,4,4,4,4],88,75), V(168,[3,3,3,4,4,4,4,4,4,4,4],87,73)],
    next:'2026-12-29', voice:[.14,.15,.17,.18,.21,.23]},
 ];
-const STATE = {patient:'p1', target:'joint_nec', month:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1),
+const STATE = {patient:'p1', target:'joint_proc', month:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1),
                preds:{}, extraVisits:{}, sent:{}};
 // Registre de veu: puntuació, data i àudio (null a les gravacions sintètiques de la demo).
 PATIENTS.forEach(p=>{ const n = p.voice.length; p.vdates = p.voice.map((_,i)=>new Date(+TODAY - (n-i)*7*DAY)); p.vaudio = p.voice.map(()=>null); });
 
 /* ---------- prediccions de demostració (sense servidor) ---------- */
 function demoPredict(p, target, uptoIdx) {
-  const vs = p.visits.slice(0, uptoIdx+1), v = vs[vs.length-1], v0 = vs[0];
+  let lf, lw; const vs = p.visits.slice(0, uptoIdx+1).map(x=>{ lf = Number.isFinite(x.fvc_pct) ? x.fvc_pct : lf; lw = Number.isFinite(x.weight_kg) ? x.weight_kg : lw; return {...x, fvc_pct:lf, weight_kg:lw}; });
+  const v = vs[vs.length-1], v0 = vs[0];
   const b3 = v.q1+v.q2+v.q3, motor = v.q4+v.q6+v.q7+v.q8+v.q9;
   const months = Math.max(1,(v.day - (vs.length>1?vs[vs.length-2].day:v.day-90))/30.44);
   const slopeB = vs.length>1 ? (b3 - (vs[vs.length-2].q1+vs[vs.length-2].q2+vs[vs.length-2].q3))/months : 0;
@@ -331,7 +482,7 @@ function demoPredict(p, target, uptoIdx) {
 
 /* ---------- API ---------- */
 async function apiHealth(){ try{ const r = await fetch('/api/health'); const j = r.ok ? await r.json() : {}; SERVER = r.ok && 'models' in j; API = j.models === true; VAPI = j.voice === true; }catch(e){ API = VAPI = SERVER = false; } }
-function caseOf(p, uptoIdx){ return {age_at_first:p.age, sex:p.sex, bulbar_onset:p.bulbar, onset_day:p.onset_day, visits:p.visits.slice(0,uptoIdx+1)}; }
+function caseOf(p, uptoIdx){ return {age_at_first:p.age, sex:p.sex, bulbar_onset:p.bulbar, onset_day:p.onset_day, visits:p.visits.slice(0,uptoIdx+1).map(({home, cid, ...v})=>v)}; } // home/cid només són de l'app
 // AUC a 6 mesos del model d'un sol esdeveniment en visites on l'altra fita ja consta (exp12, validació creuada).
 const SINGLE_NOTE = {joint_proc:{nutrition:'AUC 0,83 a 6 mesos; tendeix a infraestimar (21% predit contra 26% observat)', respiration:'AUC 0,75 a 6 mesos i 0,65 a 12: orientatiu'},
                      joint_nec:{nutrition:'AUC 0,78 a 6 mesos', respiration:'AUC 0,87 a 6 mesos'}};
@@ -342,7 +493,7 @@ const riskStatus = {
 };
 async function predict(p, target, uptoIdx){
   await healthReady;
-  const key = p.id+target+uptoIdx;
+  const key = [p.id, target, uptoIdx, p.visits[uptoIdx].day].join('|');  // les visites de casa poden canviar els índexs
   if (STATE.preds[key]) return STATE.preds[key];
   let out;
   if (API){
@@ -361,7 +512,7 @@ async function predict(p, target, uptoIdx){
 }
 
 async function explain(p, target){
-  const key = 'x'+p.id+target+(p.visits.length-1);
+  const key = ['x', p.id, target, p.visits.length, p.visits[p.visits.length-1].day].join('|');
   if (STATE.preds[key]) return STATE.preds[key];
   try{ const r = await fetch('/api/explain',{method:'POST',headers:{'Content-Type':'application/json'},
          body:JSON.stringify({case:caseOf(p,p.visits.length-1),target})});
@@ -396,6 +547,7 @@ function renderOwen(e, mode, k, nn, rn){
 
 /* ---------- veu: sessions guardades al servidor (qualsevol dispositiu) ---------- */
 async function syncVoice(){
+  await syncExtra();
   if (!SERVER) return;
   try{ const r = await fetch('/api/voice/reviews'); if (r.ok){ const rv = await r.json(); PATIENTS.forEach(p=>{ if (rv[p.id] != null) p.reviewedN = Math.max(p.reviewedN||0, rv[p.id]); }); } }catch(e){}
   await Promise.all(PATIENTS.map(async p=>{
@@ -486,12 +638,12 @@ const VBADGE = {alert:'<span class="badge b-alert">● Revisió recomanada</span
    NAVEGACIÓ
    =================================================================== */
 function enter(role){ document.getElementById('landing').classList.add('hidden');
-  document.getElementById(role).classList.remove('hidden'); role==='doctor' ? (dview('agenda')) : syncVoice().then(renderPatient); setMode(); }
+  document.getElementById(role).classList.remove('hidden'); role==='doctor' ? dview('inbox') : syncVoice().then(()=>{ renderPatient(); ptab('home'); }); setMode(); }
 function leave(){ ['doctor','patient'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById('landing').classList.remove('hidden'); }
 function setMode(){ document.getElementById('mode-doctor').innerHTML = API ? '<b>Models reals</b> connectats (server.py).' : '<b>Mode demostració</b>: prediccions il·lustratives. Executa server.py per fer servir els models entrenats.'; }
-function dview(v){ ['agenda','patients','detail','model'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden', x!==v));
+function dview(v){ ['inbox','agenda','patients','detail','model'].forEach(x=>document.getElementById('v-'+x).classList.toggle('hidden', x!==v));
   document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.v===v || (v==='detail' && n.dataset.v==='patients')));
-  syncVoice().then(()=>{ if (v==='agenda') renderAgenda(); if (v==='patients') renderList(); if (v==='detail') renderDetail(); }); }
+  syncVoice().then(()=>{ if (v==='inbox') renderInbox(); if (v==='agenda') renderAgenda(); if (v==='patients') renderList(); if (v==='detail') renderDetail(); }); }
 function openPatient(id){ STATE.patient=id; dview('detail'); }
 function setTarget(t){ STATE.target=t; document.querySelectorAll('.tab[data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); renderDetail(); }
 function moveMonth(k){ STATE.month = new Date(STATE.month.getFullYear(), STATE.month.getMonth()+k, 1); renderAgenda(); }
@@ -504,9 +656,10 @@ function events(){
   const ev = [];
   PATIENTS.forEach(p=>{
     const start = new Date(p.start);
-    p.visits.forEach(v=>ev.push({date:new Date(+start + v.day*DAY), kind:'visit', p, label:p.name}));
+    p.visits.filter(v=>!v.home).forEach(v=>ev.push({date:new Date(+start + v.day*DAY), kind:'visit', p, label:p.name}));
     ev.push({date:new Date(STATE.extraVisits[p.id] || p.next), kind: STATE.extraVisits[p.id] ? 'urgent':'visit', p, label:p.name + (STATE.extraVisits[p.id]?' · avançada':'')});
     (p.voice||[]).forEach((s,i)=>ev.push({date:p.vdates[i], kind:'voice', p, label:'🎙️ '+p.name.split(' ')[0]}));
+    (p.home||[]).forEach(h=>ev.push({date:new Date(h.date), kind:'home', p, label:'📝 '+p.name.split(' ')[0]}));
   });
   return ev;
 }
@@ -549,7 +702,7 @@ async function renderList(){
   rows.sort((a,b)=>b.prio-a.prio);
   const bar = (x,c)=>`<div class="row" style="gap:8px"><div class="bar"><span style="width:${Math.min(100,100*x/0.6)}%;background:${c}"></span></div>${pct(x)}</div>`;
   document.getElementById('ptable').innerHTML = rows.map(r=>{
-    const last = r.p.visits[r.p.visits.length-1], d = new Date(+new Date(r.p.start) + last.day*DAY);
+    const last = r.p.visits.filter(v=>!v.home).pop(), d = new Date(+new Date(r.p.start) + last.day*DAY);
     return `<tr class="click" onclick="openPatient('${r.p.id}')"><td><b>${r.p.name}</b><div class="small muted">${r.p.age} anys</div></td><td>${r.p.bulbar?'Bulbar':'Espinal'}</td><td>${fmt(d)}</td>
       <td>${r.c12?bar(r.n,'var(--nut)'):r.nx?.event==='nutrition'?bar(r.nx.risk['6'],'var(--nut)'):r.nx?'<span class="small muted">ja consta</span>':'—'}</td>
       <td>${r.c12?bar(r.r,'var(--resp)'):r.nx?.event==='respiration'?bar(r.nx.risk['6'],'var(--resp)'):r.nx?'<span class="small muted">ja consta</span>':'—'}</td>
@@ -576,7 +729,7 @@ async function renderDetail(){
   if (STATE.patient!==p.id || STATE.target!==t) return;
   const nn = nec?'Deglució ≤2':'Gastrostomia', rn = nec?'Capacitat vital <50%':'VNI';
   document.getElementById('d-name').textContent = p.name;
-  document.getElementById('d-sub').textContent = `${p.age} anys · inici ${p.bulbar?'bulbar':'espinal'} · ${p.visits.length} visites · propera: ${fmt(new Date(STATE.extraVisits[p.id]||p.next))}${STATE.extraVisits[p.id]?' (avançada)':''}`;
+  document.getElementById('d-sub').textContent = `${p.age} anys · inici ${p.bulbar?'bulbar':'espinal'} · ${p.visits.filter(v=>!v.home).length} visites${p.visits.some(v=>v.home)?' + check-in de casa':''} · propera: ${fmt(new Date(STATE.extraVisits[p.id]||p.next))}${STATE.extraVisits[p.id]?' (avançada)':''}`;
   // alerta de veu
   const s = voiceStatus(p);
   document.getElementById('d-voice-alert').innerHTML = s.level==='alert' ?
@@ -620,12 +773,12 @@ async function renderDetail(){
     // trajectòria: risc a cada visita
     const traj = []; for (let i=0;i<=last;i++){ const q = await predict(p,t,i); traj.push(q.cif?.[12] || [null,null]); }
     if (STATE.patient!==p.id || STATE.target!==t) return;
-    const dates = p.visits.map(v=>fmt(new Date(+new Date(p.start)+v.day*DAY)));
+    const dates = p.visits.map(v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home ? ' 🏠' : ''));
     chart('c-traj', {type:'line', data:{labels:dates, datasets:[
        {label:nn+' 12 m', data:traj.map(c=>c[0]), borderColor:'#2f8f6b', yAxisID:'y', tension:.25},
        {label:rn+' 12 m', data:traj.map(c=>c[1]), borderColor:'#3566b8', yAxisID:'y', tension:.25},
        {label:'Bulbar (0–12)', data:p.visits.map(v=>v.q1+v.q2+v.q3), borderColor:'#c9a36b', borderDash:[4,3], yAxisID:'y2', pointStyle:'rect'},
-       {label:'CV %', data:p.visits.map(v=>v.fvc_pct), borderColor:'#9aa3b5', borderDash:[4,3], yAxisID:'y3', pointStyle:'triangle'}]},
+       {label:'CV %', data:p.visits.map(v=>Number.isFinite(v.fvc_pct)?v.fvc_pct:null), borderColor:'#9aa3b5', borderDash:[4,3], yAxisID:'y3', pointStyle:'triangle', spanGaps:true}]},
        options:{plugins:{legend:{position:'bottom', labels:{boxWidth:12}}}, scales:{y:{min:0, max:1, ticks:{callback:v=>Math.round(v*100)+'%'}}, y2:{display:false, min:0, max:12}, y3:{display:false, min:0, max:110}}}});
     // explicació
     const tabs = [['nut', nn], ['resp', rn]];
@@ -665,9 +818,9 @@ async function renderDetail(){
         st.flags[ctx.dataIndex] ? 'No comparable: '+st.flags[ctx.dataIndex] : practice.has(ctx.dataIndex) ? 'Pràctica (no compta)' : basel.has(ctx.dataIndex) ? 'Referència personal' : ''}}},
       scales:{y:{min:0, max:1}}}});
   document.getElementById('voice-note').innerHTML = `${VBADGE[st.level]} ${st.text} <br>Punts clars: pràctica (no compten). Punts daurats: referència personal. Punts buits: gravació no comparable, fora de la regla. El pacient no veu aquesta puntuació. Cribratge experimental (VOC-ALS), no validat longitudinalment.`;
-  renderVoiceAudio(p);
+  renderVoiceAudio(p); renderHomeCard(p); renderBankCard(p);
   // taula de visites
-  const cols = [['Data',v=>fmt(new Date(+new Date(p.start)+v.day*DAY))],['Parla',v=>v.q1],['Saliv.',v=>v.q2],['Deglució',v=>v.q3],['Dispnea',v=>v.r1],['Ortopnea',v=>v.r2],['CV %',v=>v.fvc_pct],['Pes',v=>v.weight_kg+' kg']];
+  const cols = [['Data',v=>fmt(new Date(+new Date(p.start)+v.day*DAY)) + (v.home?' <span class="chip">🏠 casa</span>':'')],['Parla',v=>v.q1],['Saliv.',v=>v.q2],['Deglució',v=>v.q3],['Dispnea',v=>v.r1],['Ortopnea',v=>v.r2],['CV %',v=>Number.isFinite(v.fvc_pct)?v.fvc_pct:'—'],['Pes',v=>Number.isFinite(v.weight_kg)?v.weight_kg+' kg':'—']];
   document.getElementById('visit-table').innerHTML = '<tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>' + p.visits.map(v=>'<tr>'+cols.map(c=>`<td>${c[1](v)}</td>`).join('')+'</tr>').join('');
 }
 
@@ -719,13 +872,14 @@ function renderPatient(){
   const p = byId(sel.value);
   document.getElementById('pt-hello').textContent = `Hola, ${p.name.split(' ')[0]}`;
   const ex = STATE.extraVisits[p.id];
-  document.getElementById('pt-msgs').innerHTML = ex ? `<div class="notice warn"><b>El teu equip t'ha proposat avançar la visita</b> al <b>${fmt(new Date(ex))}</b>. Confirma-ho trucant a la unitat. No és una urgència: volen revisar com t'empasses.</div>` :
-     STATE.sent[p.id] ? '<div class="notice good">Hem rebut les gravacions d\'aquesta setmana. Gràcies!</div>' : '<div class="notice info">Tens pendent la gravació d\'aquesta setmana.</div>';
+  document.getElementById('pt-msgs').innerHTML = (ex ? `<div class="notice warn"><b>El teu equip t'ha proposat avançar la visita</b> al <b>${fmt(new Date(ex))}</b>. Confirma-ho trucant a la unitat. No és una urgència: volen revisar com t'empasses.</div>` : '')
+     + (STATE.bankProposed?.[p.id] ? `<div class="notice info"><b>El teu equip et proposa gravar el teu banc de veu.</b> <button class="btn" style="margin-left:6px" onclick="ptab('bank')">Començar</button></div>` : '');
   const next = new Date(ex || p.next);
   document.getElementById('pt-visits').innerHTML = `<div class="row"><div class="big"><b>${next.toLocaleDateString('ca-ES',{weekday:'long', day:'numeric', month:'long'})}</b></div>${ex?'<span class="badge b-warn">avançada</span>':''}</div>
      <div class="muted small">Unitat d'ELA · consulta multidisciplinària</div>`;
   document.getElementById('pt-week').textContent = `Setmana ${((p.voice||[]).length)+1}`;
   document.getElementById('pt-history').innerHTML = (p.voice||[]).map((_,i)=>`<div class="row" style="padding:4px 0;border-bottom:1px solid #f0ede6"><span>${fmt(p.vdates[i])}</span><span class="spacer"></span><span class="badge b-ok">rebuda per l'equip</span></div>`).reverse().join('');
+  renderTodo(p); renderCheckinForm(p); renderBank(p); renderFaq();
   recs = {}; renderTasks();
 }
 function renderTasks(){
@@ -804,5 +958,6 @@ async function sendVoice(){
 /* ---------- inici ---------- */
 const healthReady = apiHealth().then(setMode);
 </script>
+<script src="static/funcions.js"></script>
 </body>
 </html>

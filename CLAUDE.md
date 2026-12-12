@@ -44,7 +44,15 @@ Respon en **català**. Presentació al jurat: **13/12/2026**. L'equip vol guanya
 - **Alerta de veu basada en dades (APLICADA, `webapp/index.html`):** límit = referència + MDC95 0,32 (Stipancic 2018; SEM entre re-gravacions simulades, `experiments/veu_llindars.py`). Canvi = 1 gravació per sobre; alerta = 2 seguides. No comparable = baixada > MDC95. Zona de risc ≥0,14 (sensibilitat 80%), només informativa. Les dades sintètiques de la Montse R. s'han ajustat perquè l'alerta es vegi. Bloc H.
 - **Models separats contra 5 estats (exp12, local, CV):** empat a les mateixes visites (Δ ≤ 0,007), però es contradirien un 10–31% de les visites, així que abans de la primera fita només hi ha el de 5 estats. Quan ja consta una fita, l'app fa servir el model separat de l'altra (`single_form.joblib`, creat amb `python -m experiments.export_app --separats`; `next` a `predict` i a l'API). Gastrostomia després de la VNI 0,83, VNI després de la gastrostomia 0,75. Bloc M.
 - **Guia fàcil:** `docs/Guia_facil_ELA.pdf` (`python -m experiments.guia_facil_pdf`). Correccions al resum del company: `docs/correccions_resum.md`.
-- 40 tests (`python -m unittest discover -s tests`).
+- 43 tests (`python -m unittest discover -s tests`).
+
+## Estat a 12/12 (nit): app
+- **Model tancat.** No es toca més: només l'app.
+- **App nova** (`webapp/index.html` + `webapp/static/funcions.js` + endpoints nous a `webapp/server.py`; detalls a `webapp/README.md`):
+  - Metge: safata **Entre visites**, **informe de visita** i **Com funciona** en format visual, amb els detalls plegats.
+  - Pacient: pestanyes **Com estàs** (check-in setmanal), **Veu**, **La meva veu** (banc de veu) i **Dubtes** (respostes revisades i citades, sense IA generativa).
+- **Check-in:** entra al model com una visita de casa sense espirometria. El canvi de risc es compara amb el mateix dia "si no hagués canviat res", perquè afegir una visita ja mou el risc per si sola (Jordi 68% → 65%). L'ortopnea sola gairebé no mou la VNI (quadra amb l'ablació R1/R2).
+- **Dades noves al servidor:** `data_proc/app_store/checkin/` i `data_proc/app_store/voicebank/`, ignorades pel git. Per al pas en net de la demo, cal buidar-les també.
 
 ## Engegar l'app (PowerShell, des de l'arrel)
 ```powershell

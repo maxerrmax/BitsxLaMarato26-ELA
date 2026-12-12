@@ -1,8 +1,12 @@
 # Alè · app web
 
 Prototip amb dos rols:
-- **Professional:** agenda, pacients ordenats per prioritat i fitxa amb el risc de nutrició i respiració, l'ordre més probable, la probabilitat de tots dos esdeveniments, la trajectòria a cada visita, l'explicació del risc (per què aquest risc i què ha canviat des de la visita anterior) i les alertes de veu.
-- **Pacient o família:** visites i gravació de veu guiada des de casa.
+- **Professional:**
+  - **Entre visites:** safata amb el que han enviat els pacients des de casa aquesta setmana, ordenada per prioritat (símptomes d'alarma, alerta de veu, ítems que empitjoren i canvi de risc), amb el motiu i les accions (obrir la fitxa, avançar la visita, marcar revisat, recordar el check-in).
+  - Agenda, pacients ordenats per prioritat i fitxa amb el risc de nutrició i respiració, l'ordre més probable, la probabilitat de tots dos esdeveniments, la trajectòria a cada visita, l'explicació del risc (per què aquest risc i què ha canviat des de la visita anterior) i les alertes de veu.
+  - **Informe de visita** (📄 a la fitxa): evolució, dades de casa, risc i punts per tractar, per copiar a la història clínica o imprimir.
+  - **Com funciona:** resum visual per al metge; els detalls tècnics queden plegats.
+- **Pacient o família** (pestanyes): inici amb les tasques de la setmana, **Com estàs** (check-in), gravació de veu, **La meva veu** (banc de veu) i **Dubtes**.
 
 ## Executar (des de l'arrel del repo)
 
@@ -32,4 +36,14 @@ La comparació dels dos paquets es reprodueix amb `python -m experiments.anticip
 - **Explicabilitat** (`POST /api/explain`, motor `src/interpretabilitat.py`, [docs/interpretabilitat.md](../docs/interpretabilitat.md)): valors d'Owen exactes sobre la probabilitat a 12 mesos del mateix model de cinc estats, per grups clínics (deglució, parla i salivació, funció motora, respiració, capacitat vital, pes, constants, perfil, temps). Dues vistes: *per què aquest risc* (respecte d'un pacient de referència amb les medianes de PRO-ACT) i *què ha canviat* (respecte de la visita anterior). Les barres sumen exactament la diferència; són associacions del model, no causes. El càlcul triga uns segons i el servidor el desa en memòria. En mode demostració (sense models) es mostren contribucions il·lustratives.
 - **Gravació guiada:** compte enrere fins al mínim (5 s per a les vocals, 3 s per al pa-ta-ka), comptat amb les mostres gravades. No s'atura sola al mínim, perquè la durada de la vocal sostinguda és informació per al model; s'atura sola als 30 s. No fa cap so, perquè quedaria dins la gravació.
 - **Àudios:** el servidor guarda les 8 gravacions i la puntuació de cada sessió a `data_proc/app_store/voice/<pacient>/<sessió>/` (ignorat pel git). El metge les pot escoltar des de la fitxa i des de qualsevol dispositiu. **Sense contrasenya encara:** si obriu un túnel públic, qualsevol persona amb l'enllaç les pot escoltar.
-- **Pacients sintètics.** No hi poseu dades reals de pacients en una demostració.
+- **Check-in setmanal** (`POST /api/checkin`, `GET /api/checkin/{pacient}`, `POST /api/checkin/review`; es guarda a `data_proc/app_store/checkin/`):
+  - Els 11 ítems de l'ALSFRS-R que fa servir el model, en llenguatge planer, el pes, tres símptomes d'alarma (ennuegar-se més, mal de cap al matí o son de dia, febre o tos amb mocs) i un missatge opcional. El formulari surt amb les respostes de l'última vegada: el pacient només canvia el que ha canviat.
+  - L'ALSFRS-R autoadministrat té bona reproductibilitat (Bakker 2020, doi:10.1136/jnnp-2019-321138).
+  - Cada check-in entra al model com una visita "de casa" sense espirometria (es fa servir l'última CV coneguda). Els símptomes d'alarma i el missatge no entren al model: serveixen per prioritzar.
+  - **Comparació justa:** afegir una visita ja mou una mica el risc per si sola (temps transcorregut, dies des de l'espirometria; per exemple, en Jordi passa del 68% al 65% sense cap canvi). Per això el canvi es mostra respecte al mateix dia *si no hagués canviat res* (respostes i pes de l'última visita a la consulta).
+  - L'ortopnea sola gairebé no mou el risc de VNI; la dispnea, sí. Quadra amb l'ablació R1/R2 (bloc L de `results/xifres_presentacio.md`).
+- **Informe de visita:** plantilles, sense IA generativa. Els punts per tractar només hi surten si hi ha un motiu a les dades, i el motiu es mostra. Remeten a la guia EAN 2024 (doi:10.1111/ene.16264), Bourke 2006 (VNI, doi:10.1016/S1474-4422(05)70326-4) i Costello 2021 (banc de veu). No fixen llindars numèrics nous.
+- **Banc de veu** (`POST /api/voicebank`, `GET /api/voicebank/{pacient}[/{id}]`; es guarda a `data_proc/app_store/voicebank/`): frases del pacient amb la seva veu per a un comunicador futur (message banking; Costello 2021, doi:10.1080/07434618.2021.2021554). No es puntuen ni entren a cap model. La fitxa suggereix proposar-lo quan la parla (ítem 1 ≤3) o la veu canvien, perquè convé fer-lo mentre la parla és intel·ligible (Krikheli 2026, doi:10.1080/07434618.2026.2729996).
+- **Dubtes:** 12 respostes escrites i revisades, amb la font (EAN 2024, Bourke 2006, ProGas 2015, Bakker 2020, Costello 2021). La pregunta es busca per paraules clau. No és un model generatiu: si no troba cap resposta, ho diu i proposa preguntar-ho a l'equip.
+- **Pacients sintètics.** No hi poseu dades reals de pacients en una demostració. Els check-ins de la demo (Montse, Jordi i Núria) són sintètics i no es guarden al servidor; en Pere té el check-in pendent, per provar-lo en directe.
+- **Objectiu per defecte de la fitxa: procediment.** Amb només FVC%, l'objectiu de necessitat infraestima el risc (bloc K).
