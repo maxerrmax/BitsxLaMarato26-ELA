@@ -75,6 +75,31 @@ class ExtraEndpoints(unittest.TestCase):
         self.assertEqual(self.client.get('/api/notes/altres/zz_test').status_code, 400)
         self.assertEqual(self.client.post('/api/notes/plan/zz_test', json={'items': 'no'}).status_code, 400)
 
+    def test_caregiver_and_voice_note(self):
+        e = self.client.post('/api/checkin', json={'patient': 'zz_test', 'answers': self.answers, 'by': 'caregiver'}).json()
+        self.assertEqual((e['by'], e['voice_note']), ('caregiver', False))
+        r = self.client.post('/api/checkin/voicenote', data={'patient': 'zz_test', 'id': e['id']},
+                             files={'audio': ('n.wav', io.BytesIO(wav()), 'audio/wav')})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertTrue(self.client.get('/api/checkin/zz_test').json()[0]['voice_note'])
+        self.assertEqual(self.client.get(f"/api/checkin/voicenote/zz_test/{e['id']}").content[:4], b'RIFF')
+        bad = self.client.post('/api/checkin/voicenote', data={'patient': 'zz_test', 'id': 'no-existeix'},
+                               files={'audio': ('n.wav', io.BytesIO(wav()), 'audio/wav')})
+        self.assertEqual(bad.status_code, 404)
+
+    def test_pin_gate(self):
+        old = self.server.PIN
+        self.server.PIN = '4321'
+        try:
+            self.assertEqual(self.client.get('/api/health').json()['pin'], True)
+            self.assertEqual(self.client.get('/api/checkin/zz_test').status_code, 401)
+            self.assertEqual(self.client.get('/api/checkin/zz_test', headers={'X-Ale-Pin': '0000'}).status_code, 401)
+            self.assertEqual(self.client.get('/api/checkin/zz_test', headers={'X-Ale-Pin': '4321'}).status_code, 200)
+            self.assertEqual(self.client.get('/api/checkin/zz_test?pin=4321').status_code, 200)
+            self.assertEqual(self.client.get('/').status_code, 200)  # la pàgina és pública: no conté dades
+        finally:
+            self.server.PIN = old
+
 
 if __name__ == '__main__':
     unittest.main()

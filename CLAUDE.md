@@ -53,6 +53,9 @@ Respon en **català**. Presentació al jurat: **13/12/2026**. L'equip vol guanya
   - Pacient: pestanyes **Com estàs** (check-in setmanal), **Veu**, **La meva veu** (banc de veu) i **Dubtes** (respostes escrites a partir de fonts publicades i citades, sense IA generativa; prototip, sense revisió clínica).
 - **Check-in:** entra al model com una visita de casa sense espirometria. El canvi de risc es compara amb el mateix dia "si no hagués canviat res", perquè afegir una visita ja mou el risc per si sola (Jordi 68% → 65%). L'ortopnea sola gairebé no mou la VNI (quadra amb l'ablació R1/R2).
 - **El meu espai** (pacient): temes per a la propera visita, propers passos compartits pel metge des de l'informe (sense xifres de risc) i el que ha fet. Res que li ensenyi com empitjora.
+- **Check-in pregunta a pregunta** (una per pantalla, resum final) i **guia de benvinguda** que il·lumina cada botó el primer cop (es repeteix amb «Guia»).
+- **Accessibilitat (ELA avançada):** lletra gran, llegeix-m'ho (veu del navegador), **mode polsador** (escombrat amb una tecla o un toc), nota de veu en lloc d'escriure (no es transcriu) i "qui respon" (pacient o cuidador).
+- **Demo:** codi d'accés opcional (`$env:ALE_PIN="…"` abans d'`uvicorn`), botó **Reiniciar la demo** (ignora el que hi havia guardat abans; no esborra res) i guió a `docs/guio_demo.md`.
 - **Dades noves al servidor:** `data_proc/app_store/checkin/`, `data_proc/app_store/voicebank/` i `data_proc/app_store/notes/`, ignorades pel git. Per al pas en net de la demo, cal buidar-les també.
 
 ## Engegar l'app (PowerShell, des de l'arrel)

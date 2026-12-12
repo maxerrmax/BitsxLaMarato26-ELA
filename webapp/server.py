@@ -9,6 +9,7 @@ EINA DE RECERCA: dades sintètiques a la demo; no és un producte sanitari.
 from __future__ import annotations
 
 import json
+import os
 import re
 import secrets
 import tempfile
@@ -18,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from src import inference as inf
@@ -33,6 +34,20 @@ SAFE_ID = re.compile(r'^[A-Za-z0-9_-]{1,40}$')
 INFO_WARNINGS = {'wideband_input'}  # avisos informatius, no de qualitat (docs/inferencia.md)
 MAX_UPLOAD = 20 * 2**20  # per tasca; el límit de 60 s a 48 kHz estèreo són ~11 MiB
 app = FastAPI(title='Alè')
+# Codi d'accés opcional (variable d'entorn ALE_PIN). Si hi és, totes les rutes /api/ menys /api/health el demanen
+# (capçalera X-Ale-Pin o ?pin= per als àudios). Evita que qualsevol amb l'enllaç del túnel escolti les gravacions.
+# En una versió real, cada pacient i cada professional tindria el seu usuari.
+PIN = os.environ.get('ALE_PIN') or None
+
+
+@app.middleware('http')
+async def pin_gate(request, call_next):
+    path = request.url.path
+    if PIN and path.startswith('/api/') and path != '/api/health':
+        given = request.headers.get('x-ale-pin') or request.query_params.get('pin') or ''
+        if not secrets.compare_digest(given.encode(), PIN.encode()):
+            return JSONResponse({'detail': 'Cal el codi d’accés'}, status_code=401)
+    return await call_next(request)
 app.mount('/static', StaticFiles(directory=Path(__file__).with_name('static')), name='static')  # Chart.js sense internet
 # Variables de registre o de format: no expliquen res del pacient i a la consulta són constants.
 HIDDEN = {'mes', 'state', 'escala_R', 'es_svc', 'dies_vc', 'dies_fvc'}
@@ -53,7 +68,7 @@ def index():
 @app.get('/api/health')
 def health():
     voice = (inf.MODELS / 'voice_aug.joblib').exists()
-    return {'models': _bundle() is not None, 'voice': voice}
+    return {'models': _bundle() is not None, 'voice': voice, 'pin': PIN is not None}
 
 
 def _factors(model, x: pd.DataFrame, feats: list[str], top: int = 8) -> dict:
@@ -278,7 +293,8 @@ def checkin(body: dict):
     message = str(body.get('message') or '')[:600]
     now = datetime.now()
     entry = {'id': now.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(2), 'date': now.isoformat(timespec='seconds'),
-             'answers': answers, 'weight_kg': w, 'alarms': alarms, 'message': message, 'reviewed': False}
+             'answers': answers, 'weight_kg': w, 'alarms': alarms, 'message': message, 'reviewed': False,
+             'by': 'caregiver' if body.get('by') == 'caregiver' else 'patient', 'voice_note': False}
     data = _checkins(patient) + [entry]
     _save_checkins(patient, data)
     return entry
@@ -287,6 +303,37 @@ def checkin(body: dict):
 @app.get('/api/checkin/{patient}')
 def checkin_history(patient: str):
     return _checkins(patient)
+
+
+# Nota de veu en lloc d'escriure el missatge (per a qui no pot escriure). No es transcriu: amb disàrtria el
+# reconeixement de veu s'equivoca i podria canviar el que el pacient vol dir. El metge l'escolta.
+@app.post('/api/checkin/voicenote')
+async def checkin_voicenote(patient: str = Form(...), id: str = Form(...), audio: UploadFile = File(...)):
+    patient, cid = _safe(patient, 'Pacient'), _safe(id, 'Check-in')
+    data = await audio.read(MAX_UPLOAD + 1)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, 'La gravació és massa gran')
+    if data[:4] != b'RIFF':
+        raise HTTPException(400, 'Cal un fitxer WAV')
+    entries = _checkins(patient)
+    if not any(e['id'] == cid for e in entries):
+        raise HTTPException(404, 'Check-in no trobat')
+    folder = CHECKIN / 'notes' / patient
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f'{cid}.wav').write_bytes(data)
+    for e in entries:
+        if e['id'] == cid:
+            e['voice_note'] = True
+    _save_checkins(patient, entries)
+    return {'ok': True}
+
+
+@app.get('/api/checkin/voicenote/{patient}/{cid}')
+def checkin_voicenote_audio(patient: str, cid: str):
+    f = CHECKIN / 'notes' / _safe(patient, 'Pacient') / f'{_safe(cid, "Check-in")}.wav'
+    if not f.exists():
+        raise HTTPException(404, 'Nota no trobada')
+    return FileResponse(f, media_type='audio/wav')
 
 
 @app.post('/api/checkin/review')

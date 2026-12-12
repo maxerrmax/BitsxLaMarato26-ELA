@@ -60,10 +60,10 @@ async function syncExtra(){
   await Promise.all(PATIENTS.map(async p => {
     try{
       const [r1, r2] = await Promise.all([fetch('/api/checkin/'+p.id), fetch('/api/voicebank/'+p.id)]);
-      if (r1.ok){ (await r1.json()).forEach(h => { const old = p.home.find(x => x.id === h.id); if (old) old.reviewed = h.reviewed; else p.home.push(h); }); mergeHome(p); }
-      if (r2.ok){ const list = await r2.json(); p.bank = p.bank.filter(b => b.src !== 'server').concat(list.map(b => ({...b, src:'server'}))); }
+      if (r1.ok){ (await r1.json()).filter(h => fresh(h.date)).forEach(h => { const old = p.home.find(x => x.id === h.id); if (old) old.reviewed = h.reviewed; else p.home.push(h); }); mergeHome(p); }
+      if (r2.ok){ const list = await r2.json(); p.bank = p.bank.filter(b => b.src !== 'server').concat(list.filter(b => fresh(b.date)).map(b => ({...b, src:'server'}))); }
       const [t, pl] = await Promise.all(['topics', 'plan'].map(k => fetch(`/api/notes/${k}/${p.id}`).then(r => r.ok ? r.json() : null)));
-      if (t?.date) p.topics = t; if (pl?.date) p.plan = pl;
+      if (t?.date && fresh(t.date)) p.topics = t; if (pl?.date && fresh(pl.date)) p.plan = pl;
     }catch(e){}
   }));
 }
@@ -144,7 +144,7 @@ async function renderInbox(){
         <div style="margin-top:4px">${VBADGE[s.level]}</div></div>
       <div>${r.alarms.map(a => `<span class="chip red">${I('alert')} ${a}</span>`).join('')}${ch}${Number.isFinite(r.dw) && Math.abs(r.dw) >= .05 ? `<span class="chip ${r.dw < 0 ? 'red' : ''}">Pes ${sgn(r.dw)}%</span>` : ''}
         ${!r.alarms.length && !r.changes.length ? '<span class="small muted">Sense canvis respecte a la visita.</span>' : ''}
-        ${h.message ? `<div class="quote">«${h.message.replace(/</g, '&lt;')}»</div>` : ''}
+        ${h.message ? `<div class="quote">«${h.message.replace(/</g, '&lt;')}»</div>` : ''}${extraHome(p, h)}
         ${s.level === 'alert' || s.level === 'warn' ? `<div class="small muted" style="margin-top:6px">${I('wave')} ${s.text}</div>` : ''}
         <div style="margin-top:10px">${riskHtml(r)}</div></div>
       <div class="acts"><button class="btn primary" onclick="openPatient('${p.id}')">Obrir fitxa</button>
@@ -169,7 +169,7 @@ function renderHomeCard(p){
   box.innerHTML = `<div class="notice ${al ? 'warn' : 'info'}"><div class="row"><b>${I('checkin')} Des de casa · ${fmt(new Date(h.date))}</b>${h.synthetic ? '<span class="tag">sintètic</span>' : ''}<span class="spacer"></span>
       ${h.reviewed ? '<span class="small muted">Revisat ✓</span>' : `<button class="btn" onclick="reviewCheckin('${p.id}')">Marcar revisat</button>`}</div>
     <div style="margin-top:6px">${al}${ch.map(c => `<span class="chip ${c.worse ? 'red' : ''}">${ITEM_SHORT[c.k]} ${c.from}→${c.to}</span>`).join('') || (al ? '' : '<span class="small">Sense canvis respecte a la visita.</span>')}</div>
-    ${h.message ? `<div class="quote">«${h.message.replace(/</g, '&lt;')}»</div>` : ''}
+    ${h.message ? `<div class="quote">«${h.message.replace(/</g, '&lt;')}»</div>` : ''}${extraHome(p, h)}
     <div id="d-home-delta" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><button class="btn" onclick="const t=document.getElementById('d-home-all');t.classList.toggle('hidden');this.textContent=t.classList.contains('hidden')?'Veure totes les respostes':'Amagar les respostes'">Veure totes les respostes</button></div>
     <div id="d-home-all" class="hidden" style="margin-top:8px">${allAnswersHtml(p, h)}</div>
@@ -189,6 +189,19 @@ function allAnswersHtml(p, h){
   CK_ALARMS.forEach(([k, q]) => rows.push(`<tr><td colspan="2" class="small">${q}</td><td style="text-align:center"><b class="${h.alarms?.[k] ? 'up' : ''}">${h.alarms?.[k] ? 'Sí' : 'No'}</b></td><td></td></tr>`));
   return `<div style="overflow:auto;background:#fff;border-radius:10px;border:1px solid var(--line)"><table class="answers"><thead><tr><th>Ítem</th><th style="text-align:center">Consulta ${dC}</th><th style="text-align:center">Casa ${fmt(new Date(h.date))}</th><th>Resposta del pacient</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
     <div class="small muted" style="margin-top:4px">Escala 0–4 de l'ALSFRS-R (4 = normal). En vermell, el que ha empitjorat; en verd, el que ha millorat.</div>`;
+}
+
+// Qui ha respost i nota de veu (per a qui no pot escriure)
+function noteUrl(p, h){ return h.noteUrl || withPin(`/api/checkin/voicenote/${p.id}/${h.id}`); }
+function extraHome(p, h){
+  return (h.by === 'caregiver' ? `<div style="margin-top:6px"><span class="chip">${I('users')} Ha respost un familiar o cuidador</span></div>` : '')
+    + (h.voice_note ? `<div style="margin-top:6px"><button class="play" onclick="playUrl(this, noteUrl(byId('${p.id}'), lastHome(byId('${p.id}'))))">▶ Escoltar la nota de veu</button></div>` : '');
+}
+function playUrl(btn, url){
+  if (PLAYER){ PLAYER.pause(); PLAYER = null; } if (PLAYBTN){ PLAYBTN.classList.remove('on'); const same = PLAYBTN === btn; PLAYBTN = null; if (same) return; }
+  PLAYER = new Audio(url); PLAYBTN = btn; btn.classList.add('on');
+  PLAYER.onended = PLAYER.onerror = () => { btn.classList.remove('on'); PLAYBTN = null; PLAYER = null; };
+  PLAYER.play().catch(() => btn.classList.remove('on'));
 }
 
 /* ---------- 3. Informe de visita ---------- */
@@ -218,6 +231,8 @@ async function visitReport(){
   // 2. Des de casa
   const home = [];
   if (h){
+    if (h.by === 'caregiver') home.push('Ha respost el check-in un familiar o cuidador.');
+    if (h.voice_note) home.push('Hi ha una nota de veu (escoltar-la a l\'app).');
     const al = CK_ALARMS.filter(([k]) => h.alarms?.[k]).map(a => a[2].toLowerCase());
     home.push(`Check-in del ${fmt(new Date(h.date))}: ${al.length ? 'símptomes d\'alarma: ' + al.join('; ') : 'sense símptomes d\'alarma'}.`);
     if (h.message) home.push(`Missatge del pacient: «${h.message}»`);
@@ -322,7 +337,7 @@ function renderMe(p){
     ? p.topics.items.map((x, i) => `<div class="topic"><span>${x.replace(/</g, '&lt;')}</span><button class="btn" onclick="delTopic(${i})" aria-label="Treure">Treure</button></div>`).join('')
     : '<div class="small muted">Encara no hi has apuntat res.</div>';
   document.getElementById('me-plan').innerHTML = p.plan.items.length
-    ? `<div class="small muted">Després de la visita del ${fmt(new Date(p.plan.date))}:</div><ul class="steps-pt">${p.plan.items.map(x => `<li>${I('checkc')}<span>${x.replace(/</g, '&lt;')}</span></li>`).join('')}</ul>`
+    ? `<div class="small muted">Després de la visita del ${fmt(new Date(p.plan.date))}: ${sayBtn(p.plan.items.join('. '))}</div><ul class="steps-pt">${p.plan.items.map(x => `<li>${I('checkc')}<span>${x.replace(/</g, '&lt;')}</span></li>`).join('')}</ul>`
     : '<div class="small muted">Després de la visita, el teu equip et deixarà aquí el que vau acordar, perquè ho puguis tornar a llegir amb calma.</div>';
   const nv = (p.voice || []).length, nc = p.home.length, nb = p.bank.length;
   document.getElementById('me-done').innerHTML = `<div class="tiles"><div class="tile"><b>${nv}</b><span class="small">gravacions de veu</span></div><div class="tile"><b>${nc}</b><span class="small">vegades «Com estàs»</span></div><div class="tile"><b>${nb}</b><span class="small">frases teves guardades</span></div></div>
@@ -383,7 +398,7 @@ async function stopBankRec(p){
   p.bank = p.bank.filter(b => b.phrase !== r.phrase).concat(entry);
   renderBank(p);
 }
-function bankUrl(p, id){ const b = p.bank.find(x => x.id === id); return b.src === 'server' ? `/api/voicebank/${p.id}/${b.id}` : b.url; }
+function bankUrl(p, id){ const b = p.bank.find(x => x.id === id); return b.src === 'server' ? withPin(`/api/voicebank/${p.id}/${b.id}`) : b.url; }
 function playBank(btn, pid, id){
   if (PLAYER){ PLAYER.pause(); PLAYER = null; } if (PLAYBTN){ PLAYBTN.classList.remove('on'); PLAYBTN = null; }
   PLAYER = new Audio(bankUrl(byId(pid), id)); PLAYBTN = btn; btn.classList.add('on');
@@ -452,10 +467,77 @@ function askFaq(i){
   if (i == null) FAQ.forEach((f, j) => { const x = faqScore(f, q); if (x > sc){ sc = x; best = j; } });
   if (best >= 0 && (i != null || sc >= 1)){
     const f = FAQ[best];
-    CHAT.push({bot:true, fi:best, html:`<b>${f.q}</b><br>${f.a}<div class="src">${f.src.length ? 'Font: ' + f.src.map(s => `<a href="https://doi.org/${s.doi}" target="_blank" rel="noopener">${s.t}</a>`).join(' · ') : ''}</div>`});
+    CHAT.push({bot:true, fi:best, html:`<b>${f.q}</b> ${sayBtn(f.q + '. ' + f.a)}<br>${f.a}<div class="src">${f.src.length ? 'Font: ' + f.src.map(s => `<a href="https://doi.org/${s.doi}" target="_blank" rel="noopener">${s.t}</a>`).join(' · ') : ''}</div>`});
   } else CHAT.push({bot:true, html:'No tinc cap resposta preparada per a aquesta pregunta, i prefereixo no inventar-me-la. Pregunta-ho al teu equip: ho pots escriure al missatge del <b>Com estàs</b> i ho veuran.'});
   renderFaq();
 }
+
+/* ---------- accessibilitat per a l'ELA: sense llegir, sense escriure i sense tocar amb precisió ---------- */
+// Lectura en veu alta amb la veu del mateix navegador (cap servei extern). Prefereix una veu catalana; si no n'hi ha, la castellana.
+const TTS = 'speechSynthesis' in window;
+function speak(text, done){
+  if (!TTS || !speechSynthesis.getVoices().length){ if (done) setTimeout(done, 2000); return; }  // sense veus: 2 s per opció
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  const vs = speechSynthesis.getVoices(), v = vs.find(x => /^ca/i.test(x.lang)) || vs.find(x => /^es/i.test(x.lang));
+  u.lang = v ? v.lang : 'ca-ES'; if (v) u.voice = v; u.rate = .95;
+  // mínim 1,5 s per opció: si el navegador no té veus, no ha d'avançar massa de pressa per al polsador
+  if (done){ const t0 = Date.now(); let fired = false; const go = () => { if (!fired){ fired = true; setTimeout(done, Math.max(0, 1500 - (Date.now() - t0))); } }; u.onend = u.onerror = go; setTimeout(go, 1500 + 120*u.text.length); }
+  speechSynthesis.speak(u);
+}
+const sayBtn = txt => TTS ? `<button class="say" title="Llegeix-m'ho" aria-label="Llegeix-m'ho" onclick="event.stopPropagation();speak(decodeURIComponent('${encodeURIComponent(txt).replace(/'/g, '%27')}'))">${I('speaker')}</button>` : '';
+function toggleBig(){
+  const on = document.getElementById('patient').classList.toggle('big');
+  document.getElementById('a11y-big').setAttribute('aria-pressed', on); localStorage.setItem('ale-big', on ? '1' : '');
+}
+if (localStorage.getItem('ale-big')) document.addEventListener('DOMContentLoaded', () => toggleBig());
+
+// Mode polsador (escombrat): l'app ressalta i llegeix les opcions una a una; el pacient prem qualsevol tecla, un polsador
+// adaptat, la pantalla o un clic amb un ratolí de cap o de mirada quan sent la seva. És el mètode habitual de la
+// comunicació augmentativa quan les mans ja no responen. Esc l'atura.
+const SCAN = {on:false, g:0, i:0, t:null, announced:-1};
+function toggleScan(){ SCAN.on ? scanStop() : scanStart(); }
+function scanStart(){
+  ptab('checkin'); SCAN.on = true; SCAN.i = 0; SCAN.announced = -1; if (CK?.done) CK = null;
+  document.getElementById('a11y-scan').setAttribute('aria-pressed', 'true');
+  document.addEventListener('keydown', scanKey, true); document.addEventListener('pointerdown', scanPress, true); document.addEventListener('click', scanBlock, true);
+  renderCheckinForm(byId(document.getElementById('pt-select').value));
+  scanBar('Mode polsador: prem qualsevol tecla o la pantalla quan sentis la resposta que vols. Esc per sortir.');
+  scanStep();
+}
+function scanStop(){
+  SCAN.on = false; clearTimeout(SCAN.t); if (TTS) speechSynthesis.cancel();
+  document.querySelectorAll('.scan-on').forEach(e => e.classList.remove('scan-on'));
+  document.getElementById('a11y-scan').setAttribute('aria-pressed', 'false');
+  document.removeEventListener('keydown', scanKey, true); document.removeEventListener('pointerdown', scanPress, true); document.removeEventListener('click', scanBlock, true);
+  if (CK) renderCheckinForm(byId(CK.pid));
+  scanBar('');
+}
+function scanBar(t){ let b = document.getElementById('scan-bar'); if (!b){ b = document.createElement('div'); b.id = 'scan-bar'; b.className = 'scan-bar'; document.getElementById('pt-checkin').appendChild(b); } b.textContent = t; b.classList.toggle('hidden', !t); }
+// Amb el qüestionari pregunta a pregunta, a la pantalla només hi ha un grup d'opcions: el de la pregunta actual.
+function scanStep(){
+  if (!SCAN.on) return;
+  const g = document.querySelector('#ck-form [data-scan]'); if (!g){ scanStop(); return; }
+  const opts = [...g.querySelectorAll('[data-scan-opt]')]; if (!opts.length){ scanStop(); return; }
+  document.querySelectorAll('.scan-on').forEach(e => e.classList.remove('scan-on'));
+  const el = opts[SCAN.i % opts.length]; el.classList.add('scan-on'); el.scrollIntoView({block:'center', behavior:'smooth'});
+  const head = SCAN.announced !== CK.step ? g.dataset.scan + '. ' : ''; SCAN.announced = CK.step;
+  if (NOTE?.rec){ SCAN.t = setTimeout(() => { SCAN.i++; scanStep(); }, 3500); return; }  // mentre grava, no parla: quedaria a la nota
+  speak(head + (el.dataset.say || el.textContent), () => { if (!SCAN.on) return; SCAN.t = setTimeout(() => { SCAN.i++; scanStep(); }, 700); });
+}
+function scanPress(e){
+  if (!SCAN.on || e.target?.closest?.('#a11y')) return;
+  e.preventDefault(); e.stopPropagation(); clearTimeout(SCAN.t);
+  const el = document.querySelector('.scan-on'); if (!el) return;
+  const stay = el.dataset.scanStay === '1';
+  el.click();
+  if (!SCAN.on) return;
+  if (!stay) SCAN.i = 0;
+  setTimeout(scanStep, 300);
+}
+// Un toc real no ha de fer també el clic de l'element tocat: només compta l'opció ressaltada.
+function scanBlock(e){ if (SCAN.on && e.isTrusted && !e.target?.closest?.('#a11y')){ e.preventDefault(); e.stopPropagation(); } }
+function scanKey(e){ if (e.key === 'Escape'){ scanStop(); return; } if (e.key === 'Tab') return; scanPress(e); }
 
 /* ---------- pacient: pestanyes, tasques de la setmana i check-in ---------- */
 function ptab(t){
@@ -473,29 +555,164 @@ function renderTodo(p){
     + `<button class="todo" onclick="ptab('faq')"><span class="ibox t-warn">${I('help')}</span><span class="t"><b>Tens dubtes?</b><div class="small muted">Gastrostomia, VNI, ajudes… respostes amb la font</div></span></button>`
     + (STATE.reminded[p.id] && !ck ? '<div class="notice info small">El teu equip et recorda que tens pendent el <b>Com estàs</b> d\'aquesta setmana.</div>' : '');
 }
-let CK = null;
+// Una pregunta per pantalla: barra de progrés, la pregunta en gran i les opcions. Tocar una opció passa a la següent.
+// Les respostes surten marcades amb les de l'última vegada; al final, un resum del que ha canviat i «Enviar».
+let CK = null, NOTE = null;
+const CK_STEPS = ['by', ...CK_ITEMS.map(([k]) => k), 'weight', ...CK_ALARMS.map(([k]) => 'al_' + k), 'message', 'review'];
+function ckGo(step){ CK.step = Math.max(0, Math.min(CK_STEPS.length - 1, step)); renderCheckinForm(byId(CK.pid)); if (!SCAN.on) document.getElementById('pt-checkin').scrollIntoView({block:'start'}); }
 function renderCheckinForm(p){
-  const last = p.visits[p.visits.length-1], lw = lastFinite(p.visits, 'weight_kg');
-  if (!CK || CK.pid !== p.id) CK = {pid:p.id, answers:Object.fromEntries(CK_ITEMS.map(([k]) => [k, last[k]])), prev:{...last}, weight:lw, alarms:{}, message:''};
-  document.getElementById('ck-form').innerHTML = CK_ITEMS.map(([k, lab, opts]) => `<div class="item"><div class="lab">${lab}</div><div class="opts">${opts.map((o, i) => {
-      const v = 4 - i; return `<button class="opt ${CK.answers[k] === v ? 'on' : ''} ${CK.answers[k] === v && v !== CK.prev[k] ? 'chg' : ''}" onclick="CK.answers['${k}']=${v};renderCheckinForm(byId('${p.id}'))">${o}</button>`; }).join('')}</div></div>`).join('')
-    + `<div class="item"><div class="lab">Pes d'aquesta setmana (kg)</div><input class="in" type="number" step="0.1" min="25" max="250" style="max-width:160px" value="${CK.weight ?? ''}" onchange="CK.weight=parseFloat(this.value)"></div>`
-    + CK_ALARMS.map(([k, q]) => `<div class="item"><div class="lab">${q}</div><div class="yn">${[['Sí', true], ['No', false]].map(([l, v]) => `<button class="opt ${!!CK.alarms[k] === v ? 'on' : ''}" onclick="CK.alarms['${k}']=${v};renderCheckinForm(byId('${p.id}'))">${l}</button>`).join('')}</div></div>`).join('')
-    + `<div class="item"><div class="lab">Vols dir alguna cosa al teu equip? <span class="small muted">(opcional; no és per a urgències)</span></div><textarea class="in" rows="3" maxlength="600" oninput="CK.message=this.value">${(CK.message || '').replace(/</g, '&lt;')}</textarea></div>`;
+  const last = p.visits[p.visits.length-1], lw = lastFinite(p.visits, 'weight_kg'), box = document.getElementById('ck-form');
+  if (!CK || CK.pid !== p.id) CK = {pid:p.id, step:0, answers:Object.fromEntries(CK_ITEMS.map(([k]) => [k, last[k]])), prev:{...last}, weight:lw, alarms:{}, message:'', by:'patient', note:null};
+  if (CK.done){
+    box.innerHTML = `<div style="text-align:center;padding:20px 0"><div class="ibox t-nut" style="margin:0 auto;width:64px;height:64px;border-radius:20px">${I('check')}</div>
+      <h2 style="margin:14px 0 6px">Enviat!</h2><p class="muted">El teu equip ho veurà avui. Gràcies.</p>
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" onclick="ptab('home')">Tornar a l'inici</button><button class="btn" onclick="CK=null;renderCheckinForm(byId('${p.id}'))">Omplir-lo de nou</button></div></div>`;
+    return;
+  }
+  const st = CK_STEPS[CK.step], n = CK_STEPS.length - 1, go = d => `ckGo(${CK.step + d})`;
+  const opt = (on, chg, click, label, say) => `<button class="opt wiz-o ${on ? 'on' : ''} ${chg ? 'chg' : ''}" data-scan-opt ${say ? `data-say="${say}"` : ''} onclick="${click};${go(1)}">${label}</button>`;
+  let q = '', hint = '', body = '', scan = '';
+  if (st === 'by'){
+    q = 'Qui respon les preguntes?'; scan = 'Qui respon';
+    body = [['patient', 'Jo mateix/a'], ['caregiver', 'Un familiar o cuidador']].map(([k, l]) => opt(CK.by === k, false, `CK.by='${k}'`, l)).join('');
+  } else if (CK_ITEMS.some(([k]) => k === st)){
+    const [k, lab, opts] = CK_ITEMS.find(([x]) => x === st); q = lab; scan = lab;
+    if (Number.isFinite(CK.prev[k])) hint = `La darrera vegada: «${opts[4 - CK.prev[k]]}»`;
+    body = opts.map((o, i) => { const v = 4 - i; return opt(CK.answers[k] === v, CK.answers[k] === v && v !== CK.prev[k], `CK.answers['${k}']=${v}`, o); }).join('');
+  } else if (st === 'weight'){
+    q = 'Quant peses aquesta setmana?'; hint = 'Si no t\'has pogut pesar, continua: no passa res.'; scan = 'Pes';
+    body = `<div class="row" style="justify-content:center;gap:12px"><button class="btn wiz-step" onclick="CK.weight=Math.round(((CK.weight||70)-.5)*10)/10;renderCheckinForm(byId('${p.id}'))" aria-label="Menys">−</button>
+      <input class="in" type="number" step="0.1" min="25" max="250" style="max-width:130px;font-size:24px;text-align:center" value="${CK.weight ?? ''}" onchange="CK.weight=parseFloat(this.value)"><span>kg</span>
+      <button class="btn wiz-step" onclick="CK.weight=Math.round(((CK.weight||70)+.5)*10)/10;renderCheckinForm(byId('${p.id}'))" aria-label="Més">+</button></div>
+      <button class="opt wiz-o" data-scan-opt data-say="Continuar" onclick="${go(1)}" style="margin-top:14px">Continuar</button>`;
+  } else if (st.startsWith('al_')){
+    const [k, txt] = CK_ALARMS.find(([x]) => 'al_' + x === st); q = txt; scan = txt;
+    body = [['Sí', true], ['No', false]].map(([l, v]) => opt(!!CK.alarms[k] === v, false, `CK.alarms['${k}']=${v}`, l)).join('');
+  } else if (st === 'message'){
+    q = 'Vols dir alguna cosa al teu equip?'; hint = 'Opcional. Ho pots escriure o gravar una nota de veu. No és per a urgències.'; scan = 'Vols deixar un missatge de veu al teu equip';
+    body = `<textarea class="in" rows="3" maxlength="600" placeholder="Escriu-ho aquí…" oninput="CK.message=this.value">${(CK.message || '').replace(/</g, '&lt;')}</textarea>
+      <div class="row" style="margin-top:10px">${NOTE?.rec
+        ? `<button class="btn danger" data-scan-opt data-scan-stay="1" data-say="Aturar la gravació" onclick="noteToggle()">■ Aturar la gravació</button>`
+        : `<button class="btn" data-scan-opt data-scan-stay="1" data-say="${CK.note ? 'Tornar a gravar la nota' : 'Gravar una nota de veu'}" onclick="noteToggle()">${I('mic')} ${CK.note ? 'Tornar a gravar' : 'Gravar una nota de veu'}</button>`}
+        ${CK.note && !NOTE?.rec ? `<button class="play" onclick="playUrl(this, CK.note.url)">▶ Escolta-la</button><span class="small muted">${CK.note.dur.toFixed(0)} s</span>` : ''}</div>
+      <button class="opt wiz-o" data-scan-opt data-say="Continuar" onclick="${go(1)}" style="margin-top:14px">Continuar</button>`;
+  } else {
+    q = 'Ho envies al teu equip?'; scan = 'Enviar';
+    const ch = itemChanges(CK.prev, CK.answers), al = CK_ALARMS.filter(([k]) => CK.alarms[k]).map(a => a[2]);
+    hint = ch.length ? 'Has canviat: ' + ch.map(c => `${CK_ITEMS.find(([k]) => k === c.k)[1].toLowerCase()} (abans «${CK_ITEMS.find(([k]) => k === c.k)[2][4 - c.from]}», ara «${CK_ITEMS.find(([k]) => k === c.k)[2][4 - c.to]}»)`).join('; ') + '.' : 'Tot igual que la darrera vegada.';
+    body = (al.length ? `<div class="notice warn small">Has marcat: ${al.join('; ').toLowerCase()}.</div>` : '') + (CK.note ? '<div class="small muted">Amb una nota de veu.</div>' : '')
+      + `<button class="opt wiz-o on" data-scan-opt data-say="Enviar al meu equip" onclick="sendCheckin()" style="margin-top:10px">Enviar al meu equip</button>
+         <button class="opt wiz-o" data-scan-opt data-say="Tornar a començar" onclick="ckGo(0)">Tornar a començar</button>`;
+  }
+  box.innerHTML = `<div class="wiz-prog"><span style="width:${100*CK.step/n}%"></span></div>
+    <div class="small muted">${CK.step < n ? `Pregunta ${CK.step + 1} de ${n}` : 'Ja està'}</div>
+    <div class="wiz" data-scan="${scan.replace(/"/g, '')}"><div class="wiz-q">${q} ${sayBtn(q + (hint ? '. ' + hint : ''))}</div>${hint ? `<div class="small muted" style="margin:-4px 0 12px">${hint}</div>` : ''}<div class="wiz-opts">${body}</div></div>
+    <div class="row wiz-nav">${CK.step > 0 ? `<button class="btn" onclick="${go(-1)}">‹ Enrere</button>` : ''}<span class="spacer"></span>
+      ${CK.step < n && st !== 'weight' && st !== 'message' ? `<button class="btn" onclick="${go(1)}">${CK_ITEMS.some(([k]) => k === st) ? 'Igual, continuar' : 'Continuar'} ›</button>` : ''}</div>`;
+}
+// Nota de veu: no es transcriu (amb disàrtria el reconeixement de veu s'equivoca); el metge l'escolta.
+async function noteToggle(){
+  if (NOTE?.rec){
+    const r = NOTE; NOTE = null; r.proc.disconnect(); r.stream.getTracks().forEach(t => t.stop());
+    const n = r.chunks.reduce((a, c) => a + c.length, 0), x = new Float32Array(n); let o = 0; r.chunks.forEach(c => { x.set(c, o); o += c.length; });
+    const wav = encodeWav(x, r.ctx.sampleRate), dur = n / r.ctx.sampleRate; r.ctx.close();
+    if (dur >= .5) CK.note = {wav, dur, url:URL.createObjectURL(wav)};
+    renderCheckinForm(byId(CK.pid)); return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+    proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(proc); proc.connect(ctx.destination);
+    NOTE = {rec:true, stream, ctx, proc, chunks}; setTimeout(() => { if (NOTE?.rec && NOTE.stream === stream) noteToggle(); }, 120000);
+    renderCheckinForm(byId(CK.pid));
+  }catch(e){ ask('Micròfon no disponible', 'No s\'ha pogut accedir al micròfon. Comprova els permisos del navegador.', () => {}); }
 }
 async function sendCheckin(){
   const p = byId(document.getElementById('pt-select').value), box = document.getElementById('ck-msg');
   const w = Number.isFinite(CK.weight) && CK.weight >= 25 && CK.weight <= 250 ? Math.round(CK.weight*10)/10 : null;
-  const body = {patient:p.id, answers:CK.answers, weight_kg:w, alarms:Object.fromEntries(CK_ALARMS.map(([k]) => [k, !!CK.alarms[k]])), message:CK.message || ''};
+  if (NOTE?.rec) await noteToggle();
+  const body = {patient:p.id, answers:CK.answers, weight_kg:w, alarms:Object.fromEntries(CK_ALARMS.map(([k]) => [k, !!CK.alarms[k]])), message:CK.message || '', by:CK.by};
   let entry = {...body, id:'local-' + Date.now(), date:new Date().toISOString(), reviewed:false};
   if (SERVER){
     try{ const r = await fetch('/api/checkin', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); const j = await r.json();
          if (!r.ok){ box.innerHTML = `<div class="notice warn">${j.detail || 'No s\'ha pogut enviar.'}</div>`; return; } entry = j; }
     catch(e){ box.innerHTML = '<div class="notice warn">S\'ha interromput la connexió. Torna-ho a provar.</div>'; return; }
   }
-  p.home.push(entry); mergeHome(p); STATE.ckSent = STATE.ckSent || {}; STATE.ckSent[p.id] = true; CK = null;
+  if (CK.note){
+    entry.voice_note = true; entry.noteUrl = CK.note.url;
+    if (SERVER) try{ const fd = new FormData(); fd.append('patient', p.id); fd.append('id', entry.id); fd.append('audio', CK.note.wav, 'nota.wav');
+      const r = await fetch('/api/checkin/voicenote', {method:'POST', body:fd}); if (!r.ok) entry.voice_note = false; }catch(e){ entry.voice_note = false; }
+  }
+  if (SCAN.on) scanStop();
+  p.home.push(entry); mergeHome(p); STATE.ckSent = STATE.ckSent || {}; STATE.ckSent[p.id] = true; CK.done = true;
   const urgent = body.alarms.febre || body.answers.r1 <= 1;
-  box.innerHTML = `<div class="notice good"><b>Enviat!</b> El teu equip ho veurà avui. Gràcies.</div>`
-    + (urgent ? '<div class="notice warn">Has indicat símptomes que poden ser importants. <b>Si l\'ofec és fort o de cop, truca al 112</b>; si no, truca a la unitat.</div>' : '');
+  speak('Enviat. El teu equip ho veurà avui. Gràcies.');
+  box.innerHTML = (urgent ? '<div class="notice warn">Has indicat símptomes que poden ser importants. <b>Si l\'ofec és fort o de cop, truca al 112</b>; si no, truca a la unitat.</div>' : '');
   renderTodo(p); renderCheckinForm(p);
+}
+
+/* ---------- Guia de benvinguda: il·lumina cada botó i explica què fa (com en entrar a una app per primer cop) ---------- */
+const TOURS = {
+  patient: [
+    {sel:'#pt-todo', t:'Aquí tens el que toca aquesta setmana. Toca una tasca per començar.', before:() => ptab('home')},
+    {sel:'.ptab[data-p="checkin"]', t:'Com estàs: les preguntes de la consulta, una a una. Uns 2 minuts.'},
+    {sel:'.ptab[data-p="voice"]', t:'Veu: 8 sons curts cada setmana. El teu equip escolta si la parla canvia.'},
+    {sel:'.ptab[data-p="me"]', t:'El meu espai: apunta el que vols parlar a la visita i torna a llegir el que vau acordar.'},
+    {sel:'.ptab[data-p="bank"]', t:'La meva veu: guarda frases amb la teva veu, per si més endavant et costa parlar.'},
+    {sel:'.ptab[data-p="faq"]', t:'Dubtes: pregunta el que vulguis sobre la sonda, la mascareta o les ajudes.'},
+    {sel:'#a11y-big', t:'Lletra gran: fa més grans els textos i els botons.'},
+    {sel:'#a11y-scan', t:'Si no pots tocar bé la pantalla, l\'app et llegeix les opcions i només has de prémer una tecla o un polsador quan sentis la teva.'},
+    {sel:'#tour-btn-patient', t:'Aquesta guia la pots tornar a veure quan vulguis des d\'aquí.'},
+  ],
+  doctor: [
+    {sel:'.nav[data-v="inbox"]', t:'Entre visites: el que han enviat els pacients des de casa, ordenat per prioritat.', before:() => dview('inbox')},
+    {sel:'#inbox .ibx', t:'Cada targeta diu què ha canviat, com mou el risc i què es pot fer: obrir la fitxa, avançar la visita o marcar-ho com a revisat.'},
+    {sel:'.nav[data-v="agenda"]', t:'Agenda: visites, gravacions de veu i check-ins de casa.'},
+    {sel:'.nav[data-v="patients"]', t:'Pacients: tots, ordenats per alertes i risc.'},
+    {sel:'.card:has(#d-headline)', t:'La fitxa: què arribarà abans (menjar o respirar), quan i per què.', before:() => openPatient('p1'), wait:1500},
+    {sel:'button[onclick="visitReport()"]', t:'Informe de visita en un clic: per enganxar a la història clínica i per compartir els propers passos amb el pacient.'},
+    {sel:'.nav[data-v="model"]', t:'Com funciona: el model en un minut, què encerta i on cal anar amb compte.'},
+    {sel:'#tour-btn-doctor', t:'Aquesta guia la pots tornar a veure quan vulguis des d\'aquí.'},
+  ]};
+let TOUR = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function maybeTour(role){ if (!localStorage.getItem('ale-tour-' + role)) setTimeout(() => tourStart(role), 900); }
+function tourStart(kind){
+  if (SCAN.on) scanStop();
+  if (!document.getElementById('tour-hole')) document.body.insertAdjacentHTML('beforeend', '<div id="tour-block"></div><div id="tour-hole"></div><div id="tour-tip" role="dialog" aria-live="polite"></div>');
+  clearInterval(TOUR?.iv); TOUR = {kind, i:0, iv:setInterval(tourPos, 250)}; window.addEventListener('resize', tourPos);  // la pàgina pot canviar mentre carrega window.addEventListener('scroll', tourPos, true); document.addEventListener('keydown', tourKey, true);
+  tourShow();
+}
+async function tourShow(){
+  const steps = TOURS[TOUR.kind], st = steps[TOUR.i], tok = TOUR.tok = (TOUR.tok || 0) + 1;  // si es clica de pressa, només pinta l'últim pas
+  if (st.before) st.before();
+  let el = null; for (let k = 0; k < 40 && !(el = document.querySelector(st.sel)); k++) await sleep(100);
+  if (st.wait) await sleep(st.wait);
+  if (!TOUR || TOUR.tok !== tok) return;
+  el = document.querySelector(st.sel);
+  if (!el || !el.offsetParent){ return TOUR.i < steps.length - 1 ? (TOUR.i++, tourShow()) : tourEnd(); }
+  TOUR.el = el; el.scrollIntoView({block:'center', behavior:'instant'}); await sleep(60);
+  if (!TOUR || TOUR.tok !== tok) return;
+  const n = steps.length, last = TOUR.i === n - 1;
+  document.getElementById('tour-tip').innerHTML = `<div class="small muted">${TOUR.i + 1} de ${n}</div><div style="margin:6px 0 12px;font-size:15px">${st.t}</div>
+    <div class="row"><button class="btn" onclick="tourEnd()">Saltar</button><span class="spacer"></span>${TOUR.i ? '<button class="btn" onclick="tourMove(-1)">‹</button>' : ''}<button class="btn primary" onclick="${last ? 'tourEnd()' : 'tourMove(1)'}">${last ? 'Entesos' : 'Següent ›'}</button></div>`;
+  tourPos();
+  if (TOUR.kind === 'patient') speak(st.t);
+}
+function tourPos(){
+  if (!TOUR?.el) return;
+  const r = TOUR.el.getBoundingClientRect(), pad = 6, hole = document.getElementById('tour-hole'), tip = document.getElementById('tour-tip');
+  Object.assign(hole.style, {left:(r.left - pad) + 'px', top:(r.top - pad) + 'px', width:(r.width + 2*pad) + 'px', height:(r.height + 2*pad) + 'px'});
+  const tw = Math.min(340, innerWidth - 24), below = r.bottom + 14 + 170 < innerHeight;
+  Object.assign(tip.style, {width:tw + 'px', left:Math.max(12, Math.min(innerWidth - tw - 12, r.left + r.width/2 - tw/2)) + 'px',
+    top:below ? (r.bottom + pad + 10) + 'px' : 'auto', bottom:below ? 'auto' : (innerHeight - r.top + pad + 10) + 'px'});
+}
+function tourMove(d){ TOUR.i = Math.max(0, TOUR.i + d); tourShow(); }
+function tourKey(e){ if (!TOUR) return; if (e.key === 'Escape') tourEnd(); else if (e.key === 'ArrowRight' || e.key === 'Enter'){ e.preventDefault(); TOUR.i < TOURS[TOUR.kind].length - 1 ? tourMove(1) : tourEnd(); } else if (e.key === 'ArrowLeft') tourMove(-1); }
+function tourEnd(){
+  if (!TOUR) return; localStorage.setItem('ale-tour-' + TOUR.kind, '1'); clearInterval(TOUR.iv); TOUR = null;
+  ['tour-block', 'tour-hole', 'tour-tip'].forEach(id => document.getElementById(id)?.remove());
+  window.removeEventListener('resize', tourPos); window.removeEventListener('scroll', tourPos, true); document.removeEventListener('keydown', tourKey, true);
+  if (TTS) speechSynthesis.cancel();
 }
