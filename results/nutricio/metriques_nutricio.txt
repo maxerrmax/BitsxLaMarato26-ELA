@@ -1,0 +1,90 @@
+Visites: 84890 | pacients: 9751 | train: 7800 | test: 1951 | lifelines: False
+Pacients amb gastrostomia als esdeveniments adversos: 560
+
+==================== OBJECTIU: gastro_proc ====================
+  Gastrostomies refinades amb AE: 218 | noves detectades nomes als AE: 12
+  Landmarks total: 37616 (9225 pacients) | train: 30091 (7382 pac) | test: 7525 (1843 pac)
+  Esdeveniments train: {'censurat': 21446, 'mort': 4405, 'gastro_proc': 4240}
+  Esdeveniments test : {'censurat': 5404, 'gastro_proc': 1064, 'mort': 1057}
+  [train_cv] logistic  3m | AUC 0.884 | pred 0.053 | obs 0.046 | AJ nan (casos 1399/30091)
+  [train_cv] gbm       3m | AUC 0.890 | pred 0.053 | obs 0.046 | AJ nan (casos 1399/30091)
+  [train_cv] logistic  6m | AUC 0.877 | pred 0.106 | obs 0.084 | AJ nan (casos 2537/30091)
+  [train_cv] gbm       6m | AUC 0.883 | pred 0.108 | obs 0.084 | AJ nan (casos 2537/30091)
+  [train_cv] logistic 12m | AUC 0.870 | pred 0.188 | obs 0.125 | AJ nan (casos 3755/30091)
+  [train_cv] gbm      12m | AUC 0.877 | pred 0.199 | obs 0.125 | AJ nan (casos 3755/30091)
+  [test    ] logistic  3m | AUC 0.886 | pred 0.054 | obs 0.046 | AJ nan (casos 349/7525)
+  [test    ] gbm       3m | AUC 0.890 | pred 0.053 | obs 0.046 | AJ nan (casos 349/7525)
+  [test    ] logistic  6m | AUC 0.886 | pred 0.104 | obs 0.085 | AJ nan (casos 639/7525)
+  [test    ] gbm       6m | AUC 0.886 | pred 0.107 | obs 0.085 | AJ nan (casos 639/7525)
+  [test    ] logistic 12m | AUC 0.881 | pred 0.184 | obs 0.127 | AJ nan (casos 955/7525)
+  [test    ] gbm      12m | AUC 0.882 | pred 0.195 | obs 0.127 | AJ nan (casos 955/7525)
+  -> Millor model (gastro_proc, per AUC train_cv): gbm
+  [Lizio 6m train_cv] n=7804, casos=642 | lizio_afpm AUC 0.856 (pred 0.200, obs 0.082)
+  [Lizio 6m train_cv] logistic AUC 0.858 (pred 0.105)
+  [Lizio 6m train_cv] gbm      AUC 0.864 (pred 0.105)
+  [Lizio 6m test] n=2062, casos=177 | lizio_afpm AUC 0.869 (pred 0.211, obs 0.086)
+  [Lizio 6m test] logistic AUC 0.866 (pred 0.109)
+  [Lizio 6m test] gbm      AUC 0.863 (pred 0.105)
+  -- Subgrups a test (gbm):
+     inici_bulbar==1  6m | AUC 0.797 | pred 0.269 | obs 0.228 | AJ nan (casos 268/1176)
+     inici_bulbar==1 12m | AUC 0.791 | pred 0.446 | obs 0.318 | AJ nan (casos 374/1176)
+     inici_bulbar==0  6m | AUC 0.888 | pred 0.072 | obs 0.054 | AJ nan (casos 326/6015)
+     inici_bulbar==0 12m | AUC 0.877 | pred 0.141 | obs 0.087 | AJ nan (casos 526/6015)
+     home==1          6m | AUC 0.883 | pred 0.095 | obs 0.074 | AJ nan (casos 369/4985)
+     home==1         12m | AUC 0.868 | pred 0.178 | obs 0.113 | AJ nan (casos 564/4985)
+     home==0          6m | AUC 0.885 | pred 0.132 | obs 0.106 | AJ nan (casos 270/2540)
+     home==0         12m | AUC 0.900 | pred 0.229 | obs 0.154 | AJ nan (casos 391/2540)
+
+==================== OBJECTIU: deglucio2 ====================
+  Landmarks total: 31692 (8391 pacients) | train: 25361 (6704 pac) | test: 6331 (1687 pac)
+  Esdeveniments train: {'censurat': 16828, 'deglucio2': 5822, 'mort': 2711}
+  Esdeveniments test : {'censurat': 4288, 'deglucio2': 1417, 'mort': 626}
+  [train_cv] logistic  3m | AUC 0.867 | pred 0.097 | obs 0.088 | AJ nan (casos 2236/25361)
+  [train_cv] gbm       3m | AUC 0.873 | pred 0.099 | obs 0.088 | AJ nan (casos 2236/25361)
+  [train_cv] logistic  6m | AUC 0.867 | pred 0.177 | obs 0.147 | AJ nan (casos 3734/25361)
+  [train_cv] gbm       6m | AUC 0.873 | pred 0.185 | obs 0.147 | AJ nan (casos 3734/25361)
+  [train_cv] logistic 12m | AUC 0.868 | pred 0.295 | obs 0.209 | AJ nan (casos 5290/25361)
+  [train_cv] gbm      12m | AUC 0.875 | pred 0.318 | obs 0.209 | AJ nan (casos 5290/25361)
+  [test    ] logistic  3m | AUC 0.883 | pred 0.092 | obs 0.088 | AJ nan (casos 558/6331)
+  [test    ] gbm       3m | AUC 0.888 | pred 0.092 | obs 0.088 | AJ nan (casos 558/6331)
+  [test    ] logistic  6m | AUC 0.880 | pred 0.169 | obs 0.148 | AJ nan (casos 934/6331)
+  [test    ] gbm       6m | AUC 0.885 | pred 0.175 | obs 0.148 | AJ nan (casos 934/6331)
+  [test    ] logistic 12m | AUC 0.880 | pred 0.284 | obs 0.207 | AJ nan (casos 1309/6331)
+  [test    ] gbm      12m | AUC 0.881 | pred 0.307 | obs 0.207 | AJ nan (casos 1309/6331)
+  -> Millor model (deglucio2, per AUC train_cv): gbm
+  -- Subgrups a test (gbm):
+     inici_bulbar==1  6m | AUC 0.774 | pred 0.413 | obs 0.375 | AJ nan (casos 246/656)
+     inici_bulbar==1 12m | AUC 0.804 | pred 0.627 | obs 0.494 | AJ nan (casos 324/656)
+     inici_bulbar==0  6m | AUC 0.889 | pred 0.143 | obs 0.116 | AJ nan (casos 629/5424)
+     inici_bulbar==0 12m | AUC 0.878 | pred 0.263 | obs 0.168 | AJ nan (casos 913/5424)
+     home==1          6m | AUC 0.876 | pred 0.163 | obs 0.138 | AJ nan (casos 590/4286)
+     home==1         12m | AUC 0.870 | pred 0.292 | obs 0.197 | AJ nan (casos 844/4286)
+     home==0          6m | AUC 0.900 | pred 0.202 | obs 0.168 | AJ nan (casos 344/2045)
+     home==0         12m | AUC 0.904 | pred 0.339 | obs 0.227 | AJ nan (casos 465/2045)
+
+==================== OBJECTIU: pes5 ====================
+  Landmarks total: 27764 (8302 pacients) | train: 22117 (6639 pac) | test: 5647 (1663 pac)
+  Esdeveniments train: {'censurat': 13095, 'pes5': 7203, 'mort': 1819}
+  Esdeveniments test : {'censurat': 3340, 'pes5': 1882, 'mort': 425}
+  [train_cv] logistic  3m | AUC 0.790 | pred 0.155 | obs 0.137 | AJ nan (casos 3033/22117)
+  [train_cv] gbm       3m | AUC 0.812 | pred 0.158 | obs 0.137 | AJ nan (casos 3033/22117)
+  [train_cv] logistic  6m | AUC 0.759 | pred 0.285 | obs 0.234 | AJ nan (casos 5171/22117)
+  [train_cv] gbm       6m | AUC 0.776 | pred 0.292 | obs 0.234 | AJ nan (casos 5171/22117)
+  [train_cv] logistic 12m | AUC 0.737 | pred 0.422 | obs 0.309 | AJ nan (casos 6828/22117)
+  [train_cv] gbm      12m | AUC 0.752 | pred 0.450 | obs 0.309 | AJ nan (casos 6828/22117)
+  [test    ] logistic  3m | AUC 0.776 | pred 0.153 | obs 0.135 | AJ nan (casos 760/5647)
+  [test    ] gbm       3m | AUC 0.804 | pred 0.156 | obs 0.135 | AJ nan (casos 760/5647)
+  [test    ] logistic  6m | AUC 0.748 | pred 0.280 | obs 0.231 | AJ nan (casos 1302/5647)
+  [test    ] gbm       6m | AUC 0.767 | pred 0.285 | obs 0.231 | AJ nan (casos 1302/5647)
+  [test    ] logistic 12m | AUC 0.724 | pred 0.415 | obs 0.314 | AJ nan (casos 1775/5647)
+  [test    ] gbm      12m | AUC 0.747 | pred 0.438 | obs 0.314 | AJ nan (casos 1775/5647)
+  -> Millor model (pes5, per AUC train_cv): gbm
+  -- Subgrups a test (gbm):
+     inici_bulbar==1  6m | AUC 0.715 | pred 0.402 | obs 0.346 | AJ nan (casos 317/917)
+     inici_bulbar==1 12m | AUC 0.701 | pred 0.576 | obs 0.446 | AJ nan (casos 409/917)
+     inici_bulbar==0  6m | AUC 0.772 | pred 0.258 | obs 0.206 | AJ nan (casos 914/4440)
+     inici_bulbar==0 12m | AUC 0.743 | pred 0.405 | obs 0.288 | AJ nan (casos 1278/4440)
+     home==1          6m | AUC 0.772 | pred 0.282 | obs 0.228 | AJ nan (casos 836/3673)
+     home==1         12m | AUC 0.743 | pred 0.443 | obs 0.313 | AJ nan (casos 1150/3673)
+     home==0          6m | AUC 0.755 | pred 0.289 | obs 0.236 | AJ nan (casos 466/1974)
+     home==0         12m | AUC 0.752 | pred 0.428 | obs 0.317 | AJ nan (casos 625/1974)

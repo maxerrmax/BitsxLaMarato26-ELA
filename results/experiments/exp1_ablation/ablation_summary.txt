@@ -1,0 +1,103 @@
+=== EXP1: ABLACIO DE FEATURES I AUDIT D'ETIQUETATGE (5-FOLD CV EN TRAIN) ===
+Pacients totals a train: 7800 (test hold-out intacte)
+
+--- 1. ABLACIO PROGRESSIVA (v1_base -> v5_full) ---
+
+Target: gastro_proc (n_pac=7382, n_lm=30091)
+  Model: logistic
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8842 / 0.8775 / 0.8711 (std6=0.0071) | ECE 6m/12m: 0.0136 / 0.0276 | Brier6: 0.0892
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8873 / 0.8808 / 0.8745 (std6=0.0074) | ECE 6m/12m: 0.0153 / 0.0302 | Brier6: 0.0892
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8873 / 0.8808 / 0.8741 (std6=0.0090) | ECE 6m/12m: 0.0134 / 0.0303 | Brier6: 0.0889
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8875 / 0.8814 / 0.8756 (std6=0.0087) | ECE 6m/12m: 0.0150 / 0.0282 | Brier6: 0.0888
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8871 / 0.8814 / 0.8759 (std6=0.0078) | ECE 6m/12m: 0.0135 / 0.0252 | Brier6: 0.0882
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0039, dAUC_12m=+0.0048, dECE_6m=-0.0002, dBrier_6m=-0.0010
+  Model: hgb_small
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8902 / 0.8848 / 0.8810 (std6=0.0079) | ECE 6m/12m: 0.0058 / 0.0129 | Brier6: 0.0869
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8914 / 0.8866 / 0.8836 (std6=0.0074) | ECE 6m/12m: 0.0048 / 0.0112 | Brier6: 0.0869
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8921 / 0.8870 / 0.8833 (std6=0.0075) | ECE 6m/12m: 0.0053 / 0.0130 | Brier6: 0.0869
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8929 / 0.8883 / 0.8848 (std6=0.0068) | ECE 6m/12m: 0.0062 / 0.0149 | Brier6: 0.0865
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8937 / 0.8889 / 0.8853 (std6=0.0070) | ECE 6m/12m: 0.0047 / 0.0134 | Brier6: 0.0861
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0041, dAUC_12m=+0.0043, dECE_6m=-0.0011, dBrier_6m=-0.0008
+
+Target: deglucio2 (n_pac=6704, n_lm=25361)
+  Model: logistic
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8676 / 0.8671 / 0.8685 (std6=0.0074) | ECE 6m/12m: 0.0221 / 0.0308 | Brier6: 0.1242
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8687 / 0.8686 / 0.8695 (std6=0.0061) | ECE 6m/12m: 0.0223 / 0.0330 | Brier6: 0.1234
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8688 / 0.8691 / 0.8700 (std6=0.0061) | ECE 6m/12m: 0.0232 / 0.0319 | Brier6: 0.1233
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8688 / 0.8694 / 0.8714 (std6=0.0055) | ECE 6m/12m: 0.0255 / 0.0334 | Brier6: 0.1232
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8692 / 0.8699 / 0.8717 (std6=0.0066) | ECE 6m/12m: 0.0235 / 0.0349 | Brier6: 0.1224
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0028, dAUC_12m=+0.0032, dECE_6m=+0.0015, dBrier_6m=-0.0017
+  Model: hgb_small
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8757 / 0.8755 / 0.8780 (std6=0.0080) | ECE 6m/12m: 0.0105 / 0.0137 | Brier6: 0.1193
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8773 / 0.8768 / 0.8789 (std6=0.0076) | ECE 6m/12m: 0.0088 / 0.0145 | Brier6: 0.1187
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8772 / 0.8770 / 0.8784 (std6=0.0070) | ECE 6m/12m: 0.0101 / 0.0161 | Brier6: 0.1186
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8772 / 0.8762 / 0.8785 (std6=0.0068) | ECE 6m/12m: 0.0095 / 0.0145 | Brier6: 0.1189
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8776 / 0.8764 / 0.8786 (std6=0.0072) | ECE 6m/12m: 0.0106 / 0.0156 | Brier6: 0.1188
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0010, dAUC_12m=+0.0006, dECE_6m=+0.0001, dBrier_6m=-0.0005
+
+Target: pes5 (n_pac=6639, n_lm=22117)
+  Model: logistic
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.7903 / 0.7590 / 0.7380 (std6=0.0134) | ECE 6m/12m: 0.0189 / 0.0225 | Brier6: 0.1917
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.7926 / 0.7619 / 0.7412 (std6=0.0127) | ECE 6m/12m: 0.0183 / 0.0242 | Brier6: 0.1908
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.7941 / 0.7647 / 0.7436 (std6=0.0124) | ECE 6m/12m: 0.0183 / 0.0240 | Brier6: 0.1899
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.7941 / 0.7652 / 0.7454 (std6=0.0131) | ECE 6m/12m: 0.0175 / 0.0248 | Brier6: 0.1896
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.7941 / 0.7657 / 0.7468 (std6=0.0137) | ECE 6m/12m: 0.0161 / 0.0244 | Brier6: 0.1892
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0067, dAUC_12m=+0.0088, dECE_6m=-0.0028, dBrier_6m=-0.0025
+  Model: hgb_small
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8045 / 0.7752 / 0.7534 (std6=0.0125) | ECE 6m/12m: 0.0141 / 0.0201 | Brier6: 0.1856
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8054 / 0.7757 / 0.7562 (std6=0.0117) | ECE 6m/12m: 0.0137 / 0.0175 | Brier6: 0.1852
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8048 / 0.7768 / 0.7577 (std6=0.0107) | ECE 6m/12m: 0.0151 / 0.0165 | Brier6: 0.1850
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8065 / 0.7782 / 0.7570 (std6=0.0113) | ECE 6m/12m: 0.0138 / 0.0172 | Brier6: 0.1845
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8070 / 0.7796 / 0.7586 (std6=0.0106) | ECE 6m/12m: 0.0144 / 0.0163 | Brier6: 0.1840
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0044, dAUC_12m=+0.0052, dECE_6m=+0.0002, dBrier_6m=-0.0016
+
+Target: vni_proc (n_pac=7261, n_lm=29300)
+  Model: logistic
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8087 / 0.8070 / 0.8163 (std6=0.0104) | ECE 6m/12m: 0.0093 / 0.0173 | Brier6: 0.1128
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8261 / 0.8237 / 0.8298 (std6=0.0083) | ECE 6m/12m: 0.0129 / 0.0247 | Brier6: 0.1089
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8307 / 0.8282 / 0.8318 (std6=0.0094) | ECE 6m/12m: 0.0122 / 0.0208 | Brier6: 0.1081
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8341 / 0.8321 / 0.8374 (std6=0.0103) | ECE 6m/12m: 0.0128 / 0.0204 | Brier6: 0.1068
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8339 / 0.8321 / 0.8373 (std6=0.0104) | ECE 6m/12m: 0.0130 / 0.0218 | Brier6: 0.1068
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0251, dAUC_12m=+0.0210, dECE_6m=+0.0037, dBrier_6m=-0.0060
+  Model: hgb_small
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8306 / 0.8280 / 0.8328 (std6=0.0057) | ECE 6m/12m: 0.0079 / 0.0146 | Brier6: 0.1080
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8442 / 0.8396 / 0.8437 (std6=0.0059) | ECE 6m/12m: 0.0100 / 0.0160 | Brier6: 0.1043
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8469 / 0.8423 / 0.8452 (std6=0.0066) | ECE 6m/12m: 0.0132 / 0.0162 | Brier6: 0.1039
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8509 / 0.8453 / 0.8470 (std6=0.0078) | ECE 6m/12m: 0.0097 / 0.0162 | Brier6: 0.1031
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8508 / 0.8457 / 0.8477 (std6=0.0075) | ECE 6m/12m: 0.0103 / 0.0155 | Brier6: 0.1029
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0176, dAUC_12m=+0.0149, dECE_6m=+0.0023, dBrier_6m=-0.0051
+
+Target: vc50 (n_pac=4990, n_lm=17136)
+  Model: logistic
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8361 / 0.8227 / 0.8261 (std6=0.0042) | ECE 6m/12m: 0.0197 / 0.0198 | Brier6: 0.1525
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8825 / 0.8679 / 0.8676 (std6=0.0055) | ECE 6m/12m: 0.0160 / 0.0224 | Brier6: 0.1301
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8817 / 0.8674 / 0.8704 (std6=0.0060) | ECE 6m/12m: 0.0162 / 0.0248 | Brier6: 0.1298
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8813 / 0.8686 / 0.8710 (std6=0.0056) | ECE 6m/12m: 0.0143 / 0.0246 | Brier6: 0.1287
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8811 / 0.8686 / 0.8709 (std6=0.0053) | ECE 6m/12m: 0.0143 / 0.0262 | Brier6: 0.1286
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0459, dAUC_12m=+0.0448, dECE_6m=-0.0054, dBrier_6m=-0.0239
+  Model: hgb_small
+    v1_base    (p=35) | AUC 3m/6m/12m: 0.8487 / 0.8368 / 0.8398 (std6=0.0040) | ECE 6m/12m: 0.0126 / 0.0190 | Brier6: 0.1458
+    v2_svc     (p=41) | AUC 3m/6m/12m: 0.8951 / 0.8805 / 0.8805 (std6=0.0048) | ECE 6m/12m: 0.0160 / 0.0186 | Brier6: 0.1248
+    v3_vitals  (p=46) | AUC 3m/6m/12m: 0.8943 / 0.8797 / 0.8802 (std6=0.0041) | ECE 6m/12m: 0.0161 / 0.0217 | Brier6: 0.1247
+    v4_labs    (p=54) | AUC 3m/6m/12m: 0.8952 / 0.8810 / 0.8828 (std6=0.0039) | ECE 6m/12m: 0.0125 / 0.0192 | Brier6: 0.1233
+    v5_full    (p=61) | AUC 3m/6m/12m: 0.8953 / 0.8813 / 0.8822 (std6=0.0036) | ECE 6m/12m: 0.0140 / 0.0219 | Brier6: 0.1232
+    -> DELTA (v5_full - v1_base): dAUC_6m=+0.0445, dAUC_12m=+0.0423, dECE_6m=+0.0014, dBrier_6m=-0.0226
+
+--- 2. AUDIT D'ETIQUETATGE (5-FOLD CV EN TRAIN) ---
+Canvis VNI (use_ae_vni=True vs False): nous_casos_AE=4, refinats_temps=8, exclosos_prevalents=1, perduts=1, total_pacients_afectats=14, delta_net_casos_pac=+3
+
+  [vni_ae_refinement]
+    vni_no_ae          | target=vni_proc  | model=logistic  | pac=7261 (93.1%) | casos_pac=1488 | AUC6=0.8321 | AUC12=0.8373 | ECE6=0.0130 | Brier6=0.1068
+    vni_no_ae          | target=vni_proc  | model=hgb_small | pac=7261 (93.1%) | casos_pac=1488 | AUC6=0.8457 | AUC12=0.8477 | ECE6=0.0103 | Brier6=0.1029
+    vni_with_ae        | target=vni_proc  | model=logistic  | pac=7260 (93.1%) | casos_pac=1491 | AUC6=0.8316 | AUC12=0.8371 | ECE6=0.0134 | Brier6=0.1071
+    vni_with_ae        | target=vni_proc  | model=hgb_small | pac=7260 (93.1%) | casos_pac=1491 | AUC6=0.8448 | AUC12=0.8473 | ECE6=0.0120 | Brier6=0.1036
+
+  [resp_need_fvc_vs_vc]
+    fvc50_only         | target=fvc50     | model=logistic  | pac=3138 (40.2%) | casos_pac=747 | AUC6=0.8820 | AUC12=0.8681 | ECE6=0.0122 | Brier6=0.1131
+    fvc50_only         | target=fvc50     | model=hgb_small | pac=3138 (40.2%) | casos_pac=747 | AUC6=0.8922 | AUC12=0.8677 | ECE6=0.0106 | Brier6=0.1093
+    vc50_unified       | target=vc50      | model=logistic  | pac=4990 (64.0%) | casos_pac=1369 | AUC6=0.8686 | AUC12=0.8709 | ECE6=0.0143 | Brier6=0.1286
+    vc50_unified       | target=vc50      | model=hgb_small | pac=4990 (64.0%) | casos_pac=1369 | AUC6=0.8813 | AUC12=0.8822 | ECE6=0.0140 | Brier6=0.1232
+
+  [baseline_ackrivo_2019]
+    ackrivo_2019       | target=vni_proc  | model=logistic  | pac=7261 (93.1%) | casos_pac=1488 | AUC6=0.7900 | AUC12=0.8176 | ECE6=0.0141 | Brier6=0.1163
+    ackrivo_2019       | target=vc50      | model=logistic  | pac=4990 (64.0%) | casos_pac=1369 | AUC6=0.8591 | AUC12=0.8481 | ECE6=0.0219 | Brier6=0.1369

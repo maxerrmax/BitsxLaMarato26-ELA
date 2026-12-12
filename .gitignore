@@ -12,6 +12,9 @@ data/
 !results/eda/eda_vocals_buits.csv
 !results/eda/eda_vocals_correlacions.csv
 !results/metriques_model.csv
+!results/final/*.csv
+!results/clustering/*.csv
+!results/experiments/exp1_ablation/*.csv
 
 # --- Python ---
 __pycache__/
@@ -21,3 +24,4 @@ venv/
 
 # MareNostrum 5
 /.ssh
+marenostrum5.md
