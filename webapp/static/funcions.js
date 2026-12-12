@@ -167,8 +167,24 @@ function renderHomeCard(p){
     <div style="margin-top:6px">${al}${ch.map(c => `<span class="chip ${c.worse ? 'red' : ''}">${ITEM_SHORT[c.k]} ${c.from}→${c.to}</span>`).join('') || (al ? '' : '<span class="small">Sense canvis respecte a la visita.</span>')}</div>
     ${h.message ? `<div class="quote">«${h.message.replace(/</g, '&lt;')}»</div>` : ''}
     <div id="d-home-delta" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="const t=document.getElementById('d-home-all');t.classList.toggle('hidden');this.textContent=t.classList.contains('hidden')?'Veure totes les respostes':'Amagar les respostes'">Veure totes les respostes</button></div>
+    <div id="d-home-all" class="hidden" style="margin-top:8px">${allAnswersHtml(p, h)}</div>
     <div class="small muted" style="margin-top:6px">El risc d'aquesta fitxa ja inclou aquestes respostes (ALSFRS-R autoadministrat, sense espirometria nova).</div></div>`;
   homeDelta(p).then(r => { const el = document.getElementById('d-home-delta'); if (el && STATE.patient === p.id) el.innerHTML = deltaHtml(r); });
+}
+
+// Totes les respostes del check-in, amb el text que va triar el pacient i el valor de l'última visita a la consulta.
+function allAnswersHtml(p, h){
+  const c = p.visits[lastClinicIdx(p)], dC = fmt(new Date(+new Date(p.start) + c.day*DAY));
+  const rows = CK_ITEMS.map(([k, , opts]) => {
+    const v = h.answers[k], o = c[k], cls = Number.isFinite(o) && v < o ? 'up' : Number.isFinite(o) && v > o ? 'dn' : '';
+    return `<tr><td>${ITEM_SHORT[k]}</td><td style="text-align:center">${o ?? '—'}</td><td style="text-align:center"><b class="${cls}">${v}</b></td><td class="small">${opts[4 - v]}</td></tr>`;
+  });
+  const wc = lastFinite(p.clinic, 'weight_kg');
+  rows.push(`<tr><td>Pes</td><td style="text-align:center">${wc ?? '—'}</td><td style="text-align:center"><b>${h.weight_kg ?? '—'}</b></td><td class="small">${Number.isFinite(h.weight_kg) && wc ? sgn(wPct(h.weight_kg, wc)) + '% respecte a la consulta' : 'no informat'}</td></tr>`);
+  CK_ALARMS.forEach(([k, q]) => rows.push(`<tr><td colspan="2" class="small">${q}</td><td style="text-align:center"><b class="${h.alarms?.[k] ? 'up' : ''}">${h.alarms?.[k] ? 'Sí' : 'No'}</b></td><td></td></tr>`));
+  return `<div style="overflow:auto;background:#fff;border-radius:10px;border:1px solid var(--line)"><table class="answers"><thead><tr><th>Ítem</th><th style="text-align:center">Consulta ${dC}</th><th style="text-align:center">Casa ${fmt(new Date(h.date))}</th><th>Resposta del pacient</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <div class="small muted" style="margin-top:4px">Escala 0–4 de l'ALSFRS-R (4 = normal). En vermell, el que ha empitjorat; en verd, el que ha millorat.</div>`;
 }
 
 /* ---------- 3. Informe de visita ---------- */
