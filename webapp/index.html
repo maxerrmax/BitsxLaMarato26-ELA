@@ -1076,11 +1076,12 @@ async function renderDetail(){
   // titular
   STATE.lastPred = {id:p.id, target:t, pr};
   document.getElementById('btn-fam').classList.toggle('hidden', !pr.cif);
-  // Inici bulbar: on el model és més feble, dit a la mateixa fitxa (validació creuada, camps de la demo;
-  // exploracio_bulbar/resultats/calibratge_demo/resum.tsv i q3.tsv). No canvia cap predicció.
+  // Inici bulbar: on el model és més feble, dit a la mateixa fitxa. Xifres del test reservat (bloc K de
+  // results/xifres_presentacio.md); la comparació a igual deglució i el calibratge de la gastrostomia, de
+  // validació creuada (bloc N, exploracio_bulbar/resultats/). No canvia cap predicció.
   document.getElementById('d-bulbar').innerHTML = p.bulbar && pr.cif ? `<div class="bulbar-note">${I('info')}<div>${nec
-    ? '<b>Inici bulbar.</b> Per a la deglució ≤2, el model encerta menys que en general (AUC 0,75 contra 0,86) i el risc tendeix a quedar una mica curt (29% predit contra 33% observat). No és un biaix: el 71% de les visites de bulbars ja són a deglució 3, i el mes exacte del pas a 2 és difícil de predir per a tothom (amb deglució 3, 0,72 en bulbars contra 0,69 en la resta).'
-    : '<b>Inici bulbar.</b> Per a la gastrostomia, el model encerta una mica menys que en general (AUC 0,81 contra 0,89), però el risc està ben calibrat (22% predit contra 24% observat).'}</div></div>` : '';
+    ? '<b>Inici bulbar.</b> Al test, per a la deglució ≤2, el model encerta menys en els bulbars (AUC 0,67 contra 0,86) i el risc queda una mica curt (36% predit contra 41% observat). No és un biaix: amb la mateixa deglució de partida, funciona igual que en la resta (validació creuada); passa que el 71% de les visites de bulbars ja són a deglució 3, el pas més difícil de predir.'
+    : '<b>Inici bulbar.</b> Al test, per a la gastrostomia, el model encerta una mica menys en els bulbars (AUC 0,81 contra 0,92). El risc està ben calibrat (22% predit contra 24% observat, validació creuada).'}</div></div>` : '';
   for (const id of ['risk-kpis','risk-charts','risk-factors','risk-traj']) document.getElementById(id).classList.toggle('hidden', !pr.cif);
   if (!pr.cif){
     const nx = pr.next, name = e => e==='nutrition' ? nn.toLowerCase() : (nec ? 'capacitat vital <50%' : 'VNI');
