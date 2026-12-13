@@ -1,0 +1,15 @@
+estrat	variables	model	auc	de
+tots	acustiques comunes (harmonitzades)	regressio_logistica	0.9438	0.0114
+tots	acustiques comunes (harmonitzades)	random_forest	0.9436	0.0036
+tots	edat i sexe	regressio_logistica	0.6806	0.0037
+tots	acustiques comunes (sense harmonitzar)	regressio_logistica	1.0000	0.0000
+tots	només dsp	regressio_logistica	0.9385	0.0137
+tots	només praat	regressio_logistica	0.7727	0.0119
+controls	acustiques comunes (harmonitzades)	regressio_logistica	0.9415	0.0081
+controls	acustiques comunes (harmonitzades)	random_forest	0.9365	0.0050
+ELA	acustiques comunes (harmonitzades)	regressio_logistica	0.9548	0.0066
+ELA	acustiques comunes (harmonitzades)	random_forest	0.9374	0.0061
+dones	acustiques comunes (harmonitzades)	regressio_logistica	0.9703	0.0027
+dones	acustiques comunes (harmonitzades)	random_forest	0.9585	0.0028
+homes	acustiques comunes (harmonitzades)	regressio_logistica	0.9497	0.0062
+homes	acustiques comunes (harmonitzades)	random_forest	0.9248	0.0100
