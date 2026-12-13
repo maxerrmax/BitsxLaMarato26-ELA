@@ -1,0 +1,2 @@
+La primera versió comptava com a «alhora» els pacients en què no avisava cap dels dos (antelació 0 = 0).
+    Es corregeix amb identitats sobre els agregats del test ja escrits; el test no es torna a llegir.
