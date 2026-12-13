@@ -1,0 +1,5 @@
+Avaluació declarada del temps d'avís al test històric (data_proc/test, 1.951 pacients), una sola vegada.
+Autoritzada per en Marcel el 13/12, després de l'exp10. No es tria res: el model és el paquet de l'app
+clinical_form.joblib (cinc estats, 45 variables, entrenat amb els 7.800 pacients d'entrenament), objectiu
+joint_proc, i les mètriques i els llindars (10, 15 i 20%; principal 15%) són exactament els de la validació
+creuada (results/exp15_temps_guanyat/metriques.tsv), calculats abans. Les xifres es reporten tal com surtin.

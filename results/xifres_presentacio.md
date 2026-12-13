@@ -205,6 +205,15 @@ Font: `validació/corbes_decisio/` i `validació/ablacions/`. Model de cinc esta
 - **Corbes de decisió:** a 6 mesos, el benefici net del model supera valorar tothom i no valorar ningú en tots els llindars del 5 al 50%, per a les quatre fites. Al 15%: gastrostomia +3,49 [3,04–3,90] encerts nets per 100 visites (valorar tothom −8,60), VNI +3,57 (−6,21), deglució ≤2 +6,14 (−3,41), CV <50% +8,70 (−1,39). Excepcions: a 3 mesos, a la deglució, negatiu als llindars ≥47% (API); a 6 mesos, a la VNI amb els camps de la demo, al 50% l'IC toca el zero.
 - **Ablació (gastrostomia a 6 m):** complet 0,906; sense Q3 i derivades 0,897 (−0,0085 [−0,011, −0,006]); sense espirometria 0,902; sense bloc bulbar 0,836; sense bulbar ni respiratori 0,785. Sense espirometria, la CV <50% cau de 0,908 a 0,768 (**reentrenant** el model; és diferent de l'exp9, 0,678, que és el model de sempre amb pacients sense espirometria).
 
+## P. En paraules de consulta: temps d'avís (exp15, test reservat i validació creuada)
+Font: `results/exp15_temps_guanyat/test/` (test, avaluació declarada i feta una sola vegada el 13/12, autoritzada per en Marcel) i `results/exp15_temps_guanyat/metriques.tsv` (validació creuada, abans). Script: `experiments/exp15_temps_guanyat.py`. Model de l'app (cinc estats, 45 variables), objectiu procediment. Avís = risc a 6 m ≥15% (llindar de les corbes de decisió). L'antelació és el temps des de la primera visita que avisa fins a la fita; amb visites cada ~3 mesos, és una estimació prudent. Xifres del **test**; entre parèntesis, la validació creuada.
+- **Gastrostomia** (221 pacients amb la fita): avisa el 80% (78%), de mediana **3,0 mesos abans** [2,4–3,6] (2,5); 50% amb ≥3 mesos. La deglució ≤2 es veu abans en el 63% (mediana 1,0 mesos). El model avisa abans que la deglució ≤2 en el 39% (33%), alhora en el 60% i més tard en el 2% (5%): **la mediana del guany aparellat és 0**, no dir que «guanya X mesos» a la deglució.
+- **VNI** (266 pacients): avisa el 78% (73%), de mediana **2,9 mesos abans** [2,4–3,4] (2,4); 49% amb ≥3 mesos. La CV <50% només es veu abans en el 13% (16%). El model avisa abans que la CV <50% en el **77%** (68%), amb un guany aparellat de mediana **2,7 mesos** [2,3–3,2] (2,2).
+- **Per visita, a 6 m:** VPP 41% (gastrostomia) i 36% (VNI); VPN 96,5% i 94,9%. Avisen el 17% i el 21% de les visites.
+- **Falses alarmes:** dels 399 pacients del test seguits ≥12 mesos sense cap fita, el 12% (15%) reben algun avís de gastrostomia i el 22% (21%) de VNI.
+- Altres llindars (test): al 10%, 4,0 mesos (89% avisats) i 3,7 mesos (86%), amb més falses alarmes (21% i 32%); al 20%, 2,0 i 1,6 mesos.
+- **AUC en paraules:** 0,917 = en 92 de cada 100 parelles (un pacient amb la fita en 6 m i un sense), el model dona més risc al primer.
+
 ## H. Veu (VOC-ALS, 102 persones amb ELA, 18 amb Q3 ≤ 2)
 - V0: AUC 0,808, p = 0,0099 amb 100 permutacions que repeteixen tot el pipeline (`results/audit/voice.tsv`).
 - Mesures Praat de l'Excel de VOC-ALS: 0,670 (`results/voice/voice_ablation_cv.csv`, logística).

@@ -27,6 +27,7 @@ Un script per experiment. S’executen des de l’arrel del repositori amb `pyth
 | `exp5_bulbar.py`, `exp5_intervals.py` | Especialista, pesos, logística i mescles per a bulbars | `results/experiments/exp5_bulbar/` | — |
 | `exp13_bulbar_q3.py` | Afegir l’historial de la deglució | `results/exp13_bulbar_q3/` | N |
 | `exp14_bulbar_families.py` | Cinc famílies de models en bulbars | `results/exp14_bulbar_families/` | N |
+| `exp15_temps_guanyat.py` | Temps d'avís: quants mesos abans avisa el model, contra deglució ≤2 i CV <50% (validació creuada i test, una sola vegada) | `results/exp15_temps_guanyat/` | P |
 
 Les vuit estratègies de mitigació del company són a [`exploracio_bulbar/`](../exploracio_bulbar/), i les ablacions i corbes de decisió del model final, a [`validació/`](../validació/) (bloc O).
 

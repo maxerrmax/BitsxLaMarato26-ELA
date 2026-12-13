@@ -470,7 +470,20 @@ input.in,textarea.in{font:inherit;border:1px solid var(--line);border-radius:10p
             <li><b>Amb una població clínica europea</b> (repesada com PRECISION-ALS, més gran i més bulbar; validació creuada): 0,901 i 0,858, i 9,7% predit contra 9,9% observat.</li>
             <li><b>Abans que la deglució empitjori</b> (ítem 3 = 4): 0,837. Encara ordena bé els pacients.</li>
             <li><b>L’ordre</b> (què arriba abans, 12 m): 0,862 amb el criteri més estricte.</li></ul></div>
-        </div></section>
+        </div>
+        <h3 style="margin:22px 0 4px">En paraules de consulta: què guanya el metge</h3>
+        <p class="small muted" style="margin:0 0 10px">Si el metge valora el pacient quan el risc a 6 mesos arriba al 15% (el mateix llindar de les corbes de decisió).</p>
+        <div class="grid g3">
+          <div class="card kpi nut"><div class="l">Temps d'avís · gastrostomia</div><div class="v">3 mesos</div><p class="small">De mediana, el model avisa <b>3 mesos abans</b> [2,4–3,6], en <b>8 de cada 10</b> pacients que la tindran. En la meitat, 3 mesos o més abans.</p></div>
+          <div class="card kpi resp"><div class="l">Temps d'avís · VNI</div><div class="v">2,9 mesos</div><p class="small">De mediana, <b>2,9 mesos abans</b> [2,4–3,4], en <b>8 de cada 10</b> pacients que la necessitaran.</p></div>
+          <div class="card kpi resp"><div class="l">Contra la capacitat vital &lt;50%</div><div class="v">+2,7 mesos</div><p class="small">La CV &lt;50% només es veu abans de la VNI en <b>1 de cada 8</b> pacients. El model avisa abans que ella en <b>3 de cada 4</b>: de mediana, <b>2,7 mesos</b> abans [2,3–3,2].</p></div>
+          <div class="card kpi nut"><div class="l">Contra la deglució ≤2</div><div class="v">98%</div><p class="small">Abans o alhora que la deglució ≤2 en el 98% dels pacients. La deglució ≤2 ja és un bon avís (2 de cada 3 pacients). El model avisa <b>abans</b> en 4 de cada 10, alhora en 6 de cada 10 i <b>més tard</b> només en 1 de cada 50.</p></div>
+          <div class="card kpi"><div class="l">Quan avisa, i quan no</div><div class="v">4 de 10</div><p class="small">De cada 10 avisos, <b>4</b> acaben en gastrostomia o VNI en 6 mesos. Sense avís, <b>95–96 de cada 100</b> no la tenen en 6 mesos.</p></div>
+          <div class="card kpi"><div class="l">Falses alarmes</div><div class="v">12–22%</div><p class="small">Dels pacients que en un any no tenen cap fita, el 12% reben algun avís de gastrostomia i el 22% de VNI. Un avís vol dir <b>valorar</b>, no intervenir.</p></div>
+        </div>
+        <div class="notice info small" style="margin-top:12px"><b>Com dir l'AUC en paraules:</b> si agafem dos pacients, un que tindrà la gastrostomia en 6 mesos i un que no, el model dona més risc al primer en <b>92 de cada 100</b> parelles (VNI: 86). <b>Corbes de decisió:</b> valorar amb aquest llindar equival a <b>3,5 encerts nets per cada 100 visites</b>: com detectar 3,5 casos a temps sense cap valoració de sobres (benefici net, 6 m; valorar tothom surt a −8,6).</div>
+        <p class="small muted" style="margin-top:6px">Test reservat (1.951 pacients; 221 amb gastrostomia i 266 amb VNI), avaluació declarada abans i feta una sola vegada. La validació creuada dona xifres semblants, una mica més baixes (2,5 i 2,4 mesos; +2,2 contra la CV). L'antelació es compta des de la visita que avisa: amb visites cada ~3 mesos, és una estimació prudent. <code>experiments/exp15_temps_guanyat.py</code>.</p>
+      </section>
 
       <section class="ours" id="ours-cmp"><div class="ours-h"><span>06</span><h2>Comparació</h2></div>
         <p class="ours-lead">Amb validació creuada per pacient, sobre exactament les mateixes visites per a tots els models.</p>
