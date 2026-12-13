@@ -10,7 +10,7 @@ Documentació tècnica del model longitudinal principal d'**Alè**, implementat 
 - **Dades d'entrenament i test:** cohort **PRO-ACT** (**9.751 pacients** amb visites ALSFRS), partida estrictament per pacient (`subject_id`): **7.800 pacients** d'entrenament (5 folds de validació creuada) i **1.951 pacients** de test reservat (*hold-out*).
 
 ### Model de Markov de cinc estats en temps discret (XGBoost)
-En lloc de tenir models separats que es puguin contradir entre ells, **Alè** utilitza **un sol model de cinc estats** per a cada parell d'objectius (`joint_proc` i `joint_nec`), entrenat amb un classificador **XGBoost multiclasse** (`max_depth=4`, `reg_lambda=10.0`, `learning_rate=0.05`, `n_estimators=300`) sobre dades expandides mes a mes (`mes = 1..12`):
+En lloc de tenir models separats que es puguin contradir entre ells, **Alè** utilitza **un sol model de cinc estats** per a cada parell d'objectius (`joint_proc` i `joint_nec`), entrenat amb un classificador **XGBoost multiclasse** (`max_depth=4`, `reg_lambda=10.0`, `learning_rate=0.05`, `n_estimators=250`, `min_child_weight=100`, `subsample=0.8`, `colsample_bytree=0.8`; `make_xgb_joint` a [`src/train_final.py`](../src/train_final.py)) sobre dades expandides mes a mes (`mes = 1..12`):
 
 - **Els 5 estats:**
   - `0`: **Sense cap fita** (estat inicial a cada visita *landmark*).
