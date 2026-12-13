@@ -157,3 +157,27 @@ Arriba a consulta un pacient nou amb dues visites:
    - **En qualsevol ordre (`any_order["12"]`):** probabilitat total de nutrició = `0,42` (`nutrition_first` + les que arriben després de VNI).
 4. **Explicació (`POST /api/explain`):** calcula els **valors d'Owen exactes** per grups clínics (deglució, parla, capacitat vital, pes...).
 5. **Si torna ja amb sonda (`tube = True`):** `target_status` retorna `already_observed` i l'app activa automàticament `single_form.joblib` per estimar el risc de VNI contra la mort.
+
+### Part C: Exemple numèric pas a pas de la propagació (`predict_states` + `propagate`)
+Suposem que per al **Mes 1** i **Mes 2** l'XGBoost retorna (després de posar a `0` la transició redundant als estats `1` i `2` i renormalitzar):
+- `h[0]` (sense fites): `[0.80 es queda igual, 0.10 nutrició, 0.08 respiració, 0.02 mort]`
+- `h[1]` (ja té nutrició): `[0.80 es queda igual, 0.00 nutrició, 0.15 respiració, 0.05 mort]`
+- `h[2]` (ja té respiració): `[0.85 es queda igual, 0.10 nutrició, 0.00 respiració, 0.05 mort]`
+
+Partim del **Mes 0** amb `mass = [1.00, 0.00, 0.00, 0.00, 0.00]`:
+- **Mes 1:** només hi ha massa a l'estat `0`, així que `flows[0] = 1.00 * [0.80, 0.10, 0.08, 0.02]`.
+  → `mass = [0.800, 0.100, 0.080, 0.000, 0.020]` *(suma `1.000`)*.
+- **Mes 2:** multipliquem la nova massa de cada estat `0, 1, 2`:
+  - `flows[0] = 0.80 * [0.80, 0.10, 0.08, 0.02] = [0.640, 0.080, 0.064, 0.016]`
+  - `flows[1] = 0.10 * [0.80, 0.00, 0.15, 0.05] = [0.080, 0.000, 0.015, 0.005]`
+  - `flows[2] = 0.08 * [0.85, 0.10, 0.00, 0.05] = [0.068, 0.008, 0.000, 0.004]`
+  - Actualitzem `mass`:
+    - `mass[0] = 0.640`
+    - `mass[1] = 0.080 + 0.080 = 0.160`
+    - `mass[2] = 0.064 + 0.068 = 0.132`
+    - `mass[3] = 0 + 0.015 + 0.008 = 0.023` *(totes dues fites)*
+    - `mass[4] = 0.020 + (0.016 + 0.005 + 0.004) = 0.045` *(mort)*
+- **Resultats al Mes 2:**
+  - `nutrition_first = 0.100 + 0.080 = 18,0%`, `respiration_first = 0.080 + 0.064 = 14,4%`, `death_first = 0.020 + 0.016 = 3,6%`, `event_free = 64,0%` *(sumen `100,0%`)*.
+  - `both = 2,3%`.
+  - `any_order`: nutrició `= 18,0% + 0,8% = 18,8%`, respiració `= 14,4% + 1,5% = 15,9%` *(i `18,8% + 15,9% = 18,0% + 14,4% + 2,3%`)*.
